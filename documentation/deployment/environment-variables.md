@@ -1,0 +1,31 @@
+# Environment variables
+
+The schema lives in `packages/config/src/index.ts`; it is validated at startup and violations fail fast. `.env.example` is the template.
+
+| Variable | Scope | Required | Notes |
+|---|---|---|---|
+| `APP_ENV` | server | yes | development / test / staging / production |
+| `DATA_STORE` | server | yes | `memory` only works in development/test; `firestore` is enforced elsewhere |
+| `DEV_AUTH_ENABLED` | server | no | Refused outside development/test |
+| `NEXT_PUBLIC_DEV_AUTH` | web build | no | Shows the dev identity picker. **Never** set it for staging/production builds |
+| `NEXT_PUBLIC_SITE_URL` | web | yes (deployed) | Canonical URLs, sitemap, OG tags |
+| `NEXT_PUBLIC_FIREBASE_*` | web | yes (deployed) | Web app config from the Firebase console (public by design) |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | server secret | yes (deployed) | Service account; store in the host's secret manager |
+| `FIREBASE_STORAGE_BUCKET` | server | yes (deployed) | Media uploads |
+| `FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST` | server | no | Local emulator |
+| `DARAJA_ENV` | server | no | `sandbox` (default) / `production` (only with APP_ENV=production) |
+| `DARAJA_CONSUMER_KEY`, `DARAJA_CONSUMER_SECRET`, `DARAJA_SHORTCODE`, `DARAJA_PASSKEY` | server secret | for payments | From Safaricom developer portal |
+| `DARAJA_CALLBACK_URL` | server | for payments | Public HTTPS base URL of the callback route |
+| `DARAJA_CALLBACK_TOKEN` | server secret | for payments | ≥24 random chars |
+| `PAYMENTS_ENABLED` | server | no | Default false. Needs client approval to turn on |
+| `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN` | server secret | for WhatsApp | Meta Cloud API |
+| `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | server secret | for WhatsApp webhooks | |
+| `EMAIL_PROVIDER`, `EMAIL_FROM`, `RESEND_API_KEY` | server | for email | `none` or `resend` |
+| `CRON_SECRET` | server secret | yes (deployed) | Bearer token for `/api/cron/*` |
+| `REVALIDATE_SECRET` | server secret | no | Reserved for external on-demand revalidation |
+| `CMS_PREVIEW_SECRET` | server secret | yes (deployed) | HMAC key for preview links (dev uses a random per-process key) |
+| `EXPO_PUBLIC_API_BASE_URL` | mobile | yes | API origin the app calls |
+| `EXPO_PUBLIC_SITE_URL` | mobile | for deep links | Enables universal/app links when set |
+| `EXPO_PUBLIC_DEV_AUTH` | mobile | no | Dev identity picker; never in store builds |
+| `EXPO_PUBLIC_FIREBASE_*` | mobile | yes (deployed) | Firebase app config |
+| `EAS_PROJECT_ID` | mobile build | for builds/push | Created by the account owner |

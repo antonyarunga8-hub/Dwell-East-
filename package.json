@@ -1,0 +1,26 @@
+{
+  "name": "dwell-east",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Dwell East — Kenyan real estate marketplace, CRM and CMS platform (web, Android, iOS).",
+  "packageManager": "pnpm@10.34.10",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "dev:web": "pnpm --filter @dwell-east/web dev",
+    "dev:mobile": "pnpm --filter @dwell-east/mobile start",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @dwell-east/web test:e2e",
+    "test:rules": "pnpm --filter @dwell-east/firebase-infra test:rules",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.6.0",
+    "turbo": "^2.5.0",
+    "typescript": "^5.9.0"
+  }
+}

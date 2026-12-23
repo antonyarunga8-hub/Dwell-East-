@@ -1,0 +1,20 @@
+rules_version = '2';
+
+// Uploads are accepted only through the API (/api/v1/media/uploads), which checks permissions, magic bytes, size,
+// dimensions and the photographer-rights attestation, then writes with the Admin SDK. Clients never write directly.
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Published listing and CMS images are public (served via download-token URLs).
+    match /property-media/{uid}/{file} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /cms-media/{uid}/{file} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /{all=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,42 @@
+# Firestore data model
+
+Conventions:
+- Every document has a stable string ID with a prefix (`prp_`, `led_`, `pay_` …) and ISO timestamps written by the server.
+- Money is stored as integer minor units (KES cents).
+- Clients cannot write any collection (see `firestore.rules`). Every query is bounded (`limit`) and backed by an index in `firestore.indexes.json`.
+
+| Collection | Key fields | Ownership / access | Lifecycle | Retention (proposed — needs legal confirmation) |
+|---|---|---|---|---|
+| users | uid, email, displayName, phone, roles[], agencyId, agentId, status, notificationPreferences, whatsappOptIn, consents | Self read (client); server for everything else | ACTIVE → SUSPENDED; ACTIVE → DELETION_REQUESTED → DELETED. **The erasure/anonymisation job is not built yet**: requests are recorded and listed for manual admin processing | Life of account + 30 days after deletion request |
+| agencies | name, slug, verification, status, routing {strategy, fallback, escalationMinutes} | Agency admins (own), platform admins | PENDING_APPROVAL → ACTIVE → SUSPENDED | Life of agency + 7 years (business records) |
+| agency_invitations | agencyId, tokenHash, email, expiresAt, acceptedBy | Agency admin | PENDING → ACCEPTED / REVOKED / EXPIRED | 90 days |
+| agents | uid, agencyId, licenceNumber, verification, active, displayName | Self, agency admins, platform | UNVERIFIED → VERIFIED; active flag | As agencies |
+| properties | slug, reference, title, listingType, propertyType, price (minor), locationId, status, agentId, agencyId, media[], verification, featured | Public read of public statuses; owner agent / agency / admin manage | PROPERTY_TRANSITIONS (DRAFT … ARCHIVED) | Archived listings kept 2 years |
+| property_status_history | propertyId, from, to, actorUid, reason | Owner, admin | append-only | With property |
+| verification_records | propertyId, evidence notes, reviewerUid, decision | Platform admin | append-only | 7 years |
+| locations | slug, name, county, parentId, kind | Public | managed by admins | — |
+| enquiries | propertyId, leadId, name, phone, email, message, consentToContact, source | Customer (own via API), routed agent | immutable | 2 years after lead closed |
+| leads | contact, customerUid, propertyIds[], stage, score, scoreBand, ownerAgentId, agencyId, source, escalated, lostReason | Owner agent, agency (agency scope), admin | LEAD_TRANSITIONS | 2 years after CONVERTED/LOST, then anonymise |
+| lead_assignments | leadId, from, to, by, reason | Agency, admin | append-only | With lead |
+| crm_activities | leadId, type, summary, body, customerVisible, actorUid | Agent/agency; customer sees `customerVisible` only | append-only | With lead |
+| crm_tasks | leadId, assigneeUid, title, dueAt, priority, status | Assignee, agency | OPEN → IN_PROGRESS → DONE / CANCELLED | With lead |
+| viewing_requests | propertyId, leadId, agentId, customerUid, startsAt, endsAt, status, outcome | Customer (own), agent, agency, admin | VIEWING_TRANSITIONS | 2 years |
+| agent_slots | `{agentId}_{startsAt}` → viewingId | Server only | Created/deleted in viewing transactions | Rolling |
+| payments | purpose, amountMinor, phone (masked in views), status, checkoutRequestId, mpesaReceiptNumber, resultCode | Customer (own, limited view), payment admins | PAYMENT_TRANSITIONS | **7 years** (financial records) |
+| payment_idempotency / payment_checkouts / payment_receipts | unique mappings → paymentId | Server only | immutable | 7 years |
+| payment_events | paymentId, type, payload (raw callback), at | Payment admins | append-only, immutable | 7 years |
+| notifications | recipientUid, channel, template, status, providerMessageId, error, idempotencyKey | Recipient (in-app), notification monitors | QUEUED → SUBMITTED → DELIVERED/READ, FAILED, SKIPPED | 12 months |
+| push_tokens | uid, token, platform | Server only | — | Until sign-out / invalid |
+| favourites | `{uid}_{propertyId}` | Self | — | Life of account |
+| saved_searches | *Reserved — search alerts are NOT implemented yet* | — | — | — |
+| audit_logs | actorUid, action, resource {kind,id}, before/after, ip (optional), at | `audit:read` only | append-only | 7 years |
+| domain_events | type, subject, payload, dispatchedAt | Server only | outbox | 90 days |
+| automation_rules / automation_executions | trigger, conditions, actions / executionId, status, attempts, error | `crm:configure`, `notification:monitor` | — | executions 12 months |
+| cms_documents / cms_revisions / cms_redirects | type, slug, status, draftRevisionId, publishedRevisionId / blocks, seo / fromPath, toPath | CMS roles; public read via server of published only | CMS_TRANSITIONS | Revisions kept indefinitely |
+| media_assets | storagePath, url, width, height, alt, credit, rightsAttested, uploadedBy | Uploader, CMS roles | — | Until removed |
+| support_tickets | name, contact, subject, message, status | `support:manage` | OPEN → IN_PROGRESS → RESOLVED / CLOSED | 2 years |
+| analytics_events | type, subject, at (no PII) | `reports:platform` | append-only | 25 months |
+| rate_limits | bucket key → count, resetAt | Server only | TTL | 1 day |
+| platform_settings | payments {viewingDepositMinor, reservationDepositMinor, approvedBy} | `settings:manage` | audited | — |
+
+Relationships: users 1–1 agents; agencies 1–n agents; agents 1–n properties; properties 1–n enquiries → leads (deduplicated per contact + agency); leads 1–n activities/tasks/viewings/assignments; viewings 0–n payments; payments 1–n payment_events; cms_documents 1–n cms_revisions.

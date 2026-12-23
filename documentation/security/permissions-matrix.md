@@ -1,0 +1,65 @@
+# Permissions matrix
+
+Generated from `packages/permissions/src/index.ts`. Every check runs **on the server** in the services. Hiding UI is never a control. Resource policies narrow `:own` / `:agency` / `:any` scopes further. For example, an agent can only see leads they own, and an agency admin only sees records belonging to their agency.
+
+| Permission | Customer | Agent | Agency Admin | Content Editor | Content Publisher | Platform Admin | Super Admin |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| `property:create` |  | ✓ | ✓ |  |  | ✓ | ✓ |
+| `property:update:own` |  | ✓ | ✓ |  |  | ✓ | ✓ |
+| `property:update:agency` |  |  | ✓ |  |  | ✓ | ✓ |
+| `property:update:any` |  |  |  |  |  | ✓ | ✓ |
+| `property:moderate` |  |  |  |  |  | ✓ | ✓ |
+| `property:feature` |  |  |  |  |  | ✓ | ✓ |
+| `property:status:own` |  | ✓ | ✓ |  |  | ✓ | ✓ |
+| `property:status:agency` |  |  | ✓ |  |  | ✓ | ✓ |
+| `property:status:any` |  |  |  |  |  | ✓ | ✓ |
+| `lead:read:own` |  | ✓ | ✓ |  |  | ✓ | ✓ |
+| `lead:read:agency` |  |  | ✓ |  |  | ✓ | ✓ |
+| `lead:read:any` |  |  |  |  |  | ✓ | ✓ |
+| `lead:update:own` |  | ✓ | ✓ |  |  | ✓ | ✓ |
+| `lead:update:agency` |  |  | ✓ |  |  | ✓ | ✓ |
+| `lead:update:any` |  |  |  |  |  | ✓ | ✓ |
+| `lead:assign:agency` |  |  | ✓ |  |  | ✓ | ✓ |
+| `lead:assign:any` |  |  |  |  |  | ✓ | ✓ |
+| `lead:export` |  |  | ✓ |  |  | ✓ | ✓ |
+| `crm:configure` |  |  |  |  |  | ✓ | ✓ |
+| `task:manage:own` |  | ✓ | ✓ |  |  | ✓ | ✓ |
+| `task:manage:agency` |  |  | ✓ |  |  | ✓ | ✓ |
+| `viewing:manage:own` |  | ✓ | ✓ |  |  | ✓ | ✓ |
+| `viewing:manage:agency` |  |  | ✓ |  |  | ✓ | ✓ |
+| `viewing:manage:any` |  |  |  |  |  | ✓ | ✓ |
+| `favourite:manage:self` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `enquiry:create` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `viewing:request` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `payment:initiate` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `profile:manage:self` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `agency:create` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `agency:manage:own` |  |  | ✓ |  |  | ✓ | ✓ |
+| `agency:members:manage` |  |  | ✓ |  |  | ✓ | ✓ |
+| `agency:approve` |  |  |  |  |  | ✓ | ✓ |
+| `agency:reports` |  |  | ✓ |  |  | ✓ | ✓ |
+| `cms:edit` |  |  |  | ✓ | ✓ | ✓ | ✓ |
+| `cms:review` |  |  |  |  | ✓ | ✓ | ✓ |
+| `cms:publish` |  |  |  |  | ✓ | ✓ | ✓ |
+| `cms:media` |  |  |  | ✓ | ✓ | ✓ | ✓ |
+| `cms:redirects` |  |  |  |  | ✓ | ✓ | ✓ |
+| `cms:settings` |  |  |  |  |  | ✓ | ✓ |
+| `user:read` |  |  |  |  |  | ✓ | ✓ |
+| `user:manage` |  |  |  |  |  | ✓ | ✓ |
+| `role:assign` |  |  |  |  |  |  | ✓ |
+| `payment:read:any` |  |  |  |  |  | ✓ | ✓ |
+| `payment:reconcile` |  |  |  |  |  | ✓ | ✓ |
+| `audit:read` |  |  |  |  |  | ✓ | ✓ |
+| `reports:platform` |  |  |  |  |  | ✓ | ✓ |
+| `notification:monitor` |  |  |  |  |  | ✓ | ✓ |
+| `settings:manage` |  |  |  |  |  |  | ✓ |
+| `support:manage` |  |  |  |  |  | ✓ | ✓ |
+| `integrations:manage` |  |  |  |  |  |  | ✓ |
+
+## Resource-level rules (enforced in `packages/permissions` policies and covered by tests)
+- **Properties:** agents edit or change status only on listings they own. Agency admins can do this for their agency's listings. Only platform admins can approve or reject (moderate). An agent can never publish their own listing.
+- **Leads, tasks and viewings:** visible to the owner agent, the owner's agency (with `:agency`) and platform admins. Anyone else gets `404`, so the record's existence is not revealed.
+- **Customers:** see only their own enquiries, viewings and payments. They only see CRM activities marked `customerVisible`. Lead scores and routing data are never exposed to them.
+- **CMS:** editors draft. Only publishers approve, schedule, publish or archive. Every action is recorded in revisions and the audit log.
+- **Payments:** customers can initiate payments and view their own. Full records and raw events need `payment:read:any`. Only `payment:reconcile` may resolve RECONCILIATION_REQUIRED.
+- **Roles:** only `SUPER_ADMIN` (`role:assign`) can grant roles. Users cannot change their own roles.

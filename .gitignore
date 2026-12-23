@@ -1,0 +1,30 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.turbo/
+.expo/
+.expo-shared/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+# Service account keys must never be committed
+*service-account*.json
+*-firebase-adminsdk-*.json
+# Mobile builds
+*.apk
+*.aab
+*.ipa
+android/
+ios/
+playwright-report/
+test-results/

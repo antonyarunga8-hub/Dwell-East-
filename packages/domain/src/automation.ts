@@ -1,0 +1,119 @@
+import type { DomainEvent, DomainEventType } from './events';
+
+/**
+ * Automation rules: trigger (event type) + conditions (on event data) + actions. Rules are stored in `automation_rules`
+ * and configured by admins. Execution is idempotent per (ruleId, eventId) — see the automation service.
+ */
+export type ConditionOperator = 'eq' | 'neq' | 'in' | 'gt' | 'lt' | 'exists';
+
+export interface AutomationCondition {
+  field: string; // dot path into event.data
+  op: ConditionOperator;
+  value?: unknown;
+}
+
+export type AutomationAction =
+  | { type: 'notify'; recipient: 'assigned_agent' | 'customer' | 'agency_admins' | 'platform_admins'; template: string; channels: NotificationChannel[] }
+  | { type: 'create_task'; taskType: string; title: string; dueInMinutes: number; priority: string }
+  | { type: 'escalate_lead' }
+  | { type: 'schedule_event'; eventType: DomainEventType; delayMinutes: number };
+
+export const NOTIFICATION_CHANNELS = ['IN_APP', 'EMAIL', 'WHATSAPP', 'PUSH'] as const;
+export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
+
+export interface AutomationRule {
+  id: string;
+  name: string;
+  enabled: boolean;
+  trigger: DomainEventType;
+  conditions: AutomationCondition[];
+  actions: AutomationAction[];
+  /** Max delivery attempts per action before it is marked failed. */
+  maxAttempts: number;
+}
+
+function getPath(obj: unknown, path: string): unknown {
+  return path.split('.').reduce<unknown>((acc, key) => (acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[key] : undefined), obj);
+}
+
+export function conditionMatches(c: AutomationCondition, data: unknown): boolean {
+  const v = getPath(data, c.field);
+  switch (c.op) {
+    case 'eq': return v === c.value;
+    case 'neq': return v !== c.value;
+    case 'in': return Array.isArray(c.value) && c.value.includes(v);
+    case 'gt': return typeof v === 'number' && typeof c.value === 'number' && v > c.value;
+    case 'lt': return typeof v === 'number' && typeof c.value === 'number' && v < c.value;
+    case 'exists': return v !== undefined && v !== null;
+  }
+}
+
+export function rulesForEvent(rules: AutomationRule[], event: DomainEvent): AutomationRule[] {
+  return rules.filter((r) => r.enabled && r.trigger === event.type && r.conditions.every((c) => conditionMatches(c, event.data)));
+}
+
+/** Deterministic idempotency key for one action of one rule for one event. Retries reuse it. */
+export function executionKey(ruleId: string, eventId: string, actionIndex: number): string {
+  return `${ruleId}:${eventId}:${actionIndex}`;
+}
+
+/** Built-in default rules (seeded; admins can disable or edit). */
+export const DEFAULT_AUTOMATION_RULES: AutomationRule[] = [
+  {
+    id: 'rule_notify_agent_new_lead', name: 'Notify agent when a lead is assigned', enabled: true, trigger: 'lead.assigned', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'assigned_agent', template: 'lead_assigned', channels: ['IN_APP', 'EMAIL', 'WHATSAPP', 'PUSH'] }],
+  },
+  {
+    id: 'rule_first_contact_task', name: 'Create first-contact task for new leads', enabled: true, trigger: 'lead.assigned', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'create_task', taskType: 'FOLLOW_UP_CALL', title: 'Make first contact', dueInMinutes: 120, priority: 'HIGH' }],
+  },
+  {
+    id: 'rule_viewing_requested', name: 'Notify agent of viewing requests', enabled: true, trigger: 'viewing.requested', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'assigned_agent', template: 'viewing_requested', channels: ['IN_APP', 'EMAIL', 'WHATSAPP', 'PUSH'] }],
+  },
+  {
+    id: 'rule_viewing_confirmed', name: 'Confirm viewing with customer and schedule reminder', enabled: true, trigger: 'viewing.confirmed', conditions: [], maxAttempts: 3,
+    actions: [
+      { type: 'notify', recipient: 'customer', template: 'viewing_confirmed', channels: ['IN_APP', 'EMAIL', 'WHATSAPP', 'PUSH'] },
+      { type: 'create_task', taskType: 'VIEWING_PREPARATION', title: 'Prepare for viewing', dueInMinutes: 60, priority: 'MEDIUM' },
+    ],
+  },
+  {
+    id: 'rule_viewing_reminder', name: 'Viewing reminder', enabled: true, trigger: 'viewing.reminder_due', conditions: [], maxAttempts: 3,
+    actions: [
+      { type: 'notify', recipient: 'customer', template: 'viewing_reminder', channels: ['IN_APP', 'WHATSAPP', 'PUSH'] },
+      { type: 'notify', recipient: 'assigned_agent', template: 'viewing_reminder', channels: ['IN_APP', 'PUSH'] },
+    ],
+  },
+  {
+    id: 'rule_viewing_completed_follow_up', name: 'Follow up after a completed viewing', enabled: true, trigger: 'viewing.completed', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'create_task', taskType: 'FOLLOW_UP_CALL', title: 'Follow up after viewing', dueInMinutes: 24 * 60, priority: 'HIGH' }],
+  },
+  {
+    id: 'rule_lead_escalated', name: 'Alert agency admins about unhandled leads', enabled: true, trigger: 'lead.escalated', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'agency_admins', template: 'lead_escalated', channels: ['IN_APP', 'EMAIL'] }],
+  },
+  {
+    id: 'rule_payment_initiated', name: 'Payment initiated notice', enabled: true, trigger: 'payment.initiated', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'customer', template: 'payment_initiated', channels: ['IN_APP'] }],
+  },
+  {
+    id: 'rule_payment_confirmed', name: 'Payment confirmation', enabled: true, trigger: 'payment.confirmed', conditions: [], maxAttempts: 5,
+    actions: [
+      { type: 'notify', recipient: 'customer', template: 'payment_confirmed', channels: ['IN_APP', 'EMAIL', 'WHATSAPP', 'PUSH'] },
+      { type: 'notify', recipient: 'assigned_agent', template: 'payment_confirmed', channels: ['IN_APP', 'EMAIL'] },
+    ],
+  },
+  {
+    id: 'rule_payment_reconciliation', name: 'Flag payments needing reconciliation', enabled: true, trigger: 'payment.reconciliation_required', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'platform_admins', template: 'payment_reconciliation_required', channels: ['IN_APP', 'EMAIL'] }],
+  },
+  {
+    id: 'rule_listing_approved', name: 'Listing approved', enabled: true, trigger: 'property.approved', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'assigned_agent', template: 'listing_approved', channels: ['IN_APP', 'EMAIL', 'WHATSAPP'] }],
+  },
+  {
+    id: 'rule_listing_rejected', name: 'Listing rejected', enabled: true, trigger: 'property.rejected', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'assigned_agent', template: 'listing_rejected', channels: ['IN_APP', 'EMAIL', 'WHATSAPP'] }],
+  },
+];

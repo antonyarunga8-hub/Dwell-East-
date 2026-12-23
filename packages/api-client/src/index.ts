@@ -1,0 +1,112 @@
+import type { ApiResponse, Page, PublicProperty, PropertyDetail, SearchSuggestion, EnquiryResult, PaymentStatusView, MeResponse, LeadDetail, AgentDashboardSummary, CustomerEnquiry, CustomerEnquiryDetail, CustomerViewing } from '@dwell-east/contracts';
+import type { Lead, Viewing, Notification, CrmTask } from '@dwell-east/domain';
+
+export class ApiClientError extends Error {
+  constructor(public readonly code: string, message: string, public readonly status: number, public readonly fields?: Record<string, string>) {
+    super(message);
+    this.name = 'ApiClientError';
+  }
+}
+
+export interface ApiClientOptions {
+  baseUrl: string;
+  /** Returns a fresh Firebase ID token, or null when signed out. */
+  getToken?: () => Promise<string | null>;
+  /** Extra headers per request (e.g. development identity header in local dev). */
+  getHeaders?: () => Promise<Record<string, string>> | Record<string, string>;
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+}
+
+type Query = Record<string, string | number | boolean | string[] | undefined | null>;
+
+function toQuery(q?: Query): string {
+  if (!q) return '';
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(q)) {
+    if (v === undefined || v === null || v === '') continue;
+    p.set(k, Array.isArray(v) ? v.join(',') : String(v));
+  }
+  const s = p.toString();
+  return s ? `?${s}` : '';
+}
+
+/** Typed client shared by the web app's client components and the Expo mobile app. */
+export function createApiClient(opts: ApiClientOptions) {
+  const doFetch = opts.fetchImpl ?? fetch;
+
+  async function request<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
+    if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
+    const token = await opts.getToken?.();
+    if (token) headers.Authorization = `Bearer ${token}`;
+    Object.assign(headers, await opts.getHeaders?.());
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? (isForm ? 120_000 : 20_000));
+    let res: Response;
+    try {
+      res = await doFetch(`${opts.baseUrl}${path}${toQuery(query)}`, { method, headers, body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body), signal: controller.signal });
+    } catch (e) {
+      throw new ApiClientError('NETWORK_ERROR', (e as Error).name === 'AbortError' ? 'The request timed out. Check your connection.' : 'Network unavailable. Check your connection.', 0);
+    } finally {
+      clearTimeout(timer);
+    }
+    let json: ApiResponse<T>;
+    try {
+      json = (await res.json()) as ApiResponse<T>;
+    } catch {
+      throw new ApiClientError('INTERNAL', `Unexpected response (${res.status})`, res.status);
+    }
+    if (!json.ok) throw new ApiClientError(json.error.code, json.error.message, res.status, json.error.fields);
+    return json.data;
+  }
+
+  return {
+    request,
+    properties: {
+      search: (q: Query) => request<Page<PublicProperty>>('GET', '/api/v1/properties', undefined, q),
+      get: (idOrSlug: string) => request<PropertyDetail>('GET', `/api/v1/properties/${encodeURIComponent(idOrSlug)}`),
+      suggestions: (q: string) => request<SearchSuggestion[]>('GET', '/api/v1/search/suggestions', undefined, { q }),
+    },
+    enquiries: {
+      create: (input: unknown) => request<EnquiryResult>('POST', '/api/v1/enquiries', input),
+    },
+    viewings: {
+      request: (input: unknown) => request<{ viewing: Viewing; leadId: string }>('POST', '/api/v1/viewings', input),
+      action: (id: string, input: unknown) => request<{ viewing: Viewing }>('POST', `/api/v1/viewings/${id}/actions`, input),
+    },
+    me: {
+      get: () => request<MeResponse>('GET', '/api/v1/me'),
+      update: (input: unknown) => request<MeResponse>('PATCH', '/api/v1/me', input),
+      completeRegistration: (input: unknown) => request<MeResponse>('POST', '/api/v1/me/registration', input),
+      favourites: () => request<PublicProperty[]>('GET', '/api/v1/me/favourites'),
+      addFavourite: (propertyId: string) => request<{ saved: true }>('POST', '/api/v1/me/favourites', { propertyId }),
+      removeFavourite: (propertyId: string) => request<{ saved: false }>('DELETE', '/api/v1/me/favourites', undefined, { propertyId }),
+      enquiries: () => request<CustomerEnquiry[]>('GET', '/api/v1/me/enquiries'),
+      enquiry: (id: string) => request<CustomerEnquiryDetail>('GET', `/api/v1/me/enquiries/${id}`),
+      viewings: () => request<CustomerViewing[]>('GET', '/api/v1/me/viewings'),
+      payments: () => request<PaymentStatusView[]>('GET', '/api/v1/me/payments'),
+      notifications: () => request<Notification[]>('GET', '/api/v1/me/notifications'),
+      markNotificationsRead: (ids: string[]) => request<{ updated: number }>('POST', '/api/v1/me/notifications', { ids }),
+      requestDeletion: (reason?: string) => request<{ status: string }>('POST', '/api/v1/me/deletion-request', { reason }),
+      registerPushToken: (token: string, platform: 'ios' | 'android') => request<{ ok: true }>('POST', '/api/v1/me/push-tokens', { token, platform }),
+    },
+    payments: {
+      initiate: (input: unknown) => request<PaymentStatusView>('POST', '/api/v1/payments/stk-push', input),
+      status: (paymentId: string) => request<PaymentStatusView>('GET', `/api/v1/payments/${paymentId}`),
+    },
+    crm: {
+      dashboard: () => request<AgentDashboardSummary>('GET', '/api/v1/crm/dashboard'),
+      leads: (q?: Query) => request<Page<Lead>>('GET', '/api/v1/crm/leads', undefined, q),
+      lead: (id: string) => request<LeadDetail>('GET', `/api/v1/crm/leads/${id}`),
+      changeStage: (id: string, input: unknown) => request<Lead>('POST', `/api/v1/crm/leads/${id}/stage`, input),
+      assign: (id: string, input: unknown) => request<Lead>('POST', `/api/v1/crm/leads/${id}/assign`, input),
+      logActivity: (id: string, input: unknown) => request<unknown>('POST', `/api/v1/crm/leads/${id}/activities`, input),
+      tasks: (q?: Query) => request<CrmTask[]>('GET', '/api/v1/crm/tasks', undefined, q),
+      updateTask: (id: string, input: unknown) => request<CrmTask>('PATCH', `/api/v1/crm/tasks/${id}`, input),
+    },
+  };
+}
+
+export type ApiClient = ReturnType<typeof createApiClient>;

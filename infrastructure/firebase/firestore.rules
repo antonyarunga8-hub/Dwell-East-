@@ -1,0 +1,52 @@
+rules_version = '2';
+
+// Dwell East Firestore security rules.
+//
+// Architecture: every write goes through the Next.js API (Firebase Admin SDK, which bypasses these rules) so that
+// validation, RBAC, state machines, idempotency and audit logging are enforced in one place on the server.
+// Client SDKs (web and mobile) therefore get READ-ONLY access to a small set of documents and NO write access at all.
+// Anything not explicitly allowed is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function publicStatus(s) { return s in ['AVAILABLE', 'RESERVED', 'RENTED', 'SOLD', 'UNAVAILABLE']; }
+
+    // Public marketplace data (also served by the API; direct reads allowed for real-time listing status on mobile).
+    match /properties/{id} {
+      allow get: if publicStatus(resource.data.status);
+      allow list: if request.query.limit <= 50 && resource.data.status == 'AVAILABLE';
+      allow write: if false;
+    }
+    match /locations/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // A user may read their own profile (roles are managed server-side only).
+    match /users/{uid} {
+      allow get: if isSelf(uid);
+      allow list, write: if false;
+    }
+
+    // Own in-app notifications (live badge on web/mobile).
+    match /notifications/{id} {
+      allow get: if signedIn() && resource.data.recipientUid == request.auth.uid;
+      allow list: if signedIn() && resource.data.recipientUid == request.auth.uid && request.query.limit <= 100;
+      allow write: if false;
+    }
+
+    // Own favourites.
+    match /favourites/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // Everything else — CRM (leads, activities, tasks), viewings, payments and payment mappings, CMS drafts,
+    // audit logs, automation, agencies, invitations, settings — is server-only.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
