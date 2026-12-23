@@ -76,7 +76,9 @@ export const moderationDecisionSchema = z.object({
   decision: z.enum(['APPROVE', 'REJECT']),
   reason: trimmed(5, 1000).optional(),
   verification: z.enum(['VERIFIED', 'VERIFICATION_FAILED', 'UNCHANGED']).default('UNCHANGED'),
-}).refine((v) => v.decision === 'APPROVE' || !!v.reason, { message: 'A reason is required when rejecting', path: ['reason'] });
+  evidenceNote: trimmed(0, 2000).optional(),
+}).refine((v) => v.decision === 'APPROVE' || !!v.reason, { message: 'A reason is required when rejecting', path: ['reason'] })
+  .refine((v) => v.verification === 'UNCHANGED' || (v.evidenceNote ?? '').length >= 20, { message: 'Describe the evidence checked (at least 20 characters)', path: ['evidenceNote'] });
 
 // ---------------- Enquiries, leads, viewings ----------------
 export const enquiryInputSchema = z.object({
@@ -228,3 +230,16 @@ export const supportTicketUpdateSchema = z.object({
   assignToMe: z.boolean().optional(),
   note: trimmed(0, 2000).optional(),
 }).refine((v) => v.status || v.assignToMe, { message: 'Nothing to update' });
+
+// Request body types (what a client may send), shared by the API client, web and mobile so payloads are compile-checked
+// against the exact schemas the server validates with.
+export type EnquiryBody = z.input<typeof enquiryInputSchema>;
+export type ViewingRequestBody = z.input<typeof viewingRequestSchema>;
+export type ViewingActionBody = z.input<typeof viewingActionSchema>;
+export type ProfileUpdateBody = z.input<typeof profileUpdateSchema>;
+export type RegistrationCompleteBody = z.input<typeof registrationCompleteSchema>;
+export type PaymentInitiateBody = z.input<typeof paymentInitiateSchema>;
+export type LeadStageChangeBody = z.input<typeof leadStageChangeSchema>;
+export type LeadAssignBody = z.input<typeof leadAssignSchema>;
+export type ActivityBody = z.input<typeof activityInputSchema>;
+export type TaskUpdateBody = z.input<typeof taskUpdateSchema>;

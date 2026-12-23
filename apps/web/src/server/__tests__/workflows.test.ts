@@ -89,6 +89,18 @@ describe('Test D — property listing lifecycle', () => {
     expect(notes.find((n) => n.channel === 'IN_APP')?.status).toBe('DELIVERED');
     expect(notes.find((n) => n.channel === 'EMAIL')?.status).toBe('SKIPPED');
   });
+
+  it('only marks a listing VERIFIED with a recorded evidence note', async () => {
+    const p = await createProperty(h.ctx, agentA, validListing);
+    await changePropertyStatus(h.ctx, agentA, p.id, 'PENDING_REVIEW');
+    await expect(moderateProperty(h.ctx, admin, p.id, { decision: 'APPROVE', verification: 'VERIFIED' })).rejects.toThrow(/evidence/);
+    expect((await h.store.get<{ status: string }>(COLLECTIONS.properties, p.id))!.status).toBe('PENDING_REVIEW');
+    const live = await moderateProperty(h.ctx, admin, p.id, { decision: 'APPROVE', verification: 'VERIFIED', evidenceNote: 'Title deed and signed owner mandate letter checked' });
+    expect(live.verification).toBe('VERIFIED');
+    expect(live.verificationEvidenceIds).toHaveLength(1);
+    const rec = await h.store.get<{ reviewerUid: string; evidenceNote: string; decision: string }>(COLLECTIONS.verificationRecords, live.verificationEvidenceIds[0]!);
+    expect(rec).toMatchObject({ reviewerUid: admin.uid, decision: 'VERIFIED', evidenceNote: 'Title deed and signed owner mandate letter checked' });
+  });
 });
 
 describe('Test A — public enquiry to CRM', () => {

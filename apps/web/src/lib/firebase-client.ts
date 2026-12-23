@@ -1,8 +1,11 @@
 'use client';
 
-import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
-import { getAuth, type Auth } from 'firebase/auth';
+import type { Auth } from 'firebase/auth';
 
+/**
+ * Firebase Web SDK, loaded on demand. Public pages do not download the Auth SDK (~47 kB gzipped) unless the visitor
+ * has signed in before on this device (see AUTH_HINT_KEY) or opens a sign-in / account flow.
+ */
 const config = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
@@ -14,14 +17,18 @@ const config = {
 /** True only when the public Firebase web config is present. */
 export const firebaseConfigured = !!(config.apiKey && config.authDomain && config.projectId);
 
-let app: FirebaseApp | null = null;
-export function firebaseApp(): FirebaseApp | null {
-  if (!firebaseConfigured || typeof window === 'undefined') return null;
-  app ??= getApps()[0] ?? initializeApp(config);
-  return app;
-}
+/** Set while a Firebase user is signed in on this device; holds no identity data. */
+export const AUTH_HINT_KEY = 'de_auth_hint';
+/** Fired after a sign-in so the session provider attaches its token listener. */
+export const AUTH_STARTED_EVENT = 'dwell:auth-started';
 
-export function firebaseAuth(): Auth | null {
-  const a = firebaseApp();
-  return a ? getAuth(a) : null;
+let authPromise: Promise<Auth | null> | null = null;
+
+export function loadFirebaseAuth(): Promise<Auth | null> {
+  if (!firebaseConfigured || typeof window === 'undefined') return Promise.resolve(null);
+  authPromise ??= (async () => {
+    const [{ getApps, initializeApp }, { getAuth }] = await Promise.all([import('firebase/app'), import('firebase/auth')]);
+    return getAuth(getApps()[0] ?? initializeApp(config));
+  })();
+  return authPromise;
 }

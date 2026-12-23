@@ -16,7 +16,7 @@ function Payments() {
       data={state.data ?? []}
       keyExtractor={(p) => p.paymentId}
       refreshControl={<RefreshControl refreshing={state.loading} onRefresh={state.reload} tintColor={c.primary} />}
-      ListHeaderComponent={state.error ? <ErrorBox message={state.error} onRetry={state.reload} /> : null}
+      ListHeaderComponent={state.error ? <ErrorBox message={state.error} onRetry={state.reload} /> : undefined}
       renderItem={({ item: p }) => (
         <View style={{ backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.border, padding: 14, gap: 6 }}>
           <Text style={{ fontWeight: '800', fontSize: 18, color: c.text }}>{money(p.amountMinor)}</Text>
@@ -25,7 +25,7 @@ function Payments() {
           {p.mpesaReceiptNumber && <Text style={{ color: c.text }}>Receipt {p.mpesaReceiptNumber}</Text>}
         </View>
       )}
-      ListEmptyComponent={state.data ? <Empty title="No payments" body="Payments you make through Dwell East appear here." /> : null}
+      ListEmptyComponent={state.data ? <Empty title="No payments" body="Payments you make through Dwell East appear here." /> : undefined}
     />
   );
 }

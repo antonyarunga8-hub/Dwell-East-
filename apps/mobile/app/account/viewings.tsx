@@ -67,7 +67,7 @@ function Viewings() {
       data={state.data ?? []}
       keyExtractor={(v) => v.id}
       refreshControl={<RefreshControl refreshing={state.loading} onRefresh={state.reload} tintColor={c.primary} />}
-      ListHeaderComponent={state.error ? <ErrorBox message={state.error} onRetry={state.reload} /> : null}
+      ListHeaderComponent={state.error ? <ErrorBox message={state.error} onRetry={state.reload} /> : undefined}
       renderItem={({ item: v }) => {
         const [label, tone] = STATUS[v.status] ?? [v.status, 'neutral'];
         const active = ['REQUESTED', 'CONFIRMED', 'RESCHEDULE_PROPOSED'].includes(v.status) && new Date(v.startsAt) > new Date();
@@ -87,7 +87,7 @@ function Viewings() {
           </View>
         );
       }}
-      ListEmptyComponent={state.data ? <Empty title="No viewings yet" body="Book a viewing from any listing." /> : null}
+      ListEmptyComponent={state.data ? <Empty title="No viewings yet" body="Book a viewing from any listing." /> : undefined}
     />
   );
 }

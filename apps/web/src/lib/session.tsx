@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createApiClient, ApiClientError, type ApiClient } from '@dwell-east/api-client';
 import type { MeResponse } from '@dwell-east/contracts';
-import { firebaseAuth, firebaseConfigured } from './firebase-client';
+import { AUTH_HINT_KEY, AUTH_STARTED_EVENT, firebaseConfigured, loadFirebaseAuth } from './firebase-client';
 
 /**
  * Client session. Production: Firebase Authentication ID tokens (refreshed by the SDK) sent as Bearer tokens.
@@ -26,6 +26,8 @@ interface SessionValue {
 }
 
 const Ctx = createContext<SessionValue | null>(null);
+/** True once the Firebase token listener is attached (module-level: one provider per page). */
+let authListening = false;
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>('loading');
@@ -37,7 +39,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () =>
       createApiClient({
         baseUrl: '',
-        getToken: async () => (firebaseConfigured ? ((await firebaseAuth()?.currentUser?.getIdToken()) ?? null) : null),
+        getToken: async () => (firebaseConfigured && authListening ? ((await (await loadFirebaseAuth())?.currentUser?.getIdToken()) ?? null) : null),
         getHeaders: () => {
           const uid = DEV_AUTH && typeof window !== 'undefined' ? window.localStorage.getItem(DEV_KEY) : null;
           return uid ? { 'x-dev-user': uid } : ({} as Record<string, string>);
@@ -69,23 +71,40 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       else setStatus('signed-out');
       return;
     }
-    const auth = firebaseAuth();
-    if (!auth) {
+    if (!firebaseConfigured) {
       setStatus('signed-out');
       return;
     }
     let unsub = () => {};
-    void import('firebase/auth').then(({ onIdTokenChanged }) => {
-      unsub = onIdTokenChanged(auth, (u) => {
-        setFbUser(u ? { uid: u.uid, email: u.email, emailVerified: u.emailVerified } : null);
-        if (u) void refresh();
-        else {
-          setMe(null);
-          setStatus('signed-out');
-        }
+    let cancelled = false;
+    const start = () => {
+      if (authListening) return;
+      authListening = true;
+      void Promise.all([loadFirebaseAuth(), import('firebase/auth')]).then(([auth, { onIdTokenChanged }]) => {
+        if (!auth || cancelled) return;
+        unsub = onIdTokenChanged(auth, (u) => {
+          setFbUser(u ? { uid: u.uid, email: u.email, emailVerified: u.emailVerified } : null);
+          if (u) {
+            window.localStorage.setItem(AUTH_HINT_KEY, '1');
+            void refresh();
+          } else {
+            window.localStorage.removeItem(AUTH_HINT_KEY);
+            setMe(null);
+            setStatus('signed-out');
+          }
+        });
       });
-    });
-    return () => unsub();
+    };
+    // Anonymous visitors never download the Auth SDK; returning users (hint set) and fresh sign-ins do.
+    if (window.localStorage.getItem(AUTH_HINT_KEY)) start();
+    else setStatus('signed-out');
+    window.addEventListener(AUTH_STARTED_EVENT, start);
+    return () => {
+      cancelled = true;
+      authListening = false;
+      window.removeEventListener(AUTH_STARTED_EVENT, start);
+      unsub();
+    };
   }, [refresh]);
 
   const value: SessionValue = {
@@ -99,8 +118,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         window.localStorage.removeItem(DEV_KEY);
         setDevUid(null);
       } else {
-        const auth = firebaseAuth();
+        const auth = authListening ? await loadFirebaseAuth() : null;
         if (auth) await (await import('firebase/auth')).signOut(auth);
+        window.localStorage.removeItem(AUTH_HINT_KEY);
       }
       setMe(null);
       setStatus('signed-out');

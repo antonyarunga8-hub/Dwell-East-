@@ -39,3 +39,8 @@ test.describe('Public discovery and SEO', () => {
     expect(await sm.text()).toContain('<urlset');
   });
 });
+
+test('deep-link association files are not served until signing identifiers are configured', async ({ request }) => {
+  expect((await request.get('/.well-known/assetlinks.json')).status()).toBe(404);
+  expect((await request.get('/.well-known/apple-app-site-association')).status()).toBe(404);
+});

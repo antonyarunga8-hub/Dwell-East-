@@ -24,5 +24,5 @@
 None were found or provided: Firebase, Daraja, WhatsApp/Meta, email provider, hosting, domain, Apple Developer, Google Play, Expo. Nothing was created.
 
 ## Risks noted
-- **OneDrive sync:** `node_modules` and build output inside OneDrive slow installs a lot (the first install took about 47 minutes) and can lock files. Move the repo outside OneDrive (for example `C:\dev\dwell-east`), or exclude `node_modules`/`.next` from sync.
+- **OneDrive sync:** `node_modules` and build output inside OneDrive slow installs a lot (the first install took about 47 minutes) and can lock files. Move the repo outside OneDrive (for example `C:\dev\dwell-east`), or exclude `node_modules`/`.next` from sync. Verified 2026-12-23: OneDrive also turns some `node_modules` files into reparse points that Metro skips, so `expo export` fails here with "Unable to resolve module firebase/auth" but succeeds in a copy outside OneDrive.
 - Network throughput to the npm registry was low (warnings under 50 KiB/s).

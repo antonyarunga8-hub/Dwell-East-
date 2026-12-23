@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test:rules": "npx --yes firebase-tools@14 emulators:exec --only firestore,storage --project demo-dwell-east \"vitest run\"",
+    "test:rules": "npx --yes firebase-tools@14 emulators:exec --only firestore,storage --project demo-dwell-east \"vitest run --reporter=default --reporter=json --outputFile=rules-results.json\"",
     "emulators": "npx --yes firebase-tools@14 emulators:start --project demo-dwell-east"
   },
   "devDependencies": {

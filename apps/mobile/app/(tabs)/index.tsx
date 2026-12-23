@@ -54,8 +54,8 @@ export default function Discover() {
           {latest.loading && !latest.data && <Loading />}
         </View>
       }
-      ListEmptyComponent={latest.data ? <Empty title="No homes listed yet" body="New listings appear here as soon as they're approved. Pull to refresh." /> : null}
-      ListFooterComponent={latest.data && latest.data.total > 10 ? <P muted style={{ textAlign: 'center' }}>Search to see all {latest.data.total} homes</P> : null}
+      ListEmptyComponent={latest.data ? <Empty title="No homes listed yet" body="New listings appear here as soon as they're approved. Pull to refresh." /> : undefined}
+      ListFooterComponent={latest.data && latest.data.total > 10 ? <P muted style={{ textAlign: 'center' }}>Search to see all {latest.data.total} homes</P> : undefined}
     />
   );
 }

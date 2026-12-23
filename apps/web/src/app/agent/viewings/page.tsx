@@ -7,6 +7,7 @@ import { Badge, Button, EmptyState, Field, Input, Modal, Select, Tabs, Textarea,
 import { errorMessage, useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
 import { fmtDate, humanise, VIEWING_STATUS_TONE } from '@/lib/site';
+import type { ViewingActionBody } from '@dwell-east/validation';
 
 type Dialog = { kind: 'DECLINE' | 'CANCEL' | 'PROPOSE_RESCHEDULE' | 'COMPLETE'; v: Viewing } | null;
 const time = (iso: string) => new Intl.DateTimeFormat('en-KE', { timeStyle: 'short', timeZone: 'Africa/Nairobi' }).format(new Date(iso));
@@ -29,7 +30,7 @@ export default function AgentViewingsPage() {
     return [...m.entries()];
   }, [state.data]);
 
-  async function act(v: Viewing, body: Record<string, unknown>, ok: string) {
+  async function act(v: Viewing, body: ViewingActionBody, ok: string) {
     setBusy(true);
     try { await api.viewings.action(v.id, body); toast(ok, 'success'); setDialog(null); await state.reload(); } catch (e) { toast(errorMessage(e), 'error'); } finally { setBusy(false); }
   }
@@ -38,7 +39,7 @@ export default function AgentViewingsPage() {
     const { kind, v } = dialog;
     if (kind === 'DECLINE' || kind === 'CANCEL') return act(v, { action: kind, reason: text }, kind === 'DECLINE' ? 'Viewing declined' : 'Viewing cancelled');
     if (kind === 'PROPOSE_RESCHEDULE') return act(v, { action: kind, startsAt: new Date(when).toISOString() }, 'New time sent to the customer');
-    return act(v, { action: 'COMPLETE', outcome, notes: text || undefined }, 'Outcome recorded — a follow-up task was created');
+    return act(v, { action: 'COMPLETE', outcome: outcome as Extract<ViewingActionBody, { action: 'COMPLETE' }>['outcome'], notes: text || undefined }, 'Outcome recorded — a follow-up task was created');
   }
 
   return (

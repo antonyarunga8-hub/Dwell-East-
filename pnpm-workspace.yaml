@@ -2,3 +2,12 @@ packages:
   - "apps/*"
   - "packages/*"
   - "infrastructure/firebase"
+
+# Reviewed audit exceptions (see documentation/security/security.md → "Dependency exceptions").
+# Re-check on every Expo SDK upgrade; remove once Expo ships a patched dependency chain.
+auditConfig:
+  ignoreGhsas:
+    # plist <5.0.1 via expo > @expo/config-plugins > xcode > simple-plist. Build-time iOS prebuild tooling only,
+    # parses the project's own plist files; not shipped in the app or server. plist@5 is ESM-only and cannot
+    # replace the CommonJS require in simple-plist without breaking `expo prebuild`.
+    - GHSA-rwwr-mcmf-whxp

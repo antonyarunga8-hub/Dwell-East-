@@ -34,7 +34,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       createApiClient({
         baseUrl: API_BASE_URL,
         getToken: async () => (await firebaseAuth()?.currentUser?.getIdToken()) ?? null,
-        getHeaders: () => (DEV_AUTH && devUidCache ? { 'x-dev-user': devUidCache } : {}),
+        getHeaders: (): Record<string, string> => (DEV_AUTH && devUidCache ? { 'x-dev-user': devUidCache } : {}),
       }),
     [],
   );

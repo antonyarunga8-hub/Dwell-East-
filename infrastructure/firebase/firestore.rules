@@ -4,20 +4,19 @@ rules_version = '2';
 //
 // Architecture: every write goes through the Next.js API (Firebase Admin SDK, which bypasses these rules) so that
 // validation, RBAC, state machines, idempotency and audit logging are enforced in one place on the server.
-// Client SDKs (web and mobile) therefore get READ-ONLY access to a small set of documents and NO write access at all.
+// Client SDKs (web and mobile) therefore get READ-ONLY access to a few of the caller's OWN documents plus public
+// reference data, and NO write access at all. Role claims in tokens grant nothing here: roles are enforced by the API.
 // Anything not explicitly allowed is denied.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
     function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
-    function publicStatus(s) { return s in ['AVAILABLE', 'RESERVED', 'RENTED', 'SOLD', 'UNAVAILABLE']; }
 
-    // Public marketplace data (also served by the API; direct reads allowed for real-time listing status on mobile).
+    // Listings are served ONLY through the API, which projects the public view. Listing documents also hold private
+    // fields (exact address, owner uid, verification evidence ids, rejection reasons), so direct client reads are denied.
     match /properties/{id} {
-      allow get: if publicStatus(resource.data.status);
-      allow list: if request.query.limit <= 50 && resource.data.status == 'AVAILABLE';
-      allow write: if false;
+      allow read, write: if false;
     }
     match /locations/{id} {
       allow read: if true;

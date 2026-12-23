@@ -14,7 +14,7 @@ describe('api client', () => {
   it('throws typed errors with field messages', async () => {
     const fetchImpl = async () => new Response(JSON.stringify({ ok: false, error: { code: 'VALIDATION_FAILED', message: 'Invalid', fields: { email: 'Bad' } } }), { status: 400 });
     const api = createApiClient({ baseUrl: '', fetchImpl: fetchImpl as unknown as typeof fetch });
-    await expect(api.enquiries.create({})).rejects.toMatchObject({ code: 'VALIDATION_FAILED', status: 400, fields: { email: 'Bad' } });
+    await expect(api.enquiries.create({} as never)).rejects.toMatchObject({ code: 'VALIDATION_FAILED', status: 400, fields: { email: 'Bad' } });
   });
   it('maps network failures', async () => {
     const api = createApiClient({ baseUrl: '', fetchImpl: (async () => { throw new TypeError('fail'); }) as unknown as typeof fetch });

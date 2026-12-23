@@ -7,6 +7,7 @@ import { useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
 import { usePalette } from '@/lib/theme';
 import { dateTime } from '@/lib/format';
+import { mobileRouteForLink } from '@/lib/links';
 
 function Inbox() {
   const c = usePalette();
@@ -25,7 +26,8 @@ function Inbox() {
       renderItem={({ item: n }) => (
         <Pressable accessibilityRole="button" onPress={async () => {
           if (!n.readAt) await api.me.markNotificationsRead([n.id]).catch(() => undefined);
-          if (n.link?.startsWith('/property/') || n.link?.startsWith('/account/') || n.link?.startsWith('/agent/leads/')) router.push(n.link as never);
+          const target = mobileRouteForLink(n.link);
+          if (target && target !== '/inbox') router.push(target as never);
           else void state.reload();
         }} style={{ backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: n.readAt ? c.border : c.accent, padding: 14, gap: 4 }}>
           <Text style={{ fontWeight: '700', color: c.text }}>{n.title}</Text>
@@ -33,7 +35,7 @@ function Inbox() {
           <Text style={{ color: c.muted, fontSize: 12 }}>{dateTime(n.createdAt)}</Text>
         </Pressable>
       )}
-      ListEmptyComponent={state.data ? <Empty title="You're all caught up" body="Replies, viewing updates and payment confirmations land here." /> : null}
+      ListEmptyComponent={state.data ? <Empty title="You're all caught up" body="Replies, viewing updates and payment confirmations land here." /> : undefined}
     />
   );
 }

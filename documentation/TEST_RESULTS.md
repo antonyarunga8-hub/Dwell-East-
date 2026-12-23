@@ -1,0 +1,55 @@
+# Test results
+
+Latest local run: 2026-12-23 (verification pass). Windows 11, Node 26.15, pnpm 10.34. CI runs on Ubuntu, Node 22, Java 21.
+Every result below came from a run on this date. Nothing is reported as passing without having been executed.
+
+## Commands and results
+| Command | Result |
+|---|---|
+| `pnpm typecheck --force` (turbo, 10 workspaces including mobile) | **10/10 successful, 0 errors** |
+| `pnpm test --force` | **10/10 tasks successful: 95 tests passed, 0 failed**. utilities 13, config 4, domain 26, permissions 9, validation 14, api-client 3, mobile 3, web 23 (19 workflow + 4 http) |
+| `next build` (test build with dev identities, for e2e) | Succeeded, 83 static pages |
+| `next build` (production mode, no dev auth, placeholder public Firebase config) | Succeeded, 83 static pages |
+| `playwright test` (Edge, against `next start`) | **17/17 passed** (11 desktop, 6 mobile viewport) |
+| `expo export --platform all` (Metro, Hermes, in a copy outside OneDrive) | **Succeeded**: Android 1801 modules, iOS 1804 modules, 4.5 MB `.hbc` each |
+| `expo config --type public` | Valid. Bundle ID and package `com.dwelleast.app`; scheme `dwelleast`; associated domains and intent filters generated when `EXPO_PUBLIC_SITE_URL` is set |
+| `pnpm install --offline --frozen-lockfile` (clean copy) | Succeeded. The lockfile matches all workspaces |
+| `pnpm audit --prod --audit-level high` | Exit 0: 2 moderate, 1 high (ignored with a documented reason, see `security/security.md`) |
+| Firestore and Storage rules tests (`pnpm test:rules`) | **Not run locally** (needs Java 21; Java 17 installed, system Java left unchanged). They run in the CI `firestore-rules` job, which now publishes the pass count as an annotation |
+
+## Not executed (and why)
+| Item | Reason |
+|---|---|
+| Mobile app on emulator, simulator or device | No Android SDK or emulator on this machine, no macOS/Xcode, no EAS project |
+| Daraja sandbox, WhatsApp, email, push (live) | No credentials or accounts |
+| Firebase Authentication live sign-in (including the lazy-loaded SDK path) | No Firebase project. e2e uses dev identities |
+| Lighthouse / Core Web Vitals | Needs a deployed environment and representative devices. No performance claim is made |
+| Screen-reader pass | Manual. The automated structural audit (`a11y-seo.spec.ts`) is not a substitute |
+
+## Defects found and fixed in this pass
+1. **Firestore rules exposed private listing fields:** a direct client `get` on a public listing returned the address line, owner UID and verification-evidence IDs. Listings are now API-only for clients. The rules tests assert it for every role.
+2. **CI failed on `baa50ac`:**
+   - The mobile typecheck had 4 errors: the splash config key, a missing `getReactNativePersistence` type, header typing, and a `null` passed where list components expect `undefined`.
+   - The audit failed on a build-time-only `plist` advisory.
+   - Fixed. GitHub Actions moved to Node 24 versions.
+3. **Client payloads were not compile-checked against the server's validation:** the API client took `unknown` bodies. It is now typed with the server's Zod input types. This surfaced 9 mismatches in web and mobile (consent and terms sent as booleans instead of literal `true`, untyped stage, outcome, task-status and activity values). All fixed, with client-side messages added for unticked consent and terms.
+4. **Homepage had no canonical URL** (found by the new a11y/SEO e2e audit). Fixed.
+5. **Verification badge could be set without evidence:** moderators could mark a listing VERIFIED with no record of what was checked. An evidence note of at least 20 characters is now required, and each decision writes an append-only `verification_records` entry. Covered by a new service test.
+6. **Rate-limit key could be spoofed:** the leftmost `X-Forwarded-For` entry was trusted. The key now uses the proxy-appended entry (`TRUSTED_PROXY_HOPS`). 4 new tests.
+7. **Upload size was checked only after buffering:** uploads now require a declared size and check the file size before reading.
+8. **Firebase Auth SDK on every public page:** about 47 kB gzipped loaded for anonymous visitors. It now loads on demand as a 38 kB lazy chunk, and the homepage's initial JS no longer includes it.
+9. **Android intent filter for a non-existent route** (`/agency/join`). Removed, and a mobile `+not-found` screen added.
+10. **Expo config declared web support** without `react-native-web`, which broke `expo export`. The app now declares `platforms: ['ios', 'android']`, since the website is the Next.js app.
+
+11. **Flaky e2e Test A** (1 failure in 4 local runs): the test looked up its lead by name, but used a fixed phone number, and leads are de-duplicated by contact within an agency. A merge into an older open lead keeps the older name. The test now uses a unique phone per run. The suite passed twice afterwards (17/17).
+
+## Environment finding (not a code defect)
+Under the OneDrive-synced folder, Metro cannot resolve `firebase/auth`. OneDrive turns some `node_modules` files into reparse points (6,508 found), which Node reports as symlinks, so Metro's crawler skips them. The same commit bundles cleanly in a copy outside OneDrive, and CI (Linux) is unaffected. Recommendation: move the working copy to a path outside OneDrive, for example `C:\dev\dwell-east`.
+
+## Earlier run (same day, commit `baa50ac`)
+- Package tests 69/69, workflows 18/18, e2e 13/13.
+- Defects fixed then: stale cache after publish (→ ADR-004 immediate expiry), the reminder test clock, three type errors, and the health endpoint leaking internal error text.
+
+## E2E notes
+- The e2e build must use `NEXT_PUBLIC_DEV_AUTH=true` (test identities). Never ship such a build. The server also refuses dev identities outside development/test.
+- When a user without access asks for a lead, the API returns 404 instead of 403. This is deliberate, so the lead's existence is not revealed, and the test asserts it.

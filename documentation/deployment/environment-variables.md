@@ -24,6 +24,9 @@ The schema lives in `packages/config/src/index.ts`; it is validated at startup a
 | `CRON_SECRET` | server secret | yes (deployed) | Bearer token for `/api/cron/*` |
 | `REVALIDATE_SECRET` | server secret | no | Reserved for external on-demand revalidation |
 | `CMS_PREVIEW_SECRET` | server secret | yes (deployed) | HMAC key for preview links (dev uses a random per-process key) |
+| `TRUSTED_PROXY_HOPS` | server | no | Number of trusted reverse proxies in front of the app (default 1); used for rate-limit client IPs |
+| `ANDROID_CERT_SHA256`, `ANDROID_PACKAGE` | server | for App Links | Release signing SHA-256 fingerprint(s), comma-separated; enables `/.well-known/assetlinks.json` |
+| `APPLE_TEAM_ID`, `IOS_BUNDLE_ID` | server | for Universal Links | Enables `/.well-known/apple-app-site-association` |
 | `EXPO_PUBLIC_API_BASE_URL` | mobile | yes | API origin the app calls |
 | `EXPO_PUBLIC_SITE_URL` | mobile | for deep links | Enables universal/app links when set |
 | `EXPO_PUBLIC_DEV_AUTH` | mobile | no | Dev identity picker; never in store builds |

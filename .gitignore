@@ -28,3 +28,6 @@ android/
 ios/
 playwright-report/
 test-results/
+rules-results.json
+vitest-results.json
+e2e-results.json

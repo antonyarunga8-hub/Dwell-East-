@@ -1,0 +1,15 @@
+/**
+ * Maps a notification/web link (an app path such as /property/slug or /agent/leads/id) to the closest mobile screen.
+ * Returns null for destinations with no mobile equivalent (admin) or anything that is not an app path.
+ */
+export function mobileRouteForLink(link: unknown): string | null {
+  if (typeof link !== 'string' || !link.startsWith('/') || link.startsWith('//')) return null;
+  const path = link.split(/[?#]/)[0]!;
+  if (/^\/property\/[a-z0-9-]+$/.test(path)) return path;
+  if (/^\/agent\/leads\/[A-Za-z0-9_-]+$/.test(path)) return path;
+  if (/^\/account\/(viewings|payments|enquiries)$/.test(path)) return path;
+  if (/^\/account\/enquiries\/[A-Za-z0-9_-]+$/.test(path)) return '/account/enquiries';
+  if (path === '/agent' || path.startsWith('/agent/')) return '/agent';
+  if (path === '/admin' || path.startsWith('/admin/')) return null;
+  return '/inbox';
+}

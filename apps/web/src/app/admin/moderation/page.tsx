@@ -18,13 +18,14 @@ export default function ModerationPage() {
   const [decision, setDecision] = useState<'APPROVE' | 'REJECT'>('APPROVE');
   const [reason, setReason] = useState('');
   const [verification, setVerification] = useState('UNCHANGED');
+  const [evidenceNote, setEvidenceNote] = useState('');
   const [busy, setBusy] = useState(false);
 
   async function decide() {
     if (!open) return;
     setBusy(true);
     try {
-      await api.request('POST', `/api/v1/admin/properties/${open.id}/moderation`, { decision, reason: reason || undefined, verification });
+      await api.request('POST', `/api/v1/admin/properties/${open.id}/moderation`, { decision, reason: reason || undefined, verification, evidenceNote: verification === 'UNCHANGED' ? undefined : evidenceNote });
       toast(decision === 'APPROVE' ? 'Listing approved and published' : 'Listing returned to the agent', 'success');
       setOpen(null);
       await state.reload();
@@ -62,8 +63,11 @@ export default function ModerationPage() {
               <Field label="Decision">{(p) => <Select {...p} value={decision} onChange={(e) => setDecision(e.target.value as 'APPROVE' | 'REJECT')}><option value="APPROVE">Approve & publish</option><option value="REJECT">Reject (return to agent)</option></Select>}</Field>
               <Field label="Verification" hint="Only mark verified if ownership/authority evidence was checked">{(p) => <Select {...p} value={verification} onChange={(e) => setVerification(e.target.value)}><option value="UNCHANGED">Leave unchanged</option><option value="VERIFIED">Evidence checked — verified</option><option value="VERIFICATION_FAILED">Evidence insufficient</option></Select>}</Field>
             </div>
+            {verification !== 'UNCHANGED' && (
+              <Field label="Evidence checked (internal, kept in the verification record)" hint="e.g. title deed no. / mandate letter seen, ID matched, site visit date — at least 20 characters">{(p) => <Textarea {...p} rows={2} value={evidenceNote} onChange={(e) => setEvidenceNote(e.target.value)} />}</Field>
+            )}
             <Field label={decision === 'REJECT' ? 'Reason (sent to the agent)' : 'Note (optional)'}>{(p) => <Textarea {...p} value={reason} onChange={(e) => setReason(e.target.value)} />}</Field>
-            <div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setOpen(null)}>Cancel</Button><Button variant={decision === 'REJECT' ? 'danger' : 'primary'} loading={busy} disabled={decision === 'REJECT' && reason.trim().length < 5} onClick={decide}>{decision === 'APPROVE' ? 'Approve' : 'Reject'}</Button></div>
+            <div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setOpen(null)}>Cancel</Button><Button variant={decision === 'REJECT' ? 'danger' : 'primary'} loading={busy} disabled={(decision === 'REJECT' && reason.trim().length < 5) || (verification !== 'UNCHANGED' && evidenceNote.trim().length < 20)} onClick={decide}>{decision === 'APPROVE' ? 'Approve' : 'Reject'}</Button></div>
           </div>
         )}
       </Modal>

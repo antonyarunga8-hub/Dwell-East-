@@ -1,3 +1,7 @@
+import type {
+  ActivityBody, EnquiryBody, LeadAssignBody, LeadStageChangeBody, PaymentInitiateBody, ProfileUpdateBody,
+  RegistrationCompleteBody, TaskUpdateBody, ViewingActionBody, ViewingRequestBody,
+} from '@dwell-east/validation';
 import type { ApiResponse, Page, PublicProperty, PropertyDetail, SearchSuggestion, EnquiryResult, PaymentStatusView, MeResponse, LeadDetail, AgentDashboardSummary, CustomerEnquiry, CustomerEnquiryDetail, CustomerViewing } from '@dwell-east/contracts';
 import type { Lead, Viewing, Notification, CrmTask } from '@dwell-east/domain';
 
@@ -70,16 +74,16 @@ export function createApiClient(opts: ApiClientOptions) {
       suggestions: (q: string) => request<SearchSuggestion[]>('GET', '/api/v1/search/suggestions', undefined, { q }),
     },
     enquiries: {
-      create: (input: unknown) => request<EnquiryResult>('POST', '/api/v1/enquiries', input),
+      create: (input: EnquiryBody) => request<EnquiryResult>('POST', '/api/v1/enquiries', input),
     },
     viewings: {
-      request: (input: unknown) => request<{ viewing: Viewing; leadId: string }>('POST', '/api/v1/viewings', input),
-      action: (id: string, input: unknown) => request<{ viewing: Viewing }>('POST', `/api/v1/viewings/${id}/actions`, input),
+      request: (input: ViewingRequestBody) => request<{ viewing: Viewing; leadId: string }>('POST', '/api/v1/viewings', input),
+      action: (id: string, input: ViewingActionBody) => request<{ viewing: Viewing }>('POST', `/api/v1/viewings/${id}/actions`, input),
     },
     me: {
       get: () => request<MeResponse>('GET', '/api/v1/me'),
-      update: (input: unknown) => request<MeResponse>('PATCH', '/api/v1/me', input),
-      completeRegistration: (input: unknown) => request<MeResponse>('POST', '/api/v1/me/registration', input),
+      update: (input: ProfileUpdateBody) => request<MeResponse>('PATCH', '/api/v1/me', input),
+      completeRegistration: (input: RegistrationCompleteBody) => request<MeResponse>('POST', '/api/v1/me/registration', input),
       favourites: () => request<PublicProperty[]>('GET', '/api/v1/me/favourites'),
       addFavourite: (propertyId: string) => request<{ saved: true }>('POST', '/api/v1/me/favourites', { propertyId }),
       removeFavourite: (propertyId: string) => request<{ saved: false }>('DELETE', '/api/v1/me/favourites', undefined, { propertyId }),
@@ -93,18 +97,18 @@ export function createApiClient(opts: ApiClientOptions) {
       registerPushToken: (token: string, platform: 'ios' | 'android') => request<{ ok: true }>('POST', '/api/v1/me/push-tokens', { token, platform }),
     },
     payments: {
-      initiate: (input: unknown) => request<PaymentStatusView>('POST', '/api/v1/payments/stk-push', input),
+      initiate: (input: PaymentInitiateBody) => request<PaymentStatusView>('POST', '/api/v1/payments/stk-push', input),
       status: (paymentId: string) => request<PaymentStatusView>('GET', `/api/v1/payments/${paymentId}`),
     },
     crm: {
       dashboard: () => request<AgentDashboardSummary>('GET', '/api/v1/crm/dashboard'),
       leads: (q?: Query) => request<Page<Lead>>('GET', '/api/v1/crm/leads', undefined, q),
       lead: (id: string) => request<LeadDetail>('GET', `/api/v1/crm/leads/${id}`),
-      changeStage: (id: string, input: unknown) => request<Lead>('POST', `/api/v1/crm/leads/${id}/stage`, input),
-      assign: (id: string, input: unknown) => request<Lead>('POST', `/api/v1/crm/leads/${id}/assign`, input),
-      logActivity: (id: string, input: unknown) => request<unknown>('POST', `/api/v1/crm/leads/${id}/activities`, input),
+      changeStage: (id: string, input: LeadStageChangeBody) => request<Lead>('POST', `/api/v1/crm/leads/${id}/stage`, input),
+      assign: (id: string, input: LeadAssignBody) => request<Lead>('POST', `/api/v1/crm/leads/${id}/assign`, input),
+      logActivity: (id: string, input: ActivityBody) => request<unknown>('POST', `/api/v1/crm/leads/${id}/activities`, input),
       tasks: (q?: Query) => request<CrmTask[]>('GET', '/api/v1/crm/tasks', undefined, q),
-      updateTask: (id: string, input: unknown) => request<CrmTask>('PATCH', `/api/v1/crm/tasks/${id}`, input),
+      updateTask: (id: string, input: TaskUpdateBody) => request<CrmTask>('PATCH', `/api/v1/crm/tasks/${id}`, input),
     },
   };
 }

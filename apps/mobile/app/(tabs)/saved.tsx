@@ -21,8 +21,8 @@ function Saved() {
       keyExtractor={(p) => p.id}
       renderItem={({ item }) => <PropertyCard p={item} />}
       refreshControl={<RefreshControl refreshing={state.loading} onRefresh={state.reload} tintColor={c.primary} />}
-      ListHeaderComponent={state.error ? <ErrorBox message={state.error} onRetry={state.reload} /> : null}
-      ListEmptyComponent={state.data ? <Empty title="Nothing saved yet" body="Tap the heart on a home to keep it here — it syncs with the website." /> : null}
+      ListHeaderComponent={state.error ? <ErrorBox message={state.error} onRetry={state.reload} /> : undefined}
+      ListEmptyComponent={state.data ? <Empty title="Nothing saved yet" body="Tap the heart on a home to keep it here — it syncs with the website." /> : undefined}
     />
   );
 }

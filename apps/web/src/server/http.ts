@@ -22,8 +22,17 @@ export interface HandlerOptions {
   rateLimit?: { limit: number; windowMs: number };
 }
 
+/**
+ * Client IP for rate limiting. The LEFTMOST X-Forwarded-For entry is client-controlled and spoofable, so we use the
+ * entry appended by our nearest proxy (rightmost), or x-real-ip set by the platform. Behind several proxies, set
+ * TRUSTED_PROXY_HOPS to the number of trusted proxies.
+ */
 export function clientIp(req: NextRequest): string {
-  return req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown';
+  const realIp = req.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
+  const hops = Math.max(1, Number(process.env.TRUSTED_PROXY_HOPS ?? 1) || 1);
+  const chain = (req.headers.get('x-forwarded-for') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  return chain[Math.max(0, chain.length - hops)] ?? 'unknown';
 }
 
 /** Wrap a Route Handler: identity resolution, rate limiting, CSRF origin check, uniform error envelope. */

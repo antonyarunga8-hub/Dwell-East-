@@ -217,6 +217,9 @@ importers:
       '@dwell-east/domain':
         specifier: workspace:*
         version: link:../domain
+      '@dwell-east/validation':
+        specifier: workspace:*
+        version: link:../validation
     devDependencies:
       typescript:
         specifier: ^5.9.0

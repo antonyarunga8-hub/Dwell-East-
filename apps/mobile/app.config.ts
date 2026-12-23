@@ -11,13 +11,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Dwell East',
   slug: 'dwell-east',
+  // Native apps only: the website is the Next.js app (apps/web), not Expo web.
+  platforms: ['ios', 'android'],
   scheme: 'dwelleast',
   version: '0.1.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
-  newArchEnabled: true,
-  splash: { image: './assets/splash.png', resizeMode: 'contain', backgroundColor: '#164E45' },
   ios: {
     bundleIdentifier: 'com.dwelleast.app',
     supportsTablet: true,
@@ -31,7 +31,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#164E45' },
     permissions: ['POST_NOTIFICATIONS'],
     ...(host
-      ? { intentFilters: [{ action: 'VIEW', autoVerify: true, data: [{ scheme: 'https', host, pathPrefix: '/property' }, { scheme: 'https', host, pathPrefix: '/agency/join' }], category: ['BROWSABLE', 'DEFAULT'] }] }
+      ? { intentFilters: [{ action: 'VIEW', autoVerify: true, data: ['/property/', '/agent/leads/', '/account/viewings', '/account/payments', '/account/enquiries'].map((pathPrefix) => ({ scheme: 'https', host, pathPrefix })), category: ['BROWSABLE', 'DEFAULT'] }] }
       : {}),
   },
   plugins: [

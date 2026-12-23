@@ -9,6 +9,7 @@ import { Badge, Button, EmptyState, Field, Modal, Textarea, useToast } from '@/c
 import { errorMessage, useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
 import { fmtDateTime, humanise, VIEWING_STATUS_TONE } from '@/lib/site';
+import type { ViewingActionBody } from '@dwell-east/validation';
 
 const STATUS_TEXT: Record<string, string> = { REQUESTED: 'Awaiting agent', CONFIRMED: 'Confirmed', RESCHEDULE_PROPOSED: 'New time proposed', COMPLETED: 'Completed', NO_SHOW: 'Missed', CANCELLED: 'Cancelled', DECLINED: 'Declined' };
 
@@ -22,7 +23,7 @@ export default function ViewingsPage() {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function act(v: CustomerViewing, body: unknown, msg: string) {
+  async function act(v: CustomerViewing, body: ViewingActionBody, msg: string) {
     setBusy(true);
     try {
       await api.viewings.action(v.id, body);

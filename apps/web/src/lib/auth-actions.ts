@@ -1,6 +1,6 @@
 'use client';
 
-import { firebaseAuth } from './firebase-client';
+import { AUTH_STARTED_EVENT, loadFirebaseAuth } from './firebase-client';
 
 /** Maps Firebase Auth error codes to plain-language messages (never leaks whether an email exists on sign-in). */
 export function authErrorMessage(e: unknown): string {
@@ -27,8 +27,10 @@ export function authErrorMessage(e: unknown): string {
 }
 
 async function auth() {
-  const a = firebaseAuth();
+  const a = await loadFirebaseAuth();
   if (!a) throw Object.assign(new Error('Firebase not configured'), { code: 'auth/not-configured' });
+  // Make sure the session provider is listening for the token this flow is about to produce.
+  window.dispatchEvent(new Event(AUTH_STARTED_EVENT));
   return { a, m: await import('firebase/auth') };
 }
 

@@ -50,11 +50,12 @@ export function SignUpForm() {
 
   async function complete(e: FormEvent) {
     e.preventDefault();
+    if (!terms) { setErrors({ acceptTerms: 'Please accept the Terms and Privacy policy to continue.' }); return; }
     setBusy(true);
     setErrors({});
     setError(null);
     try {
-      await api.me.completeRegistration({ displayName: name, phone: phone || undefined, acceptTerms: terms, marketingOptIn: marketing });
+      await api.me.completeRegistration({ displayName: name, phone: phone || undefined, acceptTerms: true, marketingOptIn: marketing });
       await refresh();
       toast('Welcome to Dwell East', 'success');
       router.replace(next);

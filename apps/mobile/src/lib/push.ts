@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { useSession } from './session';
+import { mobileRouteForLink } from './links';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: true }),
@@ -33,10 +34,7 @@ export function usePushRegistration() {
   // Tapping a notification deep-links to its target (links are app paths like /property/slug).
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener((r) => {
-      const link = r.notification.request.content.data?.link;
-      if (typeof link !== 'string' || !link.startsWith('/')) return;
-      // Web-only destinations map to their closest mobile screen.
-      const target = /^\/(property\/|agent\/leads\/|account\/(viewings|payments|enquiries))/.test(link) ? link : link.startsWith('/agent') ? '/agent' : link.startsWith('/admin') ? null : '/inbox';
+      const target = mobileRouteForLink(r.notification.request.content.data?.link);
       if (target) router.push(target as never);
     });
     return () => sub.remove();

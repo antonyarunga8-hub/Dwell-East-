@@ -21,7 +21,7 @@ function Enquiries() {
       data={state.data ?? []}
       keyExtractor={(e) => e.id}
       refreshControl={<RefreshControl refreshing={state.loading} onRefresh={state.reload} tintColor={c.primary} />}
-      ListHeaderComponent={state.error ? <ErrorBox message={state.error} onRetry={state.reload} /> : null}
+      ListHeaderComponent={state.error ? <ErrorBox message={state.error} onRetry={state.reload} /> : undefined}
       renderItem={({ item: e }) => (
         <Pressable accessibilityRole="button" accessibilityState={{ expanded: open === e.id }} onPress={() => setOpen(open === e.id ? null : e.id)} style={{ backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.border, padding: 14, gap: 6 }}>
           <Text style={{ fontWeight: '700', color: c.text }}>{e.property?.title ?? 'Enquiry'}</Text>
@@ -34,7 +34,7 @@ function Enquiries() {
           )}
         </Pressable>
       )}
-      ListEmptyComponent={state.data ? <Empty title="No enquiries yet" body="Ask an agent about any home and follow the conversation here." /> : null}
+      ListEmptyComponent={state.data ? <Empty title="No enquiries yet" body="Ask an agent about any home and follow the conversation here." /> : undefined}
     />
   );
 }

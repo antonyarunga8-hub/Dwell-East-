@@ -68,8 +68,8 @@ export default function Search() {
           {state.error && <ErrorBox message={state.error} onRetry={state.reload} />}
         </View>
       }
-      ListEmptyComponent={state.loading ? <Loading /> : state.data ? <Empty title="No matching homes" body="Try a nearby neighbourhood or fewer filters." action={<Button small variant="secondary" title="Clear filters" onPress={() => reset(() => { setBedrooms(null); setPropertyType(null); setMaxPrice(''); setApplied(''); setQ(''); })} />} /> : null}
-      ListFooterComponent={state.loading && page > 1 ? <Loading /> : null}
+      ListEmptyComponent={state.loading ? <Loading /> : state.data ? <Empty title="No matching homes" body="Try a nearby neighbourhood or fewer filters." action={<Button small variant="secondary" title="Clear filters" onPress={() => reset(() => { setBedrooms(null); setPropertyType(null); setMaxPrice(''); setApplied(''); setQ(''); })} />} /> : undefined}
+      ListFooterComponent={state.loading && page > 1 ? <Loading /> : undefined}
     />
   );
 }

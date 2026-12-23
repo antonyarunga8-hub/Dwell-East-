@@ -10,6 +10,7 @@ import { Badge, Button, Field, Input, Modal, Select, Textarea, useToast } from '
 import { errorMessage, fieldErrorsOf, useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
 import { fmtDateTime, humanise, VIEWING_STATUS_TONE } from '@/lib/site';
+import type { ActivityBody, LeadStageChangeBody } from '@dwell-east/validation';
 
 const MANUAL_ACTIVITY = ACTIVITY_TYPES.filter((t) => !['STAGE_CHANGE', 'ASSIGNMENT', 'ENQUIRY', 'VIEWING', 'PAYMENT', 'TASK'].includes(t));
 
@@ -37,7 +38,7 @@ export default function LeadDetailPage() {
     e.preventDefault();
     setActErrors({});
     try {
-      await api.crm.logActivity(id, { ...act, body: act.body || undefined });
+      await api.crm.logActivity(id, { ...act, type: act.type as ActivityBody['type'], body: act.body || undefined });
       setAct({ ...act, summary: '', body: '' });
       toast('Activity recorded', 'success');
       await state.reload();
@@ -141,7 +142,7 @@ export default function LeadDetailPage() {
               <div className="mt-3"><Field label="Note (optional)">{(p) => <Textarea {...p} value={stageNote} onChange={(e) => setStageNote(e.target.value)} />}</Field></div>
               <div className="mt-5 flex justify-end gap-2">
                 <Button variant="ghost" onClick={() => setStageOpen(null)}>Cancel</Button>
-                <Button loading={busy} onClick={async () => { if (stageOpen && (await run(() => api.crm.changeStage(id, { to: stageOpen, lostReason: stageOpen === 'LOST' ? lostReason : undefined, note: stageNote || undefined }), 'Stage updated'))) setStageOpen(null); }}>Confirm</Button>
+                <Button loading={busy} onClick={async () => { if (stageOpen && (await run(() => api.crm.changeStage(id, { to: stageOpen, lostReason: stageOpen === 'LOST' ? (lostReason as LeadStageChangeBody['lostReason']) : undefined, note: stageNote || undefined }), 'Stage updated'))) setStageOpen(null); }}>Confirm</Button>
               </div>
             </Modal>
             <Modal open={taskOpen} onClose={() => setTaskOpen(false)} title="New task">

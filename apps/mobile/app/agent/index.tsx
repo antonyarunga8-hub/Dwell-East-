@@ -53,7 +53,7 @@ function Leads() {
           </Pressable>
         </Link>
       )}
-      ListEmptyComponent={state.data ? <Empty title="No leads" body="New enquiries on your listings appear here." /> : null}
+      ListEmptyComponent={state.data ? <Empty title="No leads" body="New enquiries on your listings appear here." /> : undefined}
     />
   );
 }

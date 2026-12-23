@@ -7,6 +7,7 @@ import { Badge, Button, cx, EmptyState, Tabs, useToast } from '@/components/ui';
 import { errorMessage, useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
 import { fmtDateTime, humanise } from '@/lib/site';
+import type { TaskUpdateBody } from '@dwell-east/validation';
 
 export default function TasksPage() {
   const { api, can } = useSession();
@@ -14,7 +15,7 @@ export default function TasksPage() {
   const [scope, setScope] = useState<'mine' | 'agency'>('mine');
   const [show, setShow] = useState<'open' | 'done'>('open');
   const state = useApi(() => api.crm.tasks({ scope }), [api, scope]);
-  async function set(id: string, status: string) {
+  async function set(id: string, status: NonNullable<TaskUpdateBody['status']>) {
     try { await api.crm.updateTask(id, { status }); await state.reload(); } catch (e) { toast(errorMessage(e), 'error'); }
   }
   const now = Date.now();

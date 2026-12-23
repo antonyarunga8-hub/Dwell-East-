@@ -79,10 +79,11 @@ export function EnquiryForm({ propertyId, onDone }: { propertyId: string; onDone
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.consent) { setErrors({ consentToContact: 'Please agree to be contacted so the agent can reply.' }); return; }
     setBusy(true);
     setErrors({});
     try {
-      await api.enquiries.create({ propertyId, name: form.name, email: form.email || undefined, phone: form.phone || undefined, message: form.message, consentToContact: form.consent || undefined, website: form.website || undefined, source: 'WEB_ENQUIRY' });
+      await api.enquiries.create({ propertyId, name: form.name, email: form.email || undefined, phone: form.phone || undefined, message: form.message, consentToContact: true, website: form.website || undefined, source: 'WEB_ENQUIRY' });
       toast('Enquiry sent. The agent will be in touch soon.', 'success');
       onDone();
     } catch (err) {

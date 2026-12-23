@@ -7,12 +7,15 @@ test('Test A — public enquiry creates a CRM lead the agent can work', async ({
   const { listingIds } = await seed(request);
   const slug = await propertySlug(request, listingIds[0]!);
   const name = `E2E Enquirer ${Date.now()}`;
+  // Unique phone per run: leads are de-duplicated by contact within an agency, so a fixed number could merge into an
+  // older open lead (keeping its name) and make this test depend on earlier store state.
+  const phone = `0712${String(Date.now()).slice(-6)}`;
 
   await page.goto(`/property/${slug}`);
   await page.getByRole('button', { name: 'Send an enquiry' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Your name').fill(name);
-  await dialog.getByLabel('Phone').fill('0712 000 111');
+  await dialog.getByLabel('Phone').fill(phone);
   await dialog.getByLabel('Message').fill('Is this still available for viewing this weekend?');
   // Consent is required server-side.
   await dialog.getByRole('button', { name: 'Send enquiry' }).click();

@@ -98,9 +98,10 @@ function ContactSheet({ kind, propertyId, defaults, onClose }: { kind: 'enquiry'
   const [done, setDone] = useState(false);
 
   async function submit() {
+    if (kind === 'enquiry' && !consent) { setErrors({ consentToContact: 'Please agree to be contacted so the agent can reply.' }); return; }
     setBusy(true); setErrors({});
     try {
-      if (kind === 'enquiry') await api.enquiries.create({ propertyId, name: f.name, phone: f.phone || undefined, email: f.email || undefined, message: f.message, consentToContact: consent, source: 'MOBILE_ENQUIRY' });
+      if (kind === 'enquiry') await api.enquiries.create({ propertyId, name: f.name, phone: f.phone || undefined, email: f.email || undefined, message: f.message, consentToContact: true, source: 'MOBILE_ENQUIRY' });
       else await api.viewings.request({ propertyId, startsAt: slot, name: f.name, phone: f.phone, email: f.email || undefined, note: f.note || undefined });
       setDone(true);
     } catch (e) { setErrors(fieldErrorsOf(e)); Alert.alert('Please check your details', errorMessage(e)); } finally { setBusy(false); }

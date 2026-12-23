@@ -6,6 +6,9 @@ import { PropertyGrid } from '@/components/property/property-card';
 import { CmsBlocks } from '@/components/cms/blocks';
 import { getCmsList, getCmsPublished, getHomepageListings, getInventoryByLocation, getLocations } from '@/server/public-data';
 
+/** Homepage canonical (the root layout supplies title/description/OG defaults). */
+export const metadata: import('next').Metadata = { alternates: { canonical: '/' } };
+
 export const revalidate = 600;
 
 const STEPS = [

@@ -34,9 +34,10 @@ export default function CompleteRegistration() {
   }
 
   async function submit() {
+    if (!terms) { setErrors({ acceptTerms: 'Please accept the Terms and Privacy policy to continue.' }); return; }
     setBusy(true); setErrors({});
     try {
-      await api.me.completeRegistration({ displayName: name, phone: phone || undefined, acceptTerms: terms, marketingOptIn: marketing });
+      await api.me.completeRegistration({ displayName: name, phone: phone || undefined, acceptTerms: true, marketingOptIn: marketing });
       await refresh();
       router.replace('/');
     } catch (e) { setErrors(fieldErrorsOf(e)); Alert.alert('Please check your details', errorMessage(e)); } finally { setBusy(false); }

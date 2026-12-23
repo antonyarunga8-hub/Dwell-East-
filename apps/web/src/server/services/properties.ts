@@ -110,7 +110,7 @@ function writeHistory(tx: Tx, ctx: ServiceContext, propertyId: string, from: Pro
 }
 
 /** Generic lifecycle transition with role + ownership checks, audit, events and cache invalidation. */
-export async function changePropertyStatus(ctx: ServiceContext, actor: Actor, id: string, to: PropertyStatus, note?: string, extra: Partial<Property> = {}): Promise<Property> {
+export async function changePropertyStatus(ctx: ServiceContext, actor: Actor, id: string, to: PropertyStatus, note?: string, extra: Partial<Property> = {}, verification?: VerificationDecision): Promise<Property> {
   const locations = await allLocations(ctx);
   const events: ReturnType<typeof makeEvent>[] = [];
   const updated = await ctx.store.transaction(async (tx) => {
@@ -122,6 +122,12 @@ export async function changePropertyStatus(ctx: ServiceContext, actor: Actor, id
     if (!canChangePropertyStatus(actor, p)) throw new DomainError('FORBIDDEN', 'You cannot change this listing');
     if (to === 'PENDING_REVIEW' && p.media.length === 0) throw new DomainError('VALIDATION_FAILED', 'Add at least one photo before submitting for review');
     const now = ctx.now().toISOString();
+    if (verification) {
+      // Append-only evidence trail: a verification badge always points to who checked what, and when.
+      const rec = { id: newId('ver'), propertyId: id, decision: verification.decision, evidenceNote: verification.evidenceNote, reviewerUid: actor.uid, agencyId: p.agencyId, at: now };
+      tx.create(COLLECTIONS.verificationRecords, rec.id, rec);
+      extra = { ...extra, verification: verification.decision, verificationEvidenceIds: [...(p.verificationEvidenceIds ?? []), rec.id] };
+    }
     const next: Property = {
       ...p, ...extra, status: to, updatedAt: now, version: p.version + 1,
       publishedAt: to === 'AVAILABLE' && !p.publishedAt ? now : p.publishedAt,
@@ -141,10 +147,21 @@ export async function changePropertyStatus(ctx: ServiceContext, actor: Actor, id
   return updated;
 }
 
-export async function moderateProperty(ctx: ServiceContext, actor: Actor, id: string, decision: { decision: 'APPROVE' | 'REJECT'; reason?: string; verification: 'VERIFIED' | 'VERIFICATION_FAILED' | 'UNCHANGED' }) {
+type VerificationDecision = { decision: 'VERIFIED' | 'VERIFICATION_FAILED'; evidenceNote: string };
+
+/**
+ * Approve/reject a listing. Changing the verification badge requires an evidence note describing what was checked
+ * (e.g. title deed / mandate letter / site visit); it is stored as an append-only verification record.
+ */
+export async function moderateProperty(ctx: ServiceContext, actor: Actor, id: string, decision: { decision: 'APPROVE' | 'REJECT'; reason?: string; verification: 'VERIFIED' | 'VERIFICATION_FAILED' | 'UNCHANGED'; evidenceNote?: string }) {
   requirePermission(actor, 'property:moderate');
-  const extra: Partial<Property> = decision.verification === 'UNCHANGED' ? {} : { verification: decision.verification };
-  return changePropertyStatus(ctx, actor, id, decision.decision === 'APPROVE' ? 'AVAILABLE' : 'REJECTED', decision.reason, extra);
+  let verification: VerificationDecision | undefined;
+  if (decision.verification !== 'UNCHANGED') {
+    const note = decision.evidenceNote?.trim() ?? '';
+    if (note.length < 20) throw new DomainError('VALIDATION_FAILED', 'Describe the evidence checked (at least 20 characters) before changing verification');
+    verification = { decision: decision.verification, evidenceNote: note };
+  }
+  return changePropertyStatus(ctx, actor, id, decision.decision === 'APPROVE' ? 'AVAILABLE' : 'REJECTED', decision.reason, {}, verification);
 }
 
 export async function setFeatured(ctx: ServiceContext, actor: Actor, id: string, featured: boolean) {
