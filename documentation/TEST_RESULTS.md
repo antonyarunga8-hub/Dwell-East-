@@ -15,7 +15,8 @@ Every result below came from a run on this date. Nothing is reported as passing 
 | `expo config --type public` | Valid. Bundle ID and package `com.dwelleast.app`; scheme `dwelleast`; associated domains and intent filters generated when `EXPO_PUBLIC_SITE_URL` is set |
 | `pnpm install --offline --frozen-lockfile` (clean copy) | Succeeded. The lockfile matches all workspaces |
 | `pnpm audit --prod --audit-level high` | Exit 0: 2 moderate, 1 high (ignored with a documented reason, see `security/security.md`) |
-| Firestore and Storage rules tests (`pnpm test:rules`) | **Not run locally** (needs Java 21; Java 17 installed, system Java left unchanged). They run in the CI `firestore-rules` job, which now publishes the pass count as an annotation |
+| Firestore and Storage rules tests (`pnpm test:rules`) | **31/31 passed in CI** (run 51394518233, commit `e604fd7`, Java 21 emulator). Not run locally: Java 17 is installed and system Java was left unchanged |
+| GitHub Actions on `e604fd7` | **Success**: verify (typecheck, tests, build, e2e 17/17, web 23/23), dependency-audit, firestore-rules (31/31). Remaining warning: `pnpm/action-setup@v4` targets Node 20 |
 
 ## Not executed (and why)
 | Item | Reason |

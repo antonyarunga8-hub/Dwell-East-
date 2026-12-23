@@ -10,8 +10,8 @@ Status as of 2026-12-23: **not release-ready.** Gate 0 is complete locally; Gate
 - [x] Mobile JS bundles build for Android and iOS (`expo export`, Hermes)
 - [x] Lockfile frozen-install verified (offline)
 - [x] Dependency audit at high+ passes (with one documented build-time exception)
-- [ ] Firestore and Storage rules tests green **on CI** (Java 21). Locally they are blocked by Java 17
-- [ ] GitHub Actions run fully green on `main`
+- [x] Firestore and Storage rules tests green on CI (31/31, Java 21)
+- [x] GitHub Actions run fully green on `main` (`e604fd7`)
 
 ## Gate 1 — staging
 - [ ] Firebase staging project; `firebase deploy --only firestore:rules,firestore:indexes,storage`

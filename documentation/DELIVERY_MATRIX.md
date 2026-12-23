@@ -16,7 +16,7 @@ Status definitions:
 | 4 | SEO: sitemap, robots, 404, metadata, canonical, redirects | TESTED | e2e robots/sitemap/404 and per-page title/description/canonical/OG audit on 8 pages; CMS redirects service-tested |
 | 5 | Auth: Firebase email/Google, email verification gate, password reset | IMPLEMENTED; **BLOCKED** for live test | Needs a Firebase project. The verification gate is enforced server-side in `completeRegistration` |
 | 6 | Server RBAC and resource policies | TESTED | permissions unit tests; isolation in workflow tests; e2e 401/403/404 checks |
-| 7 | Firestore and Storage rules | IMPLEMENTED (tests written for 7 roles and cross-agency isolation); **local run BLOCKED by Java 21** | Run in CI `firestore-rules` job. TESTED only once that job's count annotation shows passes. Fixed a listing-field exposure |
+| 7 | Firestore and Storage rules | TESTED | CI run 51394518233 (commit `e604fd7`): 31/31 rules tests passed on the emulator (7 identities, forged role claims, cross-agency isolation, no client writes). Locally blocked by Java 17 only. Fixed a listing-field exposure |
 | 8 | Enquiry → CRM lead (dedupe, scoring, routing, notification, timeline) — Acceptance A | TESTED | service tests (3) + browser e2e |
 | 9 | CRM pipeline, stages, lost reasons, assignment, escalation, tasks | TESTED (service) / IMPLEMENTED (web UI) | Test A suite; the agent UI is rendered in e2e |
 | 10 | CRM automation engine (triggers, conditions, actions, idempotency, retries, logs) | TESTED | workflow tests (reminder idempotency, follow-up task, notifications) |
@@ -38,7 +38,7 @@ Status definitions:
 | 26 | Mobile app: discovery, search, detail, favourites, enquiry, viewing booking, sign-in/registration, inbox, account, payments (deposit), settings, agent leads and lead detail | IMPLEMENTED; typecheck clean, payloads compile-checked against server schemas; Android and iOS JS bundles build; link mapping TESTED (3 unit tests) | Not run on a device or emulator (no Android SDK, macOS or EAS) |
 | 27 | Mobile builds (APK/AAB, iOS simulator/TestFlight) — Acceptance G | **BLOCKED** | Expo/EAS account, Google Play and Apple Developer accounts, confirmed app identifiers |
 | 28 | Legal pages (privacy, terms) | IMPLEMENTED as **drafts** | Kenyan legal review required |
-| 29 | CI (typecheck, tests, build, e2e, rules, audit) | IMPLEMENTED; run on `baa50ac` **failed** (mobile typecheck, audit), fixed in the follow-up commit | Result of the follow-up run is recorded in `COMPLETION_REPORT.md` |
+| 29 | CI (typecheck, tests, build, e2e, rules, audit) | TESTED | Run on `baa50ac` failed (mobile typecheck, audit). Run 51394518233 on `e604fd7`: all 3 jobs green, with counts (rules 31/31, e2e 17/17, web 23/23) |
 | 30 | Performance targets (LCP < 2.0s, INP < 200ms, CLS < 0.1) | NOT MEASURED | Homepage initial JS is 193 kB gzipped; Firebase Auth moved to a lazy chunk. Lighthouse needs a deployed environment. No claim is made |
 | 31 | Maps / geolocation | NOT_STARTED | Provider selection and approval |
 | 32 | Search alerts (saved searches) | NOT_STARTED | — |

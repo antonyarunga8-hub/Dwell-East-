@@ -62,8 +62,8 @@ The previous milestone was commit `baa50ac`. This pass verified that commit, fix
 - **Mobile:** `expo export` for Android and iOS succeeds.
 - **Install:** frozen-lockfile install verified.
 - **Audit:** high+ audit passes.
-- **Rules tests:** not run locally (Java 21 needed). They run in CI.
-- **CI:** the run on `baa50ac` failed (mobile typecheck, audit); both are fixed here. The result for this pass's commit is reported in the hand-over message, because it can only be known after pushing.
+- **Rules tests:** 31/31 passed in CI (Java 21 emulator). Not runnable locally on Java 17.
+- **CI:** the run on `baa50ac` failed (mobile typecheck, audit). Run 51394518233 on `e604fd7` passed all three jobs, with count annotations confirming the tests executed.
 
 ## 10. Security findings
 - **Fixed:** see `security/security.md` (six items).
@@ -72,7 +72,6 @@ The previous milestone was commit `baa50ac`. This pass verified that commit, fix
   - No admin MFA.
   - Manual erasure.
   - CSP review and penetration test.
-  - Rules tests need a green CI run as evidence.
 
 ## 11. Outstanding defects and gaps
 - The mobile app has not run on a device, emulator or simulator.
@@ -96,8 +95,7 @@ The previous milestone was commit `baa50ac`. This pass verified that commit, fix
 10. A decision on whether `documentation/reference/Dwell East Master Blueprint v2.pdf` should stay in the **public** repository.
 
 ## 13. Next milestone
-1. Confirm the CI `firestore-rules` job reports passing counts. Fix any rule failures it shows.
-2. Move the working copy out of OneDrive. Install Android Studio (SDK and emulator) and run the app against the local web server: sign-in with dev identities, enquiry, viewing, agent lead update.
-3. When a Firebase staging project exists: deploy rules and indexes, test the live sign-in and lazy SDK path, then the Daraja sandbox and WhatsApp test number.
-4. Lighthouse on staging; screen-reader pass.
-5. Build agent time-off, in-platform support replies, search alerts and automated erasure.
+1. Move the working copy out of OneDrive. Install Android Studio (SDK and emulator) and run the app against the local web server: sign-in with dev identities, enquiry, viewing, agent lead update.
+2. When a Firebase staging project exists: deploy rules and indexes, test the live sign-in and lazy SDK path, then the Daraja sandbox and WhatsApp test number.
+3. Lighthouse on staging; screen-reader pass.
+4. Build agent time-off, in-platform support replies, search alerts and automated erasure.

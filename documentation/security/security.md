@@ -39,7 +39,6 @@
 - Admin MFA decision.
 - Automated account erasure (requests are recorded; processing is manual).
 - CSP review and an external penetration test.
-- Firestore rules tests must show passing counts in CI (they cannot run locally on Java 17).
 
 ## Dependency exceptions (reviewed)
 | Advisory | Package / path | Severity | Decision |
