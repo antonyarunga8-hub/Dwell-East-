@@ -7,6 +7,7 @@ import type { CmsBlock, CmsDocumentType, CmsSeo, CmsStatus } from './cms';
 import type { ActivityType, TaskPriority, TaskStatus, TaskType } from './crm-task';
 import type { NotificationChannel } from './automation';
 import type { RoutingStrategy } from './lead-assignment';
+import type { Attribution } from './marketing';
 
 /** ISO-8601 strings at the API boundary; Firestore Timestamps are converted in the repository layer. */
 type Iso = string;
@@ -131,6 +132,8 @@ export interface Property {
   createdAt: Iso;
   updatedAt: Iso;
   version: number;
+  /** Set when the listing came through the sourcing pipeline (internal). */
+  sourcingOpportunityId?: string | null;
 }
 
 export interface PropertyStatusHistory {
@@ -154,6 +157,7 @@ export interface Enquiry {
   message: string;
   source: LeadSource;
   consentToContact: boolean;
+  attribution?: Attribution | null;
   createdAt: Iso;
 }
 
@@ -168,6 +172,12 @@ export interface Lead {
   stageEnteredAt: Iso;
   source: LeadSource;
   campaign: string | null;
+  /** Matched Dwell East campaign; first touch wins. Absent on records created before attribution existed. */
+  campaignId?: string | null;
+  attribution?: Attribution | null;
+  /** Every stage the lead has been in, for conversion reporting. */
+  reachedStages?: LeadStage[];
+  firstContactAt?: Iso | null;
   propertyIds: string[];
   primaryPropertyId: string | null;
   agencyId: string | null;
@@ -312,6 +322,8 @@ export interface SavedSearch {
   name: string;
   query: Record<string, unknown>;
   alertsEnabled: boolean;
+  /** Listings published after this have not been alerted yet. */
+  lastAlertAt: Iso;
   createdAt: Iso;
 }
 
@@ -384,6 +396,20 @@ export interface MediaAsset {
   createdAt: Iso;
 }
 
+/** A period when an agent takes no viewings. */
+export interface AgentTimeOff {
+  id: string;
+  agentId: string;
+  agencyId: string | null;
+  startsAt: Iso;
+  endsAt: Iso;
+  reason: string | null;
+  createdBy: string;
+  createdAt: Iso;
+}
+
+export interface SupportReply { id: string; from: 'CUSTOMER' | 'STAFF'; authorUid: string; body: string; at: Iso; emailStatus: 'SUBMITTED' | 'SKIPPED' | 'FAILED' | null }
+
 export interface SupportTicket {
   id: string;
   uid: string | null;
@@ -393,6 +419,7 @@ export interface SupportTicket {
   category: 'ACCOUNT' | 'LISTING' | 'PAYMENT' | 'PRIVACY' | 'FRAUD_REPORT' | 'OTHER';
   status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
   assigneeUid: string | null;
+  replies?: SupportReply[];
   createdAt: Iso;
   updatedAt: Iso;
 }

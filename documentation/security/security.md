@@ -15,6 +15,9 @@
 | Headers | `next.config.ts` sets CSP, HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy and Permissions-Policy. |
 | CSRF | The API uses bearer tokens, not cookies, so a cross-site form cannot authenticate. No cookie-based session exists. |
 | Secrets | Read only from env in `server/` modules (`server-only`). `.env*` files are git-ignored. The health endpoint reports booleans only. |
+| Private owner documents | ID, ownership and mandate files are stored under `sourcing-private/`, never given a public URL, served only through a permission-checked route, and every read is audited. File type is checked from the content. |
+| Separation of duties | The person who sourced, verified, authored or recorded something cannot approve it (super admins are exempt). |
+| Marketing consent | Marketing email goes only to active customers who opted in. Unsubscribing needs no sign-in, and opening the link changes nothing until confirmed. |
 | Audit | Every privileged mutation writes `audit_logs` in the same transaction (actor, action, before/after). |
 | Financial integrity | See `../payments/daraja.md`. The client cannot confirm a payment. Receipts are unique. Duplicate callbacks are no-ops. |
 | Dependency scanning | CI runs `pnpm audit --prod --audit-level high`. See *Dependency exceptions* below. |
@@ -23,7 +26,7 @@
 ## Known gaps / follow-ups
 1. The rate limiter is per instance (see above).
 2. No MFA for admin accounts yet. Recommended: enable Firebase Auth multi-factor (Identity Platform) for staff roles. This may change Firebase pricing, so it needs approval.
-3. Account-erasure processing is manual (requests are recorded and audited). An automated anonymisation job still has to be built.
+3. Account erasure is built (Admin → Erasure) and starts only when an administrator approves it. Deleting the sign-in itself has not run against real Firebase Auth.
 4. A penetration test by an independent party is recommended before launch.
 
 ## Fixed in the 2026-12-23 verification pass
@@ -37,11 +40,11 @@
 ## Open items before launch
 - Shared rate limiting or WAF (the in-process limiter is per instance).
 - Admin MFA decision.
-- Automated account erasure (requests are recorded; processing is manual).
 - CSP review and an external penetration test.
 
 ## Dependency exceptions (reviewed)
 | Advisory | Package / path | Severity | Decision |
 |---|---|---|---|
 | GHSA-rwwr-mcmf-whxp | `plist` <5.0.1 via expo › @expo/config-plugins › xcode › simple-plist | high | **Accepted, build-time only.** Used by `expo prebuild` to edit the project's own iOS plist files. It is not shipped in the app or server bundle. The patched `plist@5` is ESM-only and cannot be loaded by `simple-plist`'s `require`, so forcing it would break iOS builds. Ignored via `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`. **Re-check on every Expo SDK upgrade.** |
+| GHSA-q5xr-2c22-5qfr, GHSA-9qhm-wq3j-j774 and 5 lower | `node-forge` <1.5.0 via expo › @expo/cli | high | **Fixed 2026-12-29** with a pnpm override to `^1.5.0` (same major version). Used by the Expo command line only. Remove the override once Expo requires it. |
 | GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4 | `minimatch` via expo › @expo/fingerprint | moderate | Build-time tooling only (build fingerprinting). Below the CI threshold. Tracked for the next Expo upgrade. |

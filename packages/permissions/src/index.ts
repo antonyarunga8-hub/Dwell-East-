@@ -1,4 +1,4 @@
-import type { Actor, Lead, Payment, Property, Role, Viewing, CrmTask, Agency } from '@dwell-east/domain';
+import type { Actor, Lead, Payment, Property, Role, Viewing, CrmTask, Agency, SourcingOpportunity } from '@dwell-east/domain';
 import { DomainError } from '@dwell-east/domain';
 
 export const PERMISSIONS = [
@@ -14,6 +14,12 @@ export const PERMISSIONS = [
   'favourite:manage:self', 'enquiry:create', 'viewing:request', 'payment:initiate', 'profile:manage:self',
   // Agency
   'agency:create', 'agency:manage:own', 'agency:members:manage', 'agency:approve', 'agency:reports',
+  // Commission records
+  'commission:read:own', 'commission:manage:agency', 'commission:manage:any',
+  // Sourcing (platform team)
+  'sourcing:work', 'sourcing:read:any', 'sourcing:assign', 'sourcing:approve',
+  // Marketing (platform team)
+  'marketing:work', 'marketing:approve', 'marketing:report',
   // CMS
   'cms:edit', 'cms:review', 'cms:publish', 'cms:media', 'cms:redirects', 'cms:settings',
   // Admin
@@ -24,16 +30,20 @@ export type Permission = (typeof PERMISSIONS)[number];
 
 const CUSTOMER: Permission[] = ['favourite:manage:self', 'enquiry:create', 'viewing:request', 'payment:initiate', 'profile:manage:self', 'agency:create'];
 const AGENT: Permission[] = [
-  ...CUSTOMER, 'property:create', 'property:update:own', 'property:status:own', 'lead:read:own', 'lead:update:own', 'task:manage:own', 'viewing:manage:own',
+  ...CUSTOMER, 'property:create', 'property:update:own', 'property:status:own', 'lead:read:own', 'lead:update:own', 'task:manage:own', 'viewing:manage:own', 'commission:read:own',
 ];
 const AGENCY_ADMIN: Permission[] = [
   ...AGENT, 'property:update:agency', 'property:status:agency', 'lead:read:agency', 'lead:update:agency', 'lead:assign:agency', 'lead:export',
-  'task:manage:agency', 'viewing:manage:agency', 'agency:manage:own', 'agency:members:manage', 'agency:reports',
+  'task:manage:agency', 'viewing:manage:agency', 'agency:manage:own', 'agency:members:manage', 'agency:reports', 'commission:manage:agency',
 ];
 const CONTENT_EDITOR: Permission[] = [...CUSTOMER, 'cms:edit', 'cms:media'];
 const CONTENT_PUBLISHER: Permission[] = [...CONTENT_EDITOR, 'cms:review', 'cms:publish', 'cms:redirects'];
+const SOURCING_OFFICER: Permission[] = [...CUSTOMER, 'sourcing:work'];
+const SOURCING_MANAGER: Permission[] = [...SOURCING_OFFICER, 'sourcing:read:any', 'sourcing:assign', 'sourcing:approve'];
+const MARKETING_SPECIALIST: Permission[] = [...CONTENT_EDITOR, 'marketing:work', 'marketing:report'];
+const MARKETING_MANAGER: Permission[] = [...CONTENT_PUBLISHER, 'marketing:work', 'marketing:report', 'marketing:approve'];
 const PLATFORM_ADMIN: Permission[] = [
-  ...AGENCY_ADMIN, ...CONTENT_PUBLISHER, 'property:update:any', 'property:moderate', 'property:feature', 'property:status:any',
+  ...AGENCY_ADMIN, ...SOURCING_MANAGER, ...MARKETING_MANAGER, 'commission:manage:any', 'property:update:any', 'property:moderate', 'property:feature', 'property:status:any',
   'lead:read:any', 'lead:update:any', 'lead:assign:any', 'viewing:manage:any', 'crm:configure', 'agency:approve',
   'user:read', 'user:manage', 'payment:read:any', 'payment:reconcile', 'audit:read', 'reports:platform', 'notification:monitor', 'support:manage', 'cms:settings',
 ];
@@ -45,6 +55,10 @@ export const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
   AGENCY_ADMIN: new Set(AGENCY_ADMIN),
   CONTENT_EDITOR: new Set(CONTENT_EDITOR),
   CONTENT_PUBLISHER: new Set(CONTENT_PUBLISHER),
+  SOURCING_OFFICER: new Set(SOURCING_OFFICER),
+  SOURCING_MANAGER: new Set(SOURCING_MANAGER),
+  MARKETING_SPECIALIST: new Set(MARKETING_SPECIALIST),
+  MARKETING_MANAGER: new Set(MARKETING_MANAGER),
   PLATFORM_ADMIN: new Set(PLATFORM_ADMIN),
   SUPER_ADMIN: new Set(SUPER_ADMIN),
 };
@@ -116,6 +130,16 @@ export function canManageTask(actor: Actor, t: Pick<CrmTask, 'assigneeAgentId' |
   return hasPermission(actor, 'task:manage:own') && !!actor.agentId && actor.agentId === t.assigneeAgentId;
 }
 
+/** Officers see what they sourced or were assigned; managers see everything. */
+export function canWorkOpportunity(actor: Actor, o: Pick<SourcingOpportunity, 'sourcedBy' | 'assigneeUid'>): boolean {
+  if (hasPermission(actor, 'sourcing:read:any')) return true;
+  return hasPermission(actor, 'sourcing:work') && (o.assigneeUid === actor.uid || o.sourcedBy === actor.uid);
+}
+
+export function canManageCommission(actor: Actor, agencyId: string | null): boolean {
+  return hasPermission(actor, 'commission:manage:any') || (hasPermission(actor, 'commission:manage:agency') && sameAgency(actor, agencyId));
+}
+
 /** Payment visibility: customers see their own; agents/agency see status for their listings; financial detail is staff-only. */
 export function paymentVisibility(actor: Actor, p: Pick<Payment, 'customerUid' | 'agentId' | 'agencyId'>): 'FULL' | 'STATUS_ONLY' | 'NONE' {
   if (hasPermission(actor, 'payment:read:any')) return 'FULL';
@@ -129,10 +153,12 @@ export function canManageAgency(actor: Actor, agency: Pick<Agency, 'id'>): boole
   return hasPermission(actor, 'agency:manage:own') && actor.agencyId === agency.id;
 }
 
+const TEAM_ROLES: Role[] = ['SOURCING_OFFICER', 'SOURCING_MANAGER', 'MARKETING_SPECIALIST', 'MARKETING_MANAGER'];
+
 /** Roles a given actor is allowed to grant. Only SUPER_ADMIN can mint admins; agency admins can only add agents to their agency. */
 export function grantableRoles(actor: Actor): Role[] {
-  if (hasPermission(actor, 'role:assign')) return ['CUSTOMER', 'AGENT', 'AGENCY_ADMIN', 'CONTENT_EDITOR', 'CONTENT_PUBLISHER', 'PLATFORM_ADMIN', 'SUPER_ADMIN'];
-  if (hasPermission(actor, 'user:manage')) return ['CUSTOMER', 'AGENT', 'AGENCY_ADMIN', 'CONTENT_EDITOR', 'CONTENT_PUBLISHER'];
+  if (hasPermission(actor, 'role:assign')) return ['CUSTOMER', 'AGENT', 'AGENCY_ADMIN', 'CONTENT_EDITOR', 'CONTENT_PUBLISHER', ...TEAM_ROLES, 'PLATFORM_ADMIN', 'SUPER_ADMIN'];
+  if (hasPermission(actor, 'user:manage')) return ['CUSTOMER', 'AGENT', 'AGENCY_ADMIN', 'CONTENT_EDITOR', 'CONTENT_PUBLISHER', ...TEAM_ROLES];
   if (hasPermission(actor, 'agency:members:manage')) return ['AGENT', 'AGENCY_ADMIN'];
   return [];
 }

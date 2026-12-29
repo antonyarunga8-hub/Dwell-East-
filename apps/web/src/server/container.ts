@@ -50,6 +50,12 @@ export async function getContext(): Promise<ServiceContext> {
       push: createExpoPushGateway(),
     },
     blobs: g.__dwellBlobs,
+    deleteIdentity: env.DATA_STORE === 'firestore'
+      ? async (uid) => {
+          const { getAuth } = await import('firebase-admin/auth');
+          await getAuth(getAdminApp()).deleteUser(uid).catch((e: { code?: string }) => { if (e.code !== 'auth/user-not-found') throw e; });
+        }
+      : null,
     revalidate: (tags) => {
       for (const t of tags) {
         try {

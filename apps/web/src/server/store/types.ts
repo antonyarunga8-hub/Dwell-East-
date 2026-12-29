@@ -73,4 +73,13 @@ export const COLLECTIONS = {
   analyticsEvents: 'analytics_events',
   rateLimits: 'rate_limits',
   settings: 'platform_settings',
+  agentTimeOff: 'agent_time_off',
+  commissions: 'commissions',
+  sourcingOpportunities: 'sourcing_opportunities',
+  sourcingActivities: 'sourcing_activities',
+  campaigns: 'campaigns',
+  campaignSpend: 'campaign_spend',
+  marketingPosts: 'marketing_posts',
+  marketingEmails: 'marketing_emails',
+  marketingDeliveries: 'marketing_deliveries',
 } as const;

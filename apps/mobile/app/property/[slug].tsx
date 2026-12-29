@@ -2,8 +2,9 @@ import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Dimensions, FlatList, Linking, Modal, Pressable, ScrollView, Share, Text, View } from 'react-native';
-import { AMENITY_LABELS, upcomingViewingDates, viewingSlotOptions } from '@dwell-east/domain';
+import { AMENITY_LABELS } from '@dwell-east/domain';
 import { PropertyCard } from '@/components/property-card';
+import { SlotPicker } from '@/components/slot-picker';
 import { Badge, Button, Card, ErrorBox, H1, H2, Input, Loading, P } from '@/components/ui';
 import { errorMessage, fieldErrorsOf, useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
@@ -19,7 +20,9 @@ export default function PropertyScreen() {
   const { api, status, me } = useSession();
   const state = useApi(() => api.properties.get(slug), [api, slug]);
   const [sheet, setSheet] = useState<'enquiry' | 'viewing' | null>(null);
-  const [saved, setSaved] = useState<boolean | null>(null);
+  const favourites = useApi(() => api.me.favourites(), [api], status === 'signed-in');
+  const [changed, setSaved] = useState<boolean | null>(null);
+  const saved = changed ?? !!favourites.data?.some((f) => f.slug === slug || f.id === slug);
 
   if (state.loading && !state.data) return <Loading />;
   if (state.error || !state.data) return <ErrorBox message={state.error ?? 'Not found'} onRetry={state.reload} />;
@@ -90,8 +93,6 @@ function ContactSheet({ kind, propertyId, defaults, onClose }: { kind: 'enquiry'
   const { api } = useSession();
   const [f, setF] = useState({ ...defaults, message: '', note: '' });
   const [consent, setConsent] = useState(false);
-  const days = upcomingViewingDates(14);
-  const [date, setDate] = useState(days[0]!);
   const [slot, setSlot] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -131,20 +132,7 @@ function ContactSheet({ kind, propertyId, defaults, onClose }: { kind: 'enquiry'
         </>
       ) : (
         <>
-          <Text style={{ fontWeight: '600', color: c.text }}>Day</Text>
-          <FlatList horizontal data={days} keyExtractor={(d) => d} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} renderItem={({ item }) => (
-            <Pressable accessibilityRole="button" accessibilityState={{ selected: item === date }} onPress={() => { setDate(item); setSlot(''); }} style={{ padding: 10, borderRadius: 14, borderWidth: 1, borderColor: item === date ? c.primary : c.border, backgroundColor: item === date ? c.primary : c.surface }}>
-              <Text style={{ color: item === date ? c.onPrimary : c.text, fontWeight: '700' }}>{new Date(`${item}T12:00:00+03:00`).toLocaleDateString('en-KE', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Africa/Nairobi' })}</Text>
-            </Pressable>
-          )} />
-          <Text style={{ fontWeight: '600', color: c.text }}>Time (Nairobi)</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {viewingSlotOptions(date).map((s) => (
-              <Pressable key={s} accessibilityRole="button" accessibilityState={{ selected: s === slot }} onPress={() => setSlot(s)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: s === slot ? c.primary : c.border, backgroundColor: s === slot ? c.mint : c.surface }}>
-                <Text style={{ color: c.text }}>{new Date(s).toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' })}</Text>
-              </Pressable>
-            ))}
-          </View>
+          <SlotPicker propertyId={propertyId} value={slot} onChange={setSlot} />
           {errors.startsAt && <Text style={{ color: c.danger }}>{errors.startsAt}</Text>}
           <Input label="Note (optional)" multiline value={f.note} onChangeText={(v) => setF({ ...f, note: v })} />
         </>

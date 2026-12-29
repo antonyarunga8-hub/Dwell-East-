@@ -38,6 +38,7 @@ export function makeHarness(envOverrides: Record<string, string> = {}) {
     now: () => now,
     integrations: { daraja, whatsapp: null, email: null, push: null },
     blobs: new MemoryBlobStore('http://localhost:3000'),
+    deleteIdentity: null,
     revalidate: (tags) => revalidated.push(...tags),
   };
   return { ctx, store, daraja, revalidated, setNow: (d: Date | string) => (now = new Date(d)), advance: (ms: number) => (now = new Date(now.getTime() + ms)) };

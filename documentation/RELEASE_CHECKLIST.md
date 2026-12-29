@@ -1,6 +1,6 @@
 # Release checklist
 
-Status as of 2026-12-23: **not release-ready.** Gate 0 is complete locally; Gates 1–4 depend on external accounts and approvals (see `COMPLETION_REPORT.md` §8).
+Status as of 2026-12-29: **not release-ready.** Gate 0 was complete for `e604fd7`; the work of 2026-12-29 still needs a CI run, including the rules tests. Gates 1–4 depend on external accounts and approvals (see `COMPLETION_REPORT.md` §8).
 
 ## Gate 0 — repository (local / CI)
 - [x] Workspace typecheck clean (10/10 turbo tasks, including mobile)
@@ -16,7 +16,10 @@ Status as of 2026-12-23: **not release-ready.** Gate 0 is complete locally; Gate
 ## Gate 1 — staging
 - [ ] Firebase staging project; `firebase deploy --only firestore:rules,firestore:indexes,storage`
 - [ ] Env validated: `/api/health` shows `store: firestore`; dev auth off; build made **without** `NEXT_PUBLIC_DEV_AUTH`
-- [ ] Cron jobs scheduled and returning 200
+- [ ] All nine cron jobs scheduled and returning 200
+- [ ] All 27 indexes added on 2026-12-29 enabled; every list in the sourcing, marketing, agent and admin workspaces opened
+- [ ] Owner document upload and private download checked against the real bucket
+- [ ] Account erasure run on a test account, including deletion of its sign-in
 - [ ] Daraja **sandbox** end-to-end: STK prompt, callback, duplicate replay is a no-op, sweep and reconciliation
 - [ ] WhatsApp templates approved; test number receives `viewing_confirmed`; webhook moves the status to DELIVERED
 - [ ] Email domain verified; verification and reset emails received

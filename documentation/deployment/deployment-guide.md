@@ -5,11 +5,11 @@
 ## Recommended topology (proposal)
 - **Web/API:** any Node 22 host that supports Next.js 16 (Vercel, Firebase App Hosting or Cloud Run). The app is stateless apart from the per-instance rate limiter (see security doc).
 - **Data:** one Firebase project per environment (`dwell-east-staging`, `dwell-east-prod`). Separate projects isolate data and credentials.
-- **Scheduler:** Cloud Scheduler / Vercel Cron calling `POST /api/cron/{outbox,lead-escalation,viewing-reminders,payment-sweep,cms-scheduled}` every 5 minutes with `Authorization: Bearer $CRON_SECRET`.
+- **Scheduler:** Cloud Scheduler / Vercel Cron calling `POST /api/cron/{outbox,lead-escalation,viewing-reminders,payment-sweep,cms-scheduled,sourcing-follow-ups,marketing-posts,marketing-emails,search-alerts}` every 5 minutes with `Authorization: Bearer $CRON_SECRET`. All nine are safe to call every 5 minutes; without them, alerts, reminders and marketing emails are never sent.
 
 ## Steps per environment
 1. Create the Firebase project. Enable Auth (Email/Password, Google), Firestore (region close to Kenya, e.g. `europe-west1`; **confirm with client**) and Storage.
-2. Deploy rules and indexes: `npx firebase-tools deploy --only firestore:rules,firestore:indexes,storage --project <id>` from `infrastructure/firebase`.
+2. Deploy rules and indexes: `npx firebase-tools deploy --only firestore:rules,firestore:indexes,storage --project <id>` from `infrastructure/firebase`. Wait until every index shows as enabled. 27 were added on 2026-12-29 and have never run on real Firestore, so open every list in the sourcing, marketing, agent and admin workspaces on staging: a missing index appears as a server error whose log contains a link that creates it.
 3. Create a service account with the *Firebase Admin SDK Administrator Service Agent* role. Put its credentials in the host's secret store.
 4. Set environment variables (see `environment-variables.md`). Use `APP_ENV=staging|production` and `DATA_STORE=firestore`, and leave dev auth unset.
 5. Build with `pnpm install --frozen-lockfile && pnpm --filter @dwell-east/web build`, then start with `pnpm --filter @dwell-east/web start`.

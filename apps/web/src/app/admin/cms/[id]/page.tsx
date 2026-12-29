@@ -88,7 +88,7 @@ export default function CmsEditorPage() {
             {!editable && <p className="mb-6 text-sm text-muted">This revision is locked while it is {humanise(doc.status).toLowerCase()}. Return it to draft to edit.</p>}
             {dirty && <p className="mb-4 text-sm font-semibold text-warning">Unsaved changes</p>}
 
-            <fieldset disabled={!editable} className="grid gap-6 xl:grid-cols-[1fr_320px]">
+            <fieldset disabled={!editable} className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_320px]">
               <div className="space-y-4">
                 <section className="card space-y-3 p-5">
                   <Field label="Title" error={errors.title}>{(p) => <Input {...p} value={draft.title} onChange={(e) => update((d) => ({ ...d, title: e.target.value }))} />}</Field>

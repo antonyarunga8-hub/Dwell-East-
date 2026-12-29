@@ -3,13 +3,14 @@ import { formatMoney } from '@dwell-east/utilities';
 import type { ServiceContext } from '../context';
 import { COLLECTIONS } from '../store/types';
 
-interface TemplateSubject { lead: Lead | null; viewing: Viewing | null; payment: Payment | null; property: Property | null }
+interface TemplateSubject { lead: Lead | null; viewing: Viewing | null; payment: Payment | null; property: Property | null; data?: Record<string, unknown> }
 
 const fmtTime = (iso: string) => new Intl.DateTimeFormat('en-KE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Nairobi' }).format(new Date(iso));
 
 /** Message templates. WhatsApp template names must match templates approved in Meta Business Manager. */
 export function renderTemplate(template: string, s: TemplateSubject): { title: string; body: string; link: string | null; whatsappParams: string[] } {
   const p = s.property?.title ?? 'a property';
+  const d = (k: string) => String(s.data?.[k] ?? '');
   switch (template) {
     case 'lead_assigned':
       return { title: 'New lead assigned', body: `${s.lead?.name ?? 'A customer'} is interested in ${p}.`, link: s.lead ? `/agent/leads/${s.lead.id}` : null, whatsappParams: [s.lead?.name ?? '', p] };
@@ -31,6 +32,24 @@ export function renderTemplate(template: string, s: TemplateSubject): { title: s
       return { title: 'Listing approved', body: `${p} is now live on Dwell East.`, link: s.property ? `/property/${s.property.slug}` : null, whatsappParams: [p] };
     case 'listing_rejected':
       return { title: 'Listing needs changes', body: `${p} was not approved: ${s.property?.rejectionReason ?? ''}`, link: '/agent/listings', whatsappParams: [p, s.property?.rejectionReason ?? ''] };
+    case 'sourcing_received':
+      return { title: 'New property offered', body: `An owner has offered a home in ${d('location')}. Assign it to a sourcing officer.`, link: `/sourcing/${d('opportunityId')}`, whatsappParams: [] };
+    case 'sourcing_assigned':
+      return { title: 'Property opportunity assigned', body: `You are now responsible for a home in ${d('location')}.`, link: `/sourcing/${d('opportunityId')}`, whatsappParams: [] };
+    case 'sourcing_follow_up_due':
+      return { title: 'Owner follow-up due', body: d('note') || `Follow up on the home in ${d('location')}.`, link: `/sourcing/${d('opportunityId')}`, whatsappParams: [] };
+    case 'sourcing_submitted':
+      return { title: 'Property needs a decision', body: `A home in ${d('location')} is ready for approval.`, link: `/sourcing/${d('opportunityId')}`, whatsappParams: [] };
+    case 'sourcing_decided':
+      return { title: d('approved') === 'true' ? 'Property approved' : 'Property not approved', body: `A decision was made on the home in ${d('location')}.`, link: `/sourcing/${d('opportunityId')}`, whatsappParams: [] };
+    case 'marketing_review_requested':
+      return { title: 'Marketing approval needed', body: `“${d('name')}” is waiting for your review.`, link: d('link') || '/marketing', whatsappParams: [] };
+    case 'marketing_post_due':
+      return { title: 'Post due now', body: `Publish “${d('name')}”, then record its link.`, link: '/marketing/calendar', whatsappParams: [] };
+    case 'search_alert':
+      return { title: 'New homes for your search', body: `${d('count')} new ${d('count') === '1' ? 'home matches' : 'homes match'} “${d('name')}”.`, link: d('link') || '/account/saved', whatsappParams: [] };
+    case 'support_replied':
+      return { title: 'We replied to your request', body: `There is a new reply about “${d('subject')}”.`, link: '/account/support', whatsappParams: [] };
     default:
       return { title: 'Dwell East update', body: 'You have a new update.', link: null, whatsappParams: [] };
   }

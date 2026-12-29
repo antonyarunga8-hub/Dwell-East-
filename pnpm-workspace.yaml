@@ -11,3 +11,7 @@ auditConfig:
     # parses the project's own plist files; not shipped in the app or server. plist@5 is ESM-only and cannot
     # replace the CommonJS require in simple-plist without breaking `expo prebuild`.
     - GHSA-rwwr-mcmf-whxp
+
+# node-forge <1.5.0 has published advisories (GHSA-q5xr-2c22-5qfr, GHSA-9qhm-wq3j-j774). Used only by Expo CLI; same major version.
+overrides:
+  node-forge: ^1.5.0

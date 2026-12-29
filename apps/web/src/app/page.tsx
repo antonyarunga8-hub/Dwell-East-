@@ -72,7 +72,7 @@ export default async function HomePage() {
             </div>
             <div className="flex flex-wrap gap-3 md:justify-end">
               <Link href="/sign-up" className="rounded-full bg-accent px-6 py-3 font-semibold text-[#202D2A]">Create an account</Link>
-              <Link href="/for-agents" className="rounded-full border border-white/30 px-6 py-3 font-semibold">List a property</Link>
+              <Link href="/list-your-property" className="rounded-full border border-white/30 px-6 py-3 font-semibold">List a property</Link>
             </div>
           </div>
         )}

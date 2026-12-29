@@ -23,6 +23,15 @@ export const DOMAIN_EVENT_TYPES = [
   'cms.unpublished',
   'user.registered',
   'task.overdue',
+  'sourcing.received',
+  'sourcing.assigned',
+  'sourcing.follow_up_due',
+  'sourcing.submitted',
+  'sourcing.decided',
+  'marketing.post_due',
+  'marketing.review_requested',
+  'search.alert',
+  'support.replied',
 ] as const;
 export type DomainEventType = (typeof DOMAIN_EVENT_TYPES)[number];
 

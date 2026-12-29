@@ -12,3 +12,6 @@ export * from './crm-task';
 export * from './events';
 export * from './automation';
 export * from './entities';
+export * from './sourcing';
+export * from './marketing';
+export * from './commission';

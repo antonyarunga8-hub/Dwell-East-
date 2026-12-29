@@ -1,5 +1,7 @@
 # Milestone completion report — 2026-12-23 (post-commit verification pass)
 
+> **Historical record of 2026-12-23.** For current status see `IMPLEMENTATION_REGISTER.md`; for the latest checks see `TEST_RESULTS.md`.
+
 The previous milestone was commit `baa50ac`. This pass verified that commit, fixed what verification found, and recorded what cannot be verified without external accounts. Workflow-level detail is in `WORKFLOW_AUDIT.md`; commands and counts are in `TEST_RESULTS.md`.
 
 ## 1. Implemented in this pass

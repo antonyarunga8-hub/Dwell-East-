@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button, Field, Input, Select, Textarea } from '@/components/ui';
 import { errorMessage, fieldErrorsOf, useSession } from '@/lib/session';
@@ -24,7 +25,7 @@ export function SupportForm() {
       setErrors(fieldErrorsOf(err)); setError(errorMessage(err));
     } finally { setBusy(false); }
   }
-  if (done) return <p role="status" className="rounded-xl bg-mint/60 p-5">Thanks — your message was received (reference <strong>{done}</strong>). We&apos;ll reply by email.</p>;
+  if (done) return <p role="status" className="rounded-xl bg-mint/60 p-5">Thanks — your message was received (reference <strong>{done}</strong>). {me ? <>You can read our reply and answer in <Link href="/account/support" className="underline">your account</Link>.</> : <>We&apos;ll reply by email.</>}</p>;
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
       <Field label="Your email" error={errors.email}>{(p) => <Input {...p} type="email" value={form.email} onChange={set('email')} />}</Field>

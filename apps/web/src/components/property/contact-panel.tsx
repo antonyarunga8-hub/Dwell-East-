@@ -3,10 +3,12 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { PublicAgent, PublicProperty } from '@dwell-east/contracts';
-import { upcomingViewingDates, viewingSlotOptions } from '@dwell-east/domain';
+import { upcomingViewingDates } from '@dwell-east/domain';
 import { useSession, errorMessage, fieldErrorsOf } from '@/lib/session';
 import { Button, Field, Input, Modal, Textarea, useToast } from '@/components/ui';
+import { getAttribution } from '@/lib/attribution';
 import { priceLabel } from '@/lib/site';
+import { useApi } from '@/lib/use-api';
 import { FavouriteButton } from './favourite-button';
 
 /** Sticky contact panel on the property page: enquiry, viewing request, favourite and share. */
@@ -83,7 +85,7 @@ export function EnquiryForm({ propertyId, onDone }: { propertyId: string; onDone
     setBusy(true);
     setErrors({});
     try {
-      await api.enquiries.create({ propertyId, name: form.name, email: form.email || undefined, phone: form.phone || undefined, message: form.message, consentToContact: true, website: form.website || undefined, source: 'WEB_ENQUIRY' });
+      await api.enquiries.create({ propertyId, name: form.name, email: form.email || undefined, phone: form.phone || undefined, message: form.message, consentToContact: true, website: form.website || undefined, source: 'WEB_ENQUIRY', attribution: getAttribution() });
       toast('Enquiry sent. The agent will be in touch soon.', 'success');
       onDone();
     } catch (err) {
@@ -113,8 +115,6 @@ export function EnquiryForm({ propertyId, onDone }: { propertyId: string; onDone
   );
 }
 
-const slotOptions = (d: string) => viewingSlotOptions(d);
-
 export function ViewingForm({ propertyId, onDone }: { propertyId: string; onDone: () => void }) {
   const { api } = useSession();
   const toast = useToast();
@@ -125,7 +125,7 @@ export function ViewingForm({ propertyId, onDone }: { propertyId: string; onDone
   const [form, setForm] = useState({ name: d.name, phone: d.phone, email: d.email, note: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const slots = slotOptions(date);
+  const slots = useApi(() => api.slots(propertyId, date), [api, propertyId, date]);
   useEffect(() => setSlot(''), [date]);
 
   async function submit(e: React.FormEvent) {
@@ -137,12 +137,13 @@ export function ViewingForm({ propertyId, onDone }: { propertyId: string; onDone
     setBusy(true);
     setErrors({});
     try {
-      await api.viewings.request({ propertyId, startsAt: slot, name: form.name, phone: form.phone, email: form.email || undefined, note: form.note || undefined });
+      await api.viewings.request({ propertyId, startsAt: slot, name: form.name, phone: form.phone, email: form.email || undefined, note: form.note || undefined, attribution: getAttribution() });
       toast('Viewing requested. You will be notified when the agent confirms.', 'success');
       onDone();
     } catch (err) {
       setErrors(fieldErrorsOf(err));
       toast(errorMessage(err), 'error');
+      void slots.reload(); // the time may just have been taken
     } finally {
       setBusy(false);
     }
@@ -166,8 +167,11 @@ export function ViewingForm({ propertyId, onDone }: { propertyId: string; onDone
       </div>
       <div>
         <p className="field-label">Time (East Africa Time)</p>
+        {slots.loading && <p className="text-sm text-muted" role="status">Checking free times…</p>}
+        {slots.error && <p role="alert" className="text-sm text-danger">{slots.error} <button type="button" className="underline" onClick={slots.reload}>Try again</button></p>}
+        {!slots.loading && slots.data?.slots.length === 0 && <p className="text-sm" role="status">No free times on this day. Please choose another.</p>}
         <div className="grid grid-cols-4 gap-2">
-          {slots.map((s) => (
+          {!slots.loading && slots.data?.slots.map((s) => (
             <button type="button" key={s} onClick={() => setSlot(s)} aria-pressed={slot === s} className={`rounded-full border py-2 text-sm ${slot === s ? 'border-primary bg-primary text-on-primary' : 'border-line hover:border-secondary'}`}>
               {new Date(s).toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' })}
             </button>

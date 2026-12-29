@@ -36,8 +36,8 @@ export function Portal({ title, nav, requirePermission, children }: { title: str
   }
   const items = nav.filter((n) => !n.permission || can(n.permission));
   return (
-    <div className="container-page grid gap-8 py-8 lg:grid-cols-[220px_1fr]">
-      <aside>
+    <div className="container-page grid grid-cols-1 gap-8 py-8 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <aside className="min-w-0">
         <p className="eyebrow mb-3 hidden lg:block">{title}</p>
         <nav aria-label={title} className="-mx-1 flex gap-1 overflow-x-auto lg:sticky lg:top-24 lg:flex-col">
           {items.map((n) => {

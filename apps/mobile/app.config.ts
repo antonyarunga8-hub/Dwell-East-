@@ -31,7 +31,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#164E45' },
     permissions: ['POST_NOTIFICATIONS'],
     ...(host
-      ? { intentFilters: [{ action: 'VIEW', autoVerify: true, data: ['/property/', '/agent/leads/', '/account/viewings', '/account/payments', '/account/enquiries'].map((pathPrefix) => ({ scheme: 'https', host, pathPrefix })), category: ['BROWSABLE', 'DEFAULT'] }] }
+      ? { intentFilters: [{ action: 'VIEW', autoVerify: true, data: ['/property/', '/agent/leads/', '/agent/viewings', '/agent/tasks', '/account/support', '/account/viewings', '/account/payments', '/account/enquiries'].map((pathPrefix) => ({ scheme: 'https', host, pathPrefix })), category: ['BROWSABLE', 'DEFAULT'] }] }
       : {}),
   },
   plugins: [

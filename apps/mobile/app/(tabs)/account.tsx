@@ -23,10 +23,11 @@ function Account() {
       <H1>{me?.profile.displayName}</H1>
       <P muted>{me?.profile.email}</P>
       <View style={{ marginTop: 12 }}>
-        {can('lead:read:own') && <Row href="/agent" label="My leads (agent)" />}
+        {can('lead:read:own') && <><Row href="/agent" label="My leads (agent)" /><Row href="/agent/viewings" label="Customer viewings (agent)" /><Row href="/agent/tasks" label="Tasks (agent)" /></>}
         <Row href="/account/enquiries" label="Enquiries" />
         <Row href="/account/viewings" label="Viewings" />
         <Row href="/account/payments" label="Payments" />
+        <Row href="/account/support" label="Support" />
         <Row href="/account/settings" label="Settings & privacy" />
       </View>
       <View style={{ marginTop: 24 }}><Button variant="secondary" title="Sign out" onPress={() => void signOut()} /></View>

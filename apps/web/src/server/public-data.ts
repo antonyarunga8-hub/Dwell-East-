@@ -7,7 +7,7 @@ import { cacheTags } from './context';
 import { COLLECTIONS } from './store/types';
 import { getPublicPropertyDetail, toPublicAgent, toPublicProperty, allLocations } from './services/properties';
 import { homepageListings, inventoryByLocation, searchProperties } from './services/search';
-import { getPublished, listPublished, findRedirect } from './services/cms';
+import { getPublished, listPublished, findRedirect, ROOT_PAGE_TYPES } from './services/cms';
 
 /**
  * Cached reads for public, server-rendered pages (ADR-001). Each entry is tagged so services can invalidate precisely
@@ -33,6 +33,24 @@ export const getCmsPublished = (type: CmsDocumentType, slug: string) =>
 export const getCmsList = (type: CmsDocumentType) =>
   unstable_cache(async () => listPublished(await getContext(), type), ['cms-list', type], { tags: [cacheTags.cmsAll], revalidate: HOUR })();
 
+/** The page published at /{slug}, whichever type it is. */
+export async function getCmsRootType(slug: string): Promise<CmsDocumentType | null> {
+  for (const type of ROOT_PAGE_TYPES) if (await getCmsPublished(type, slug)) return type;
+  return null;
+}
+
+/** Site-wide content: the newest announcement, plus extra header and footer links (the buttons of call-to-action blocks). */
+export async function getSiteChrome() {
+  // Every page uses this, so a content failure costs the optional extras and never the page.
+  const [banners, navigation, footer] = await Promise.all([getCmsList('BANNER'), getCmsList('NAVIGATION'), getCmsList('FOOTER')]).catch((e: Error) => {
+    console.error('site chrome unavailable', e.message);
+    return [[], [], []] as Awaited<ReturnType<typeof getCmsList>>[];
+  }) as [Awaited<ReturnType<typeof getCmsList>>, Awaited<ReturnType<typeof getCmsList>>, Awaited<ReturnType<typeof getCmsList>>];
+  const links = (docs: typeof footer) => docs.flatMap((d) => d.revision.blocks).flatMap((b) => (b.type === 'callToAction' ? [b.cta] : [])).slice(0, 6);
+  const banner = banners.flatMap((d) => d.revision.blocks).find((b) => b.type === 'banner') ?? null;
+  return { banner, navigation: links(navigation), footer: links(footer) };
+}
+
 export const getRedirect = (path: string) => unstable_cache(async () => findRedirect(await getContext(), path), ['redirect', path], { tags: ['redirects'], revalidate: HOUR })();
 
 export const getAgentPage = (slug: string) =>
@@ -55,7 +73,7 @@ export const getSitemapEntries = unstable_cache(
     const agents = await ctx.store.query<Agent>(COLLECTIONS.agents, { where: [['active', '==', true]], limit: 5000 });
     const articles = await listPublished(ctx, 'ARTICLE', 500);
     const guides = await listPublished(ctx, 'NEIGHBOURHOOD_GUIDE', 200);
-    const pages = await listPublished(ctx, 'PAGE', 200);
+    const pages = (await Promise.all(ROOT_PAGE_TYPES.map((t) => listPublished(ctx, t, 200)))).flat();
     return {
       properties: props.map((p) => ({ slug: p.slug, updatedAt: p.updatedAt })),
       agents: agents.filter((a) => props.some((p) => p.agentId === a.id)).map((a) => ({ slug: a.slug, updatedAt: a.updatedAt })),

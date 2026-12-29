@@ -9,6 +9,8 @@ const NAV = [
   { href: '/agent/viewings', label: 'Viewings' },
   { href: '/agent/tasks', label: 'Tasks' },
   { href: '/agent/listings', label: 'Listings' },
+  { href: '/agent/performance', label: 'Performance' },
+  { href: '/agent/availability', label: 'Time off' },
   { href: '/agent/team', label: 'Team', permission: 'agency:members:manage' },
   { href: '/agent/profile', label: 'Profile' },
 ];

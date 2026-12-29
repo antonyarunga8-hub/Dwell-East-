@@ -5,8 +5,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { LEAD_STAGES, type LeadStage } from '@dwell-east/domain';
 import type { Lead } from '@dwell-east/domain';
+import { NewLead } from '@/components/crm/new-lead';
 import { DataState, PageHeader } from '@/components/layout/portal';
-import { Badge, Button, cx, EmptyState, Select, Tabs } from '@/components/ui';
+import { Badge, Button, cx, EmptyState, Modal, Select, Tabs } from '@/components/ui';
 import { useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
 import { fmtDate, humanise } from '@/lib/site';
@@ -37,6 +38,7 @@ function Leads() {
   const [scope, setScope] = useState<Scope>(can('lead:read:agency') ? 'agency' : 'mine');
   const [view, setView] = useState<'list' | 'pipeline'>('list');
   const [page, setPage] = useState(1);
+  const [adding, setAdding] = useState(false);
   const state = useApi(() => api.crm.leads({ scope, stage, page, pageSize: view === 'pipeline' ? 100 : 25 }), [api, scope, stage, page, view]);
   const scopes: { value: Scope; label: string }[] = [
     { value: 'mine', label: 'My leads' },
@@ -45,7 +47,7 @@ function Leads() {
   ];
   return (
     <>
-      <PageHeader title="Leads" subtitle="Every enquiry and viewing request, with its full history." actions={<Tabs value={view} onChange={setView} items={[{ value: 'list', label: 'List' }, { value: 'pipeline', label: 'Pipeline' }]} />} />
+      <PageHeader title="Leads" subtitle="Every enquiry and viewing request, with its full history." actions={<><Tabs value={view} onChange={setView} items={[{ value: 'list', label: 'List' }, { value: 'pipeline', label: 'Pipeline' }]} /><Button onClick={() => setAdding(true)}>Add lead</Button></>} />
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <Tabs value={scope} onChange={(s) => { setScope(s); setPage(1); }} items={scopes} />
         <Select aria-label="Filter by stage" className="w-auto" value={stage ?? ''} onChange={(e) => router.replace(e.target.value ? `/agent/leads?stage=${e.target.value}` : '/agent/leads')}>
@@ -88,6 +90,7 @@ function Leads() {
           )
         }
       </DataState>
+      <Modal open={adding} onClose={() => setAdding(false)} title="Add a lead"><NewLead onDone={(l) => router.push(`/agent/leads/${l.id}`)} /></Modal>
     </>
   );
 }

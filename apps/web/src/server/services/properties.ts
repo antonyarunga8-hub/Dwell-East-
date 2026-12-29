@@ -64,22 +64,28 @@ async function buildFields(ctx: ServiceContext, input: PropertyInput) {
   };
 }
 
-export async function createProperty(ctx: ServiceContext, actor: Actor, input: PropertyInput): Promise<Property> {
-  requirePermission(actor, 'property:create');
-  const agent = await resolveAgentForActor(ctx, actor);
+/** Build a DRAFT listing owned by `agent`. Every route to a listing starts here, so none can skip moderation. */
+export async function buildDraft(ctx: ServiceContext, agent: Agent, input: PropertyInput, sourcingOpportunityId: string | null = null): Promise<Property> {
   const now = ctx.now().toISOString();
   const id = newId('prop');
   const fields = await buildFields(ctx, input);
-  const property: Property = {
+  return {
     id, slug: `${slugify(`${input.title} ${fields.locationLabel}`)}-${id.slice(-6).toLowerCase()}`, reference: newListingReference(), status: 'DRAFT', ...fields,
-    agentId: agent.id, agencyId: agent.agencyId, ownerUid: actor.uid, verification: 'UNVERIFIED', verificationEvidenceIds: [], featured: false,
-    rejectionReason: null, publishedAt: null, expiresAt: null, createdAt: now, updatedAt: now, version: 1,
+    agentId: agent.id, agencyId: agent.agencyId, ownerUid: agent.uid, verification: 'UNVERIFIED', verificationEvidenceIds: [], featured: false,
+    rejectionReason: null, publishedAt: null, expiresAt: null, createdAt: now, updatedAt: now, version: 1, ...(sourcingOpportunityId ? { sourcingOpportunityId } : {}),
   };
-  await ctx.store.transaction(async (tx) => {
-    tx.create(COLLECTIONS.properties, id, property);
-    writeHistory(tx, ctx, id, null, 'DRAFT', actor.uid, null);
-    auditTx(tx, auditEntry(ctx, actor, 'property.created', { kind: 'property', id }, { after: { title: property.title }, agencyId: property.agencyId }));
-  });
+}
+
+export function createDraftTx(tx: Tx, ctx: ServiceContext, actor: Actor, property: Property) {
+  tx.create(COLLECTIONS.properties, property.id, property);
+  writeHistory(tx, ctx, property.id, null, 'DRAFT', actor.uid, property.sourcingOpportunityId ? `Created from sourcing opportunity ${property.sourcingOpportunityId}` : null);
+  auditTx(tx, auditEntry(ctx, actor, 'property.created', { kind: 'property', id: property.id }, { after: { title: property.title, sourcingOpportunityId: property.sourcingOpportunityId ?? null }, agencyId: property.agencyId }));
+}
+
+export async function createProperty(ctx: ServiceContext, actor: Actor, input: PropertyInput): Promise<Property> {
+  requirePermission(actor, 'property:create');
+  const property = await buildDraft(ctx, await resolveAgentForActor(ctx, actor), input);
+  await ctx.store.transaction(async (tx) => createDraftTx(tx, ctx, actor, property));
   return property;
 }
 

@@ -4,7 +4,7 @@ import {
   type LeadStage, type LostReason, type Property, type UserProfile, type Viewing, type RoutingCandidate, type DomainEvent,
 } from '@dwell-east/domain';
 import { canAssignLead, canReadLead, canUpdateLead, canManageTask, hasPermission, requirePermission } from '@dwell-east/permissions';
-import type { EnquiryInput } from '@dwell-east/validation';
+import type { EnquiryInput, manualLeadSchema, z } from '@dwell-east/validation';
 import type { AgentDashboardSummary, LeadDetail, Page } from '@dwell-east/contracts';
 import { newId } from '@dwell-east/utilities';
 import type { ServiceContext } from '../context';
@@ -12,8 +12,10 @@ import { COLLECTIONS, type Tx, type Where } from '../store/types';
 import { auditEntry, auditTx } from './audit';
 import { dispatchEvents, makeEvent, recordEventTx } from './events';
 import { toPublicProperty } from './properties';
+import { resolveCampaign } from './attribution';
 
 const DEFAULT_ESCALATION_MINUTES = 60;
+const reached = (l: Pick<Lead, 'reachedStages' | 'stage'>, to: LeadStage): LeadStage[] => [...new Set([...(l.reachedStages ?? [l.stage]), to])];
 
 function activity(ctx: ServiceContext, leadId: string, agencyId: string | null, type: CrmActivity['type'], summary: string, actorUid: string, opts: { body?: string | null; customerVisible?: boolean } = {}): CrmActivity {
   return { id: newId('act'), leadId, type, summary, body: opts.body ?? null, actorUid, agencyId, customerVisible: opts.customerVisible ?? false, at: ctx.now().toISOString() };
@@ -31,7 +33,7 @@ async function routingCandidates(ctx: ServiceContext, agencyId: string | null, l
 /** Apply an assignment inside a transaction: lead fields, agent counters, history, timeline, audit, event. */
 function applyAssignmentTx(tx: Tx, ctx: ServiceContext, lead: Lead, toAgent: Agent | null, fromAgent: Agent | null, reason: string, actorUid: string, events: DomainEvent[]): Lead {
   const now = ctx.now().toISOString();
-  const next: Lead = { ...lead, assignedAgentId: toAgent?.id ?? null, stage: toAgent && lead.stage === 'NEW' ? 'ASSIGNED' : lead.stage, stageEnteredAt: toAgent && lead.stage === 'NEW' ? now : lead.stageEnteredAt, escalated: false, updatedAt: now, lastActivityAt: now };
+  const next: Lead = { ...lead, assignedAgentId: toAgent?.id ?? null, stage: toAgent && lead.stage === 'NEW' ? 'ASSIGNED' : lead.stage, stageEnteredAt: toAgent && lead.stage === 'NEW' ? now : lead.stageEnteredAt, reachedStages: reached(lead, toAgent && lead.stage === 'NEW' ? 'ASSIGNED' : lead.stage), escalated: false, updatedAt: now, lastActivityAt: now };
   if (toAgent) tx.update(COLLECTIONS.agents, toAgent.id, { lastAssignedAt: now });
   const asg: LeadAssignment = { id: newId('asg'), leadId: lead.id, fromAgentId: fromAgent?.id ?? null, toAgentId: toAgent?.id ?? null, agencyId: lead.agencyId, reason, actorUid, at: now };
   tx.create(COLLECTIONS.leadAssignments, asg.id, asg);
@@ -59,6 +61,7 @@ export async function submitEnquiry(ctx: ServiceContext, actor: Actor | null, in
   const phone = input.phone ?? profile?.phone ?? null;
   const dedupKey = leadDedupKey({ email, phone });
   const source = input.sourceOverride ?? input.source;
+  const campaign = await resolveCampaign(ctx, input.attribution);
   const events: DomainEvent[] = [];
   const now = ctx.now().toISOString();
 
@@ -76,8 +79,8 @@ export async function submitEnquiry(ctx: ServiceContext, actor: Actor | null, in
       lead = { ...existing, propertyIds: [...new Set([...existing.propertyIds, property.id])], customerUid: existing.customerUid ?? actor?.uid ?? null, email: existing.email ?? email, phone: existing.phone ?? phone, score: Math.max(existing.score, s.score), scoreBand: s.score > existing.score ? s.band : existing.scoreBand, lastActivityAt: now, updatedAt: now };
     } else {
       lead = {
-        id: newId('lead'), dedupKey, customerUid: actor?.uid ?? null, name: input.name, email, phone, stage: 'NEW', stageEnteredAt: now, source, campaign: null,
-        propertyIds: [property.id], primaryPropertyId: property.id, agencyId: property.agencyId, assignedAgentId: null, score: s.score, scoreBand: s.band,
+        id: newId('lead'), dedupKey, customerUid: actor?.uid ?? null, name: input.name, email, phone, stage: 'NEW', stageEnteredAt: now, source, campaign: input.attribution?.utmCampaign ?? null,
+        campaignId: campaign?.id ?? null, attribution: input.attribution ?? null, reachedStages: ['NEW'], firstContactAt: null, propertyIds: [property.id], primaryPropertyId: property.id, agencyId: property.agencyId, assignedAgentId: null, score: s.score, scoreBand: s.band,
         lostReason: null, escalated: false, lastActivityAt: now, createdAt: now, updatedAt: now,
       };
       const created = makeEvent(ctx, 'lead.created', actor?.uid ?? 'anonymous', { kind: 'lead', id: lead.id }, { leadId: lead.id, propertyId: property.id, source });
@@ -85,7 +88,7 @@ export async function submitEnquiry(ctx: ServiceContext, actor: Actor | null, in
       events.push(created);
     }
 
-    const enquiry: Enquiry = { id: newId('enq'), propertyId: property.id, leadId: lead.id, customerUid: actor?.uid ?? null, name: input.name, email, phone, message: input.message, source, consentToContact: input.consentToContact, createdAt: now };
+    const enquiry: Enquiry = { id: newId('enq'), propertyId: property.id, leadId: lead.id, customerUid: actor?.uid ?? null, name: input.name, email, phone, message: input.message, source, consentToContact: input.consentToContact, attribution: input.attribution ?? null, createdAt: now };
     tx.create(COLLECTIONS.enquiries, enquiry.id, enquiry);
     const act = activity(ctx, lead.id, lead.agencyId, 'ENQUIRY', `Enquiry about ${property.title}`, actor?.uid ?? 'anonymous', { body: input.message, customerVisible: true });
     tx.create(COLLECTIONS.crmActivities, act.id, act);
@@ -108,6 +111,43 @@ export async function submitEnquiry(ctx: ServiceContext, actor: Actor | null, in
   });
   await dispatchEvents(ctx, events);
   return result;
+}
+
+/** Phone, walk-in and referral leads captured by staff. Routed like any other lead; the customer's consent is recorded. */
+export async function createManualLead(ctx: ServiceContext, actor: Actor, input: z.infer<typeof manualLeadSchema>) {
+  requirePermission(actor, 'lead:update:own');
+  const property = input.propertyId ? await ctx.store.get<Property>(COLLECTIONS.properties, input.propertyId) : null;
+  if (input.propertyId && (!property || property.status !== 'AVAILABLE')) throw new DomainError('VALIDATION_FAILED', 'Choose a listing that is available');
+  if (property && !canReadLead(actor, { agencyId: property.agencyId, assignedAgentId: property.agentId }) && property.agencyId !== (actor.agencyId ?? null)) throw new DomainError('VALIDATION_FAILED', 'Choose one of your agency’s listings');
+  if (property && !property.agencyId && property.agentId !== actor.agentId && !hasPermission(actor, 'lead:read:any')) throw new DomainError('VALIDATION_FAILED', 'Choose one of your own listings');
+  const agencyId = property ? property.agencyId : (actor.agencyId ?? null);
+  const own = actor.agentId ? await ctx.store.get<Agent>(COLLECTIONS.agents, actor.agentId) : null;
+  const toAgent = own && own.agencyId === agencyId ? own : property ? await ctx.store.get<Agent>(COLLECTIONS.agents, property.agentId) : null;
+  const dedupKey = leadDedupKey({ email: input.email, phone: input.phone });
+  const now = ctx.now().toISOString();
+  const s = scoreLead({ hasPhone: !!input.phone, hasEmail: !!input.email, emailVerified: false, messageLength: input.note?.length ?? 0, requestedViewing: false, enquiryCount: 1, budgetWithinListingRange: null, source: input.source });
+  const events: DomainEvent[] = [];
+  const lead = await ctx.store.transaction(async (tx) => {
+    const same = await tx.query<Lead>(COLLECTIONS.leads, { where: [['dedupKey', '==', dedupKey], ['agencyId', '==', agencyId]], limit: 5 });
+    const open = same.find((l) => OPEN_LEAD_STAGES.includes(l.stage));
+    if (open) throw new DomainError('CONFLICT', canReadLead(actor, open) ? `${open.name} already has an open lead with this contact` : 'A colleague already has an open lead with this contact');
+    let l: Lead = {
+      id: newId('lead'), dedupKey, customerUid: null, name: input.name, email: input.email ?? null, phone: input.phone ?? null, stage: 'NEW', stageEnteredAt: now, source: input.source, campaign: input.campaign ?? null,
+      campaignId: null, attribution: null, reachedStages: ['NEW'], firstContactAt: null, propertyIds: property ? [property.id] : [], primaryPropertyId: property?.id ?? null, agencyId, assignedAgentId: null,
+      score: s.score, scoreBand: s.band, lostReason: null, escalated: false, lastActivityAt: now, createdAt: now, updatedAt: now,
+    };
+    const created = makeEvent(ctx, 'lead.created', actor.uid, { kind: 'lead', id: l.id }, { leadId: l.id, source: l.source });
+    recordEventTx(tx, created);
+    events.push(created);
+    const act = activity(ctx, l.id, agencyId, 'NOTE', 'Lead added by staff', actor.uid, { body: `Customer agreed to be contacted.${input.note ? `\n${input.note}` : ''}` });
+    tx.create(COLLECTIONS.crmActivities, act.id, act);
+    l = applyAssignmentTx(tx, ctx, l, toAgent?.active ? toAgent : null, null, 'Added by staff', actor.uid, events);
+    tx.set(COLLECTIONS.leads, l.id, l);
+    auditTx(tx, auditEntry(ctx, actor, 'lead.created', { kind: 'lead', id: l.id }, { after: { source: l.source, propertyId: l.primaryPropertyId }, agencyId }));
+    return l;
+  });
+  await dispatchEvents(ctx, events);
+  return lead;
 }
 
 export async function listLeads(ctx: ServiceContext, actor: Actor, q: { stage?: LeadStage; scope?: 'mine' | 'agency' | 'all' | 'unassigned'; page?: number; pageSize?: number }): Promise<Page<Lead>> {
@@ -177,7 +217,7 @@ export function moveStageTx(tx: Tx, ctx: ServiceContext, l: Lead, to: LeadStage,
   if (l.stage === to) return l;
   assertTransition('Lead', LEAD_TRANSITIONS, l.stage, to);
   const now = ctx.now().toISOString();
-  const next: Lead = { ...l, stage: to, stageEnteredAt: now, lostReason: to === 'LOST' ? (opts.lostReason ?? 'OTHER') : null, lastActivityAt: now, updatedAt: now };
+  const next: Lead = { ...l, stage: to, stageEnteredAt: now, reachedStages: reached(l, to), firstContactAt: l.firstContactAt ?? (to === 'CONTACTED' ? now : null), lostReason: to === 'LOST' ? (opts.lostReason ?? 'OTHER') : null, lastActivityAt: now, updatedAt: now };
   tx.set(COLLECTIONS.leads, l.id, next);
   const act = activity(ctx, l.id, l.agencyId, 'STAGE_CHANGE', `Stage: ${l.stage} → ${to}`, actorUid, { body: opts.note ?? (opts.lostReason ? `Reason: ${opts.lostReason}` : null) });
   tx.create(COLLECTIONS.crmActivities, act.id, act);
@@ -220,7 +260,7 @@ export async function logActivity(ctx: ServiceContext, actor: Actor, leadId: str
     // First outbound contact moves ASSIGNED → CONTACTED automatically.
     const outbound = ['CALL', 'EMAIL', 'WHATSAPP', 'SMS', 'MEETING'].includes(input.type);
     if (outbound && l.stage === 'ASSIGNED') moveStageTx(tx, ctx, l, 'CONTACTED', actor.uid, {}, events);
-    else tx.update(COLLECTIONS.leads, leadId, { lastActivityAt: act.at, updatedAt: act.at });
+    else tx.update(COLLECTIONS.leads, leadId, { lastActivityAt: act.at, updatedAt: act.at, ...(outbound && !l.firstContactAt ? { firstContactAt: act.at } : {}) });
   });
   await dispatchEvents(ctx, events);
   return act;

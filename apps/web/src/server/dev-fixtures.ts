@@ -15,6 +15,10 @@ export const DEV_USERS: { uid: string; name: string; roles: Role[]; agent?: bool
   { uid: 'dev-agency-admin', name: 'Dev Agency Admin', roles: ['CUSTOMER', 'AGENT', 'AGENCY_ADMIN'], agent: true },
   { uid: 'dev-editor', name: 'Dev Content Editor', roles: ['CUSTOMER', 'CONTENT_EDITOR'] },
   { uid: 'dev-publisher', name: 'Dev Content Publisher', roles: ['CUSTOMER', 'CONTENT_PUBLISHER'] },
+  { uid: 'dev-sourcing', name: 'Dev Sourcing Officer', roles: ['CUSTOMER', 'SOURCING_OFFICER'] },
+  { uid: 'dev-sourcing-manager', name: 'Dev Sourcing Manager', roles: ['CUSTOMER', 'SOURCING_MANAGER'] },
+  { uid: 'dev-marketing', name: 'Dev Marketing Specialist', roles: ['CUSTOMER', 'MARKETING_SPECIALIST'] },
+  { uid: 'dev-marketing-manager', name: 'Dev Marketing Manager', roles: ['CUSTOMER', 'MARKETING_MANAGER'] },
   { uid: 'dev-admin', name: 'Dev Platform Admin', roles: ['PLATFORM_ADMIN'] },
   { uid: 'dev-super', name: 'Dev Super Admin', roles: ['SUPER_ADMIN'] },
 ];

@@ -5,6 +5,9 @@ import { SessionProvider } from '@/lib/session';
 import { ToastProvider } from '@/components/ui';
 import { SiteHeader } from '@/components/layout/site-header';
 import { SiteFooter } from '@/components/layout/site-footer';
+import { CaptureAttribution } from '@/components/marketing/capture-attribution';
+import { CmsBlocks } from '@/components/cms/blocks';
+import { getSiteChrome } from '@/server/public-data';
 import { siteUrl } from '@/lib/site';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
@@ -23,16 +26,19 @@ export const viewport: Viewport = {
   themeColor: [{ media: '(prefers-color-scheme: light)', color: '#F8F7F2' }, { media: '(prefers-color-scheme: dark)', color: '#0F1715' }],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { banner, navigation, footer } = await getSiteChrome();
   return (
     <html lang="en-KE" className={`${inter.variable} ${manrope.variable}`}>
       <body className="min-h-dvh">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary">Skip to content</a>
         <SessionProvider>
           <ToastProvider>
-            <SiteHeader />
+            <CaptureAttribution />
+            <SiteHeader extraLinks={navigation} />
+            {banner && <aside aria-label="Announcement" className="container-page pt-4"><CmsBlocks blocks={[banner]} /></aside>}
             <main id="main">{children}</main>
-            <SiteFooter />
+            <SiteFooter extraLinks={footer} />
           </ToastProvider>
         </SessionProvider>
       </body>

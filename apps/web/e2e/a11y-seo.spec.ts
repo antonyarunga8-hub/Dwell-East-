@@ -32,7 +32,7 @@ test('key public pages pass structural accessibility and SEO checks', async ({ p
   const { listingIds } = await seed(request);
   const slug = await propertySlug(request, listingIds[0]!);
   const titles = new Set<string>();
-  for (const path of ['/', '/properties', '/properties/for-rent', `/property/${slug}`, '/neighbourhoods', '/support', '/sign-in', '/privacy']) {
+  for (const path of ['/', '/properties', '/properties/for-rent', `/property/${slug}`, '/neighbourhoods', '/support', '/sign-in', '/privacy', '/list-your-property']) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
     const r = await audit(page);

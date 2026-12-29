@@ -5,11 +5,12 @@ import { Portal } from '@/components/layout/portal';
 
 const NAV = [
   { href: '/account', label: 'Overview', exact: true },
-  { href: '/account/saved', label: 'Saved homes' },
+  { href: '/account/saved', label: 'Saved' },
   { href: '/account/enquiries', label: 'Enquiries' },
   { href: '/account/viewings', label: 'Viewings' },
   { href: '/account/payments', label: 'Payments' },
   { href: '/account/notifications', label: 'Notifications' },
+  { href: '/account/support', label: 'Support' },
   { href: '/account/settings', label: 'Settings & privacy' },
 ];
 

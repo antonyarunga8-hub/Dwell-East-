@@ -5,6 +5,9 @@ export interface BlobStore {
   readonly kind: 'firebase-storage' | 'memory';
   put(path: string, bytes: Uint8Array, contentType: string): Promise<{ url: string }>;
   delete(path: string): Promise<void>;
+  /** Sensitive files (IDs, ownership papers): no public URL; readable only through a permission-checked API route. */
+  putPrivate(path: string, bytes: Uint8Array, contentType: string): Promise<void>;
+  getPrivate(path: string): Promise<Uint8Array | null>;
 }
 
 /** Development/test only: blobs held in process memory and served by /api/v1/media/blob/[...path]. Lost on restart. */
@@ -18,6 +21,15 @@ export class MemoryBlobStore implements BlobStore {
   }
   async delete(path: string) {
     this.blobs.delete(path);
+    this.privateBlobs.delete(path);
+  }
+  // Kept apart from `blobs`, which the public development route serves.
+  private readonly privateBlobs = new Map<string, Uint8Array>();
+  async putPrivate(path: string, bytes: Uint8Array) {
+    this.privateBlobs.set(path, bytes);
+  }
+  async getPrivate(path: string) {
+    return this.privateBlobs.get(path) ?? null;
   }
 }
 
@@ -36,6 +48,15 @@ export async function createFirebaseBlobStore(env: ServerEnv, getApp: () => impo
     },
     async delete(path) {
       await bucket.file(path).delete({ ignoreNotFound: true });
+    },
+    async putPrivate(path, bytes, contentType) {
+      // No download token, so there is no shareable URL; Storage rules deny all client reads of this path.
+      await bucket.file(path).save(Buffer.from(bytes), { contentType, resumable: false, metadata: { cacheControl: 'private, no-store' } });
+    },
+    async getPrivate(path) {
+      const file = bucket.file(path);
+      if (!(await file.exists())[0]) return null;
+      return new Uint8Array((await file.download())[0]);
     },
   };
 }

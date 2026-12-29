@@ -7,7 +7,7 @@ Conventions:
 
 | Collection | Key fields | Ownership / access | Lifecycle | Retention (proposed — needs legal confirmation) |
 |---|---|---|---|---|
-| users | uid, email, displayName, phone, roles[], agencyId, agentId, status, notificationPreferences, whatsappOptIn, consents | Self read (client); server for everything else | ACTIVE → SUSPENDED; ACTIVE → DELETION_REQUESTED → DELETED. **The erasure/anonymisation job is not built yet**: requests are recorded and listed for manual admin processing | Life of account + 30 days after deletion request |
+| users | uid, email, displayName, phone, roles[], agencyId, agentId, status, notificationPreferences, whatsappOptIn, consents | Self read (client); server for everything else | ACTIVE → SUSPENDED; ACTIVE → DELETION_REQUESTED → DELETED. An administrator reviews each request in Admin → Erasure, which anonymises the records listed in `services/account-erasure.ts` | Life of account + 30 days after deletion request |
 | agencies | name, slug, verification, status, routing {strategy, fallback, escalationMinutes} | Agency admins (own), platform admins | PENDING_APPROVAL → ACTIVE → SUSPENDED | Life of agency + 7 years (business records) |
 | agency_invitations | agencyId, tokenHash, email, expiresAt, acceptedBy | Agency admin | PENDING → ACCEPTED / REVOKED / EXPIRED | 90 days |
 | agents | uid, agencyId, licenceNumber, verification, active, displayName | Self, agency admins, platform | UNVERIFIED → VERIFIED; active flag | As agencies |
@@ -28,13 +28,21 @@ Conventions:
 | notifications | recipientUid, channel, template, status, providerMessageId, error, idempotencyKey | Recipient (in-app), notification monitors | QUEUED → SUBMITTED → DELIVERED/READ, FAILED, SKIPPED | 12 months |
 | push_tokens | uid, token, platform | Server only | — | Until sign-out / invalid |
 | favourites | `{uid}_{propertyId}` | Self | — | Life of account |
-| saved_searches | *Reserved — search alerts are NOT implemented yet* | — | — | — |
+| saved_searches | uid, name, query, alertsEnabled, last check time | Self (via API) | Until deleted | Life of account |
+| agent_time_off | agentId, startsAt, endsAt, reason | Agent | Created / deleted | Rolling |
+| commissions | `com_{leadId}`: dealValueMinor, rateBps, amountMinor, status, paymentReference | Agent reads own; agency admin, platform admin manage | PENDING → APPROVED → PAID, or VOID | 7 years (financial records) |
+| sourcing_opportunities | stage, contact, home details, checks, documents, terms, duplicates, accountability trail | Officer (sourced or assigned), sourcing managers | SOURCING_TRANSITIONS | 2 years after LOST/REJECTED |
+| sourcing_activities | opportunityId, type, summary, offerMinor, actorUid | As the opportunity | append-only | With opportunity |
+| campaigns | code (unique, used as utm_campaign), objective, channels, budgetMinor, dates, status | Marketing team | CAMPAIGN_TRANSITIONS | Life of business records |
+| campaign_spend | campaignId, channel, amountMinor, reference | Marketing team | append-only; corrections are negative entries | 7 years |
+| marketing_posts | platform, text, scheduledFor, status, publishedUrl | Marketing team | POST_TRANSITIONS | 2 years |
+| marketing_emails / marketing_deliveries | subject, body, segment, status, counts / emailId, uid, status, unsubscribeToken | Marketing team / server only | EMAIL_TRANSITIONS | 2 years |
 | audit_logs | actorUid, action, resource {kind,id}, before/after, ip (optional), at | `audit:read` only | append-only | 7 years |
 | domain_events | type, subject, payload, dispatchedAt | Server only | outbox | 90 days |
 | automation_rules / automation_executions | trigger, conditions, actions / executionId, status, attempts, error | `crm:configure`, `notification:monitor` | — | executions 12 months |
 | cms_documents / cms_revisions / cms_redirects | type, slug, status, draftRevisionId, publishedRevisionId / blocks, seo / fromPath, toPath | CMS roles; public read via server of published only | CMS_TRANSITIONS | Revisions kept indefinitely |
 | media_assets | storagePath, url, width, height, alt, credit, rightsAttested, uploadedBy | Uploader, CMS roles | — | Until removed |
-| support_tickets | name, contact, subject, message, status | `support:manage` | OPEN → IN_PROGRESS → RESOLVED / CLOSED | 2 years |
+| support_tickets | name, contact, subject, message, replies[], notes[] (internal), status | `support:manage`; customer sees own ticket without notes | OPEN → IN_PROGRESS → RESOLVED / CLOSED | 2 years |
 | analytics_events | type, subject, at (no PII) | `reports:platform` | append-only | 25 months |
 | rate_limits | bucket key → count, resetAt | Server only | TTL | 1 day |
 | platform_settings | payments {viewingDepositMinor, reservationDepositMinor, approvedBy} | `settings:manage` | audited | — |

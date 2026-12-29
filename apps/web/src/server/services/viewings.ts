@@ -9,6 +9,8 @@ import { COLLECTIONS, type Tx } from '../store/types';
 import { auditEntry, auditTx } from './audit';
 import { dispatchEvents, makeEvent, recordEventTx } from './events';
 import { moveStageTx, submitEnquiry } from './crm';
+import { onTimeOff, timeOffBetween } from './availability';
+import type { AttributionInput } from '@dwell-east/validation';
 
 const BLOCK_MINUTES = 15;
 
@@ -43,7 +45,7 @@ export async function agentBusySlots(ctx: ServiceContext, agentId: string, fromI
   return vs.filter((v) => SLOT_HOLDING_STATUSES.includes(v.status)).map((v) => ({ startsAt: v.startsAt, endsAt: v.endsAt }));
 }
 
-export async function requestViewing(ctx: ServiceContext, actor: Actor | null, input: { propertyId: string; startsAt: string; name: string; phone: string; email?: string; note?: string }) {
+export async function requestViewing(ctx: ServiceContext, actor: Actor | null, input: { propertyId: string; startsAt: string; name: string; phone: string; email?: string; note?: string; attribution?: AttributionInput }) {
   const timeError = validateViewingTime(input.startsAt, ctx.now());
   if (timeError) throw new DomainError('VALIDATION_FAILED', timeError);
   assertAligned(input.startsAt);
@@ -54,9 +56,12 @@ export async function requestViewing(ctx: ServiceContext, actor: Actor | null, i
   const pre = await ctx.store.getMany(COLLECTIONS.agentSlots, slotLockIds(property.agentId, input.startsAt));
   if (pre.length) throw new DomainError('CONFLICT', 'That time is no longer available. Please choose another slot.');
 
+  const endsAt = addMinutes(input.startsAt, VIEWING_SLOT_MINUTES);
+  if (onTimeOff(await timeOffBetween(ctx, property.agentId, input.startsAt, endsAt), input.startsAt, endsAt)) throw new DomainError('CONFLICT', 'The agent is not available then. Please choose another time.');
+
   const { leadId } = await submitEnquiry(ctx, actor, {
     propertyId: property.id, name: input.name, phone: input.phone, email: input.email, message: input.note?.trim() || `Viewing requested for ${new Date(input.startsAt).toUTCString()}`,
-    consentToContact: true, source: 'WEB_ENQUIRY', requestedViewing: true, sourceOverride: 'VIEWING_REQUEST',
+    consentToContact: true, source: 'WEB_ENQUIRY', requestedViewing: true, sourceOverride: 'VIEWING_REQUEST', attribution: input.attribution,
   });
 
   const events: DomainEvent[] = [];

@@ -13,7 +13,7 @@ export interface AutomationCondition {
 }
 
 export type AutomationAction =
-  | { type: 'notify'; recipient: 'assigned_agent' | 'customer' | 'agency_admins' | 'platform_admins'; template: string; channels: NotificationChannel[] }
+  | { type: 'notify'; recipient: 'assigned_agent' | 'customer' | 'agency_admins' | 'platform_admins' | 'sourcing_managers' | 'marketing_managers' | 'subject_user'; template: string; channels: NotificationChannel[] }
   | { type: 'create_task'; taskType: string; title: string; dueInMinutes: number; priority: string }
   | { type: 'escalate_lead' }
   | { type: 'schedule_event'; eventType: DomainEventType; delayMinutes: number };
@@ -115,5 +115,41 @@ export const DEFAULT_AUTOMATION_RULES: AutomationRule[] = [
   {
     id: 'rule_listing_rejected', name: 'Listing rejected', enabled: true, trigger: 'property.rejected', conditions: [], maxAttempts: 3,
     actions: [{ type: 'notify', recipient: 'assigned_agent', template: 'listing_rejected', channels: ['IN_APP', 'EMAIL', 'WHATSAPP'] }],
+  },
+  {
+    id: 'rule_sourcing_received', name: 'New owner enquiry', enabled: true, trigger: 'sourcing.received', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'sourcing_managers', template: 'sourcing_received', channels: ['IN_APP', 'EMAIL'] }],
+  },
+  {
+    id: 'rule_sourcing_assigned', name: 'Property opportunity assigned', enabled: true, trigger: 'sourcing.assigned', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'subject_user', template: 'sourcing_assigned', channels: ['IN_APP', 'EMAIL', 'PUSH'] }],
+  },
+  {
+    id: 'rule_sourcing_follow_up', name: 'Sourcing follow-up due', enabled: true, trigger: 'sourcing.follow_up_due', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'subject_user', template: 'sourcing_follow_up_due', channels: ['IN_APP', 'PUSH'] }],
+  },
+  {
+    id: 'rule_sourcing_submitted', name: 'Property opportunity needs a decision', enabled: true, trigger: 'sourcing.submitted', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'sourcing_managers', template: 'sourcing_submitted', channels: ['IN_APP', 'EMAIL'] }],
+  },
+  {
+    id: 'rule_sourcing_decided', name: 'Property opportunity decided', enabled: true, trigger: 'sourcing.decided', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'subject_user', template: 'sourcing_decided', channels: ['IN_APP', 'EMAIL'] }],
+  },
+  {
+    id: 'rule_marketing_review', name: 'Marketing work needs approval', enabled: true, trigger: 'marketing.review_requested', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'marketing_managers', template: 'marketing_review_requested', channels: ['IN_APP', 'EMAIL'] }],
+  },
+  {
+    id: 'rule_marketing_post_due', name: 'Social post due for publishing', enabled: true, trigger: 'marketing.post_due', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'subject_user', template: 'marketing_post_due', channels: ['IN_APP', 'PUSH'] }],
+  },
+  {
+    id: 'rule_search_alert', name: 'New homes for a saved search', enabled: true, trigger: 'search.alert', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'subject_user', template: 'search_alert', channels: ['IN_APP', 'EMAIL', 'PUSH'] }],
+  },
+  {
+    id: 'rule_support_replied', name: 'Support replied', enabled: true, trigger: 'support.replied', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'subject_user', template: 'support_replied', channels: ['IN_APP', 'PUSH'] }],
   },
 ];

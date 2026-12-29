@@ -1,5 +1,7 @@
 # End-to-end business workflow audit — 2026-12-23
 
+> **Historical record of 2026-12-23.** For current status see `IMPLEMENTATION_REGISTER.md`; for the latest checks see `TEST_RESULTS.md`.
+
 Legend:
 - **Implemented:** the code exists.
 - **Tested:** an automated test executed and passed on this date.

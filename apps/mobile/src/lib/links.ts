@@ -7,9 +7,11 @@ export function mobileRouteForLink(link: unknown): string | null {
   const path = link.split(/[?#]/)[0]!;
   if (/^\/property\/[a-z0-9-]+$/.test(path)) return path;
   if (/^\/agent\/leads\/[A-Za-z0-9_-]+$/.test(path)) return path;
-  if (/^\/account\/(viewings|payments|enquiries)$/.test(path)) return path;
+  if (/^\/account\/(viewings|payments|enquiries|support)$/.test(path) || /^\/agent\/(tasks|viewings)$/.test(path)) return path;
+  if (path === '/account/saved') return '/saved';
+  if (path === '/properties') return `/search${link.slice(path.length)}`; // search alerts keep their filters
   if (/^\/account\/enquiries\/[A-Za-z0-9_-]+$/.test(path)) return '/account/enquiries';
   if (path === '/agent' || path.startsWith('/agent/')) return '/agent';
-  if (path === '/admin' || path.startsWith('/admin/')) return null;
+  if (/^\/(admin|sourcing|marketing)(\/|$)/.test(path)) return null;
   return '/inbox';
 }

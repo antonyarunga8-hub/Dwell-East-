@@ -4,10 +4,12 @@
 
 ## Implemented
 - **Lawful basis and consent:** enquiries require explicit consent to be contacted, and that consent is stored. Marketing is a separate opt-in that is off by default. WhatsApp messaging requires a separate opt-in with a timestamp. Terms and privacy versions are recorded at registration.
+- **Campaign attribution:** the first landing page, campaign tags and referring site are kept in the browser session and stored with an enquiry. No third-party tracker is used. This is described in the draft privacy policy.
+- **Property owners:** the owner form requires consent. Owner documents are private and each read is audited.
 - **Data minimisation:** discovery needs no account. Public views (`contracts`) exclude contact details, scores and internal notes. Payment phone numbers are masked in customer views.
 - **Access and portability:** customers can see their profile, enquiries (with the customer-visible timeline), viewings, payments and notifications in their account.
 - **Rectification:** profile editing is available.
-- **Erasure:** customers can request deletion in-app (web and mobile). The request is audited and shown to admins. Erasure itself is processed manually for now.
+- **Erasure:** customers can request deletion in-app (web and mobile). The request is audited and shown to admins. An administrator then approves or declines it with a reason. Erasure removes contact details and free text from enquiries, leads, viewings, support and owner records, and deletes favourites, saved searches, notifications and owner documents. Payment records, including the paying number, are kept.
 - **Security of processing:** see `security.md`.
 - **Draft policies:** `/privacy` and `/terms` are drafts, clearly marked as pending legal review, with `[CLIENT TO CONFIRM]` placeholders.
 

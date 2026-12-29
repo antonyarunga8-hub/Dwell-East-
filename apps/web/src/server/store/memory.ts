@@ -111,12 +111,13 @@ export class MemoryStore implements DocStore {
     await prev;
     const writes: (() => void)[] = [];
     const pendingCreates = new Set<string>();
+    const pendingDeletes = new Set<string>();
     const tx: Tx = {
       get: async <T,>(c: string, id: string) => (clone(this.data.get(c)?.get(id)) as T) ?? null,
       query: async <T,>(c: string, spec: QuerySpec) => runQuery(this.data.get(c), spec) as T[],
       create: (c, id, data) => {
         const key = `${c}/${id}`;
-        if (this.data.get(c)?.has(id) || pendingCreates.has(key)) throw new DomainError('CONFLICT', `Document ${key} already exists`);
+        if ((this.data.get(c)?.has(id) && !pendingDeletes.has(key)) || pendingCreates.has(key)) throw new DomainError('CONFLICT', `Document ${key} already exists`);
         pendingCreates.add(key);
         writes.push(() => this.col(c).set(id, clone(data) as Record<string, unknown>));
       },
@@ -130,7 +131,11 @@ export class MemoryStore implements DocStore {
           this.col(c).set(id, next); // replace, never mutate: keeps rollback snapshots valid
         });
       },
-      delete: (c, id) => writes.push(() => this.data.get(c)?.delete(id)),
+      // Like Firestore, deleting then re-creating the same id in one transaction is allowed (overlapping reschedules).
+      delete: (c, id) => {
+        pendingDeletes.add(`${c}/${id}`);
+        writes.push(() => this.data.get(c)?.delete(id));
+      },
     };
     try {
       const result = await fn(tx);

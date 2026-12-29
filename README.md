@@ -1,8 +1,8 @@
 # Dwell East
 
-A Kenyan real-estate platform, launching in Nairobi first. It combines a public marketplace, a CRM, a CMS, customer/agent/agency/admin portals, M-Pesa (Daraja) payments, WhatsApp, email and push notifications, and native Android and iOS apps. Everything runs on one shared API and one domain model.
+A Kenyan real-estate platform, launching in Nairobi first. It combines a public marketplace, property sourcing, a CRM, a CMS, a marketing workspace, customer/agent/agency/admin portals, M-Pesa (Daraja) payments, WhatsApp, email and push notifications, and native Android and iOS apps. Everything runs on one shared API and one domain model.
 
-> **Status:** development build. Nothing is deployed and no external accounts have been created. See [`documentation/DELIVERY_MATRIX.md`](documentation/DELIVERY_MATRIX.md) for what is implemented, tested or blocked, and [`documentation/COMPLETION_REPORT.md`](documentation/COMPLETION_REPORT.md) for the latest milestone report.
+> **Status:** development build. Nothing is deployed and no external accounts have been created. See [`documentation/IMPLEMENTATION_REGISTER.md`](documentation/IMPLEMENTATION_REGISTER.md) for the live status of every feature, and [`documentation/TEST_RESULTS.md`](documentation/TEST_RESULTS.md) for the latest checks.
 
 ## Quick start (local, no external services)
 ```powershell

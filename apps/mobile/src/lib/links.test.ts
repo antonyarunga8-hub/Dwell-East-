@@ -7,14 +7,19 @@ describe('mobileRouteForLink', () => {
     expect(mobileRouteForLink('/agent/leads/led_123')).toBe('/agent/leads/led_123');
     expect(mobileRouteForLink('/account/viewings')).toBe('/account/viewings');
     expect(mobileRouteForLink('/account/payments?x=1')).toBe('/account/payments');
+    for (const p of ['/agent/viewings', '/agent/tasks', '/account/support']) expect(mobileRouteForLink(p)).toBe(p);
   });
   it('maps web-only pages to the closest screen', () => {
     expect(mobileRouteForLink('/account/enquiries/led_1')).toBe('/account/enquiries');
-    expect(mobileRouteForLink('/agent/viewings')).toBe('/agent');
+    expect(mobileRouteForLink('/agent/team')).toBe('/agent');
+    expect(mobileRouteForLink('/account/saved')).toBe('/saved');
+    expect(mobileRouteForLink('/properties?location=kilimani&bedrooms=2')).toBe('/search?location=kilimani&bedrooms=2');
     expect(mobileRouteForLink('/account/settings')).toBe('/inbox');
   });
   it('rejects admin, external and malformed links', () => {
     expect(mobileRouteForLink('/admin/payments')).toBeNull();
+    expect(mobileRouteForLink('/sourcing/src_1')).toBeNull();
+    expect(mobileRouteForLink('/marketing/calendar')).toBeNull();
     expect(mobileRouteForLink('https://evil.example/property/x')).toBeNull();
     expect(mobileRouteForLink('//evil.example')).toBeNull();
     expect(mobileRouteForLink(42)).toBeNull();

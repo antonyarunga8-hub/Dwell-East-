@@ -2,6 +2,8 @@ import { z } from 'zod';
 import {
   AMENITIES, FURNISHING, LISTING_TYPES, PROPERTY_TYPES, PROPERTY_STATUSES, LEAD_STAGES, LOST_REASONS, LEAD_SOURCES,
   TASK_TYPES, TASK_PRIORITIES, TASK_STATUSES, ACTIVITY_TYPES, CMS_DOCUMENT_TYPES, PAYMENT_PURPOSES, ROLES, isSafeHref,
+  SOURCING_CHANNELS, SOURCING_CONTACT_ROLES, SOURCING_CHECKS, SOURCING_LOST_REASONS, SOURCING_STAGES, NOTIFICATION_CHANNELS,
+  CAMPAIGN_OBJECTIVES, MARKETING_CHANNELS, SOCIAL_PLATFORMS, PLATFORM_TEXT_LIMITS,
 } from '@dwell-east/domain';
 import { normaliseKenyanMsisdn } from '@dwell-east/utilities';
 
@@ -80,6 +82,11 @@ export const moderationDecisionSchema = z.object({
 }).refine((v) => v.decision === 'APPROVE' || !!v.reason, { message: 'A reason is required when rejecting', path: ['reason'] })
   .refine((v) => v.verification === 'UNCHANGED' || (v.evidenceNote ?? '').length >= 20, { message: 'Describe the evidence checked (at least 20 characters)', path: ['evidenceNote'] });
 
+// ---------------- Attribution ----------------
+const utm = z.string().trim().max(120).nullable().default(null);
+/** First-touch campaign data captured from the landing URL. Client-supplied, so used for reporting only. */
+export const attributionSchema = z.object({ utmSource: utm, utmMedium: utm, utmCampaign: utm, utmContent: utm, landingPath: z.string().max(300).nullable().default(null), referrerHost: z.string().max(200).nullable().default(null) });
+
 // ---------------- Enquiries, leads, viewings ----------------
 export const enquiryInputSchema = z.object({
   propertyId: id,
@@ -89,6 +96,7 @@ export const enquiryInputSchema = z.object({
   message: trimmed(10, 2000),
   consentToContact: z.literal(true, { message: 'Please agree to be contacted about this property' }),
   source: z.enum(['WEB_ENQUIRY', 'MOBILE_ENQUIRY']).default('WEB_ENQUIRY'),
+  attribution: attributionSchema.optional(),
   /** Honeypot field: must be empty. */
   website: z.string().max(0).optional(),
 }).refine((v) => v.email || v.phone, { message: 'Provide an email or phone number', path: ['email'] });
@@ -101,6 +109,7 @@ export const viewingRequestSchema = z.object({
   phone: kenyanPhone,
   email: email.optional(),
   note: trimmed(0, 1000).optional(),
+  attribution: attributionSchema.optional(),
 });
 
 export const viewingActionSchema = z.discriminatedUnion('action', [
@@ -243,3 +252,89 @@ export type LeadStageChangeBody = z.input<typeof leadStageChangeSchema>;
 export type LeadAssignBody = z.input<typeof leadAssignSchema>;
 export type ActivityBody = z.input<typeof activityInputSchema>;
 export type TaskUpdateBody = z.input<typeof taskUpdateSchema>;
+
+// ---------------- Lead capture, saved searches, time off, commission ----------------
+export const manualLeadSchema = leadCreateSchema.and(z.object({ consentToContact: z.literal(true, { message: 'Confirm the customer agreed to be contacted' }) }));
+export const savedSearchSchema = z.object({ name: trimmed(2, 80), query: propertySearchSchema, alertsEnabled: z.boolean().default(true) });
+export const savedSearchUpdateSchema = z.object({ alertsEnabled: z.boolean() });
+export const timeOffSchema = z.object({ startsAt: z.iso.datetime({ offset: true }), endsAt: z.iso.datetime({ offset: true }), reason: trimmed(0, 200).optional() })
+  .refine((v) => new Date(v.endsAt) > new Date(v.startsAt), { message: 'End must be after start', path: ['endsAt'] })
+  .refine((v) => new Date(v.endsAt).getTime() - new Date(v.startsAt).getTime() <= 90 * 86400_000, { message: 'Time off can cover up to 90 days', path: ['endsAt'] });
+const money = z.number().positive().max(10_000_000_000);
+export const commissionCreateSchema = z.object({ leadId: id, dealValue: money, ratePercent: z.number().min(0).max(100), referralFee: z.number().min(0).max(1_000_000_000).default(0), note: trimmed(0, 1000).optional() });
+export const commissionActionSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('APPROVE') }),
+  z.object({ action: z.literal('MARK_PAID'), paymentReference: trimmed(4, 80) }),
+  z.object({ action: z.literal('VOID'), note: trimmed(3, 1000) }),
+]);
+export const automationRuleUpdateSchema = z.object({
+  enabled: z.boolean(),
+  /** Per-action overrides, by position. Only delay and channels are editable; triggers and templates are fixed in code. */
+  actions: z.array(z.object({ index: z.number().int().min(0).max(10), dueInMinutes: z.number().int().min(5).max(60 * 24 * 30).optional(), channels: z.array(z.enum(NOTIFICATION_CHANNELS)).min(1).optional() })).max(10).default([]),
+});
+export const supportReplySchema = z.object({ body: trimmed(2, 5000) });
+
+export const periodSchema = z.object({ from: z.iso.date(), to: z.iso.date() }).refine((v) => v.from <= v.to, { message: 'Start must not be after the end', path: ['from'] });
+export const erasureDecisionSchema = z.discriminatedUnion('decision', [z.object({ decision: z.literal('ERASE') }), z.object({ decision: z.literal('DECLINE'), reason: trimmed(5, 500) })]);
+
+// ---------------- Sourcing ----------------
+const homeFields = {
+  listingType: z.enum(LISTING_TYPES), propertyType: z.enum(PROPERTY_TYPES), locationId: id, estate: trimmed(2, 120).nullable().default(null), unit: trimmed(1, 60).nullable().default(null),
+  bedrooms: z.number().int().min(0).max(30), bathrooms: z.number().int().min(0).max(30), askingPrice: money.nullable().default(null),
+};
+export const ownerEnquirySchema = z.object({
+  ...homeFields, name: trimmed(2, 100), phone: kenyanPhone, email: email.optional(), role: z.enum(SOURCING_CONTACT_ROLES), notes: trimmed(0, 2000).optional(),
+  consentToContact: z.literal(true, { message: 'Please agree to be contacted about your property' }), attribution: attributionSchema.optional(), website: z.string().max(0).optional(),
+});
+export const opportunityInputSchema = z.object({
+  ...homeFields, channel: z.enum(SOURCING_CHANNELS).refine((c) => c !== 'OWNER_WEBSITE', 'Website enquiries are recorded automatically'),
+  contact: z.object({ name: trimmed(2, 100), phone: kenyanPhone.nullable().default(null), email: email.nullable().default(null), role: z.enum(SOURCING_CONTACT_ROLES), consentToContact: z.boolean().default(false) }).refine((v) => v.phone || v.email, { message: 'Provide a phone number or email', path: ['phone'] }),
+  referrer: z.object({ name: trimmed(2, 100), phone: kenyanPhone.nullable().default(null), agentId: id.nullable().default(null) }).nullable().default(null),
+  notes: trimmed(0, 2000).nullable().default(null),
+}).refine((v) => !['AGENT_REFERRAL', 'PARTNER_REFERRAL'].includes(v.channel) || !!v.referrer, { message: 'Say who referred this property', path: ['referrer'] });
+export const sourcingActionSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('ASSIGN'), uid: id }),
+  z.object({ action: z.literal('MOVE'), to: z.enum(SOURCING_STAGES), note: trimmed(0, 2000).optional(), lostReason: z.enum(SOURCING_LOST_REASONS).optional() }),
+  z.object({ action: z.literal('LOG'), type: z.enum(['NOTE', 'CALL', 'SITE_VISIT', 'NEGOTIATION']), summary: trimmed(3, 200), body: trimmed(0, 5000).optional(), offer: money.optional() }),
+  z.object({ action: z.literal('CHECK'), check: z.enum(SOURCING_CHECKS), status: z.enum(['PASSED', 'FAILED']), note: trimmed(20, 2000) }),
+  z.object({ action: z.literal('SET_TERMS'), commissionPercent: z.number().min(0).max(100).optional(), commissionFixed: money.optional(), referralFee: z.number().min(0).max(1_000_000_000).optional(), note: trimmed(0, 1000).optional() }),
+  z.object({ action: z.literal('SET_PRICE'), askingPrice: money }),
+  z.object({ action: z.literal('FOLLOW_UP'), at: z.iso.datetime({ offset: true }).nullable(), note: trimmed(0, 300).optional() }),
+  z.object({ action: z.literal('RESOLVE_DUPLICATES'), note: trimmed(10, 1000) }),
+  z.object({ action: z.literal('CONVERT'), agentId: id, title: trimmed(10, 120), description: trimmed(80, 6000), furnishing: z.enum(FURNISHING), sizeSqm: z.number().positive().max(1_000_000).nullable().default(null), amenities: z.array(z.enum(AMENITIES)).default([]) }),
+]);
+export type OwnerEnquiryBody = z.input<typeof ownerEnquirySchema>;
+export type OpportunityBody = z.input<typeof opportunityInputSchema>;
+export type SourcingActionBody = z.input<typeof sourcingActionSchema>;
+
+// ---------------- Marketing ----------------
+const sitePath = z.string().trim().max(300).refine((p) => p.startsWith('/') && !p.startsWith('//'), 'Use a path on this site, e.g. /properties/for-rent');
+export const campaignInputSchema = z.object({
+  name: trimmed(3, 120), code: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Lowercase letters, numbers and hyphens').min(3).max(60),
+  objective: z.enum(CAMPAIGN_OBJECTIVES), channels: z.array(z.enum(MARKETING_CHANNELS)).min(1, 'Choose at least one channel'), audience: trimmed(5, 1000),
+  budget: z.number().min(0).max(1_000_000_000), startsOn: z.iso.date(), endsOn: z.iso.date(), landingPath: sitePath,
+}).refine((v) => v.endsOn >= v.startsOn, { message: 'End date must not be before the start', path: ['endsOn'] });
+export const reviewActionSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('SUBMIT') }), z.object({ action: z.literal('APPROVE') }), z.object({ action: z.literal('RETURN'), note: trimmed(3, 1000) }),
+]);
+export const campaignActionSchema = z.discriminatedUnion('action', [
+  ...reviewActionSchema.options, z.object({ action: z.literal('ACTIVATE') }), z.object({ action: z.literal('PAUSE') }), z.object({ action: z.literal('COMPLETE') }), z.object({ action: z.literal('ARCHIVE') }),
+]);
+export const campaignSpendSchema = z.object({ channel: z.enum(MARKETING_CHANNELS), amount: z.number().min(-1_000_000_000).max(1_000_000_000).refine((n) => n !== 0, 'Enter an amount'), spentOn: z.iso.date(), reference: trimmed(3, 120) });
+export const postInputSchema = z.object({
+  campaignId: id.nullable().default(null), platform: z.enum(SOCIAL_PLATFORMS), title: trimmed(3, 140), text: trimmed(1, 5000), linkPath: sitePath.nullable().default(null),
+  scheduledFor: z.iso.datetime({ offset: true }), assigneeUid: id.optional(),
+}).refine((v) => v.text.length <= PLATFORM_TEXT_LIMITS[v.platform], { message: 'This text is too long for the chosen platform', path: ['text'] });
+export const postActionSchema = z.discriminatedUnion('action', [
+  ...reviewActionSchema.options, z.object({ action: z.literal('MARK_PUBLISHED'), url: z.url().max(500) }), z.object({ action: z.literal('MARK_FAILED'), note: trimmed(3, 1000) }), z.object({ action: z.literal('RETRY') }), z.object({ action: z.literal('CANCEL') }),
+]);
+export const marketingEmailInputSchema = z.object({
+  campaignId: id, subject: trimmed(5, 150), body: trimmed(20, 20_000),
+  segment: z.object({ kind: z.enum(['ALL_OPTED_IN', 'SAVED_SEARCH']), listingType: z.enum(LISTING_TYPES).nullable().default(null), locationSlug: z.string().max(80).nullable().default(null) }),
+});
+export const marketingEmailActionSchema = z.discriminatedUnion('action', [...reviewActionSchema.options, z.object({ action: z.literal('SEND') }), z.object({ action: z.literal('CANCEL') })]);
+
+export type AttributionInput = z.infer<typeof attributionSchema>;
+export type ManualLeadBody = z.input<typeof manualLeadSchema>;
+export type SavedSearchBody = z.input<typeof savedSearchSchema>;
+export type TaskCreateBody = z.input<typeof taskInputSchema>;

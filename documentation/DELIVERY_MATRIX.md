@@ -1,6 +1,6 @@
 # Delivery matrix
 
-Last updated: 2026-12-23 (post-commit verification pass). Workflow-level detail: `WORKFLOW_AUDIT.md`.
+Rows 32 to 41 updated 2026-12-29; the rest date from 2026-12-23. **`IMPLEMENTATION_REGISTER.md` is the live status.** Workflow-level detail: `WORKFLOW_AUDIT.md`.
 
 Status definitions:
 - **TESTED** means automated tests covering the feature were executed on 2026-12-23 and passed (see `TEST_RESULTS.md`).
@@ -41,9 +41,13 @@ Status definitions:
 | 29 | CI (typecheck, tests, build, e2e, rules, audit) | TESTED | Run on `baa50ac` failed (mobile typecheck, audit). Run 51394518233 on `e604fd7`: all 3 jobs green, with counts (rules 31/31, e2e 17/17, web 23/23) |
 | 30 | Performance targets (LCP < 2.0s, INP < 200ms, CLS < 0.1) | NOT MEASURED | Homepage initial JS is 193 kB gzipped; Firebase Auth moved to a lazy chunk. Lighthouse needs a deployed environment. No claim is made |
 | 31 | Maps / geolocation | NOT_STARTED | Provider selection and approval |
-| 32 | Search alerts (saved searches) | NOT_STARTED | — |
-| 33 | Automated account erasure / anonymisation | NOT_STARTED | Requests are recorded; processing is manual |
-| 34 | Support desk (public form → admin queue: assign, notes, resolve/close, audit) | TESTED (service) / IMPLEMENTED (UI) | Replies go by staff email (mailto). Replies are **not** sent or recorded by the platform (see #37) |
+| 32 | Search alerts (saved searches) | TESTED (2026-12-29) | Service and browser tests; needs the `search-alerts` job scheduled |
+| 33 | Account erasure / anonymisation | TESTED (service, 2026-12-29) | Reviewed by an administrator; payment records kept |
+| 34 | Support desk | TESTED | Replies are recorded and visible to the customer (see #37) |
 | 35 | Deep links: `/.well-known/assetlinks.json` and `apple-app-site-association` | TESTED (404 until configured) / **BLOCKED** (signing identifiers) | Needs the Play App Signing SHA-256 and Apple Team ID |
-| 36 | Agent availability beyond working hours (time off, calendar sync) | NOT_STARTED | Viewings check working hours and existing bookings only |
-| 37 | In-platform support replies (customer-visible thread) | NOT_STARTED | — |
+| 36 | Agent time off | TESTED (2026-12-29) | Service and browser tests. Calendar sync is not built |
+| 37 | In-platform support replies | TESTED (2026-12-29) | Service and browser tests |
+| 38 | Property sourcing and acquisition | TESTED (2026-12-29) | See the register |
+| 39 | Marketing workspace, attribution, content calendar | TESTED (2026-12-29) | Direct social publishing and ad platforms are BLOCKED |
+| 40 | Marketing email | TESTED with a fake provider; **BLOCKED** live | Email provider and domain |
+| 41 | Commission records, performance, automation settings | TESTED (service, 2026-12-29) | See the register |

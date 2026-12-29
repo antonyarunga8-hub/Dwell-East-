@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/`, changeFrequency: 'daily', priority: 1 },
     { url: `${base}/properties/for-rent`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${base}/properties/for-sale`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${base}/list-your-property`, changeFrequency: 'monthly', priority: 0.6 },
     ...locs.filter((l) => (inv[l.id] ?? 0) >= 3 && l.level === 'NEIGHBOURHOOD').map((l) => ({ url: `${base}/properties/${l.slug}`, changeFrequency: 'daily' as const, priority: 0.8 })),
     ...e.properties.map((p) => ({ url: `${base}/property/${p.slug}`, lastModified: p.updatedAt, changeFrequency: 'weekly' as const, priority: 0.7 })),
     ...e.agents.map((a) => ({ url: `${base}/agents/${a.slug}`, lastModified: a.updatedAt, priority: 0.4 })),

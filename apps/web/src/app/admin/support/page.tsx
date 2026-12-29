@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { SupportTicket } from '@dwell-east/domain';
+import { Conversation } from '@/components/support/conversation';
 import { DataState, PageHeader } from '@/components/layout/portal';
 import { Badge, Button, EmptyState, Textarea, useToast } from '@/components/ui';
 import { errorMessage, useSession } from '@/lib/session';
@@ -48,6 +49,7 @@ export default function SupportPage() {
                 {open === t.id && (
                   <div className="mt-4 space-y-4 border-t border-line pt-4">
                     <p className="whitespace-pre-wrap text-sm">{t.message}</p>
+                    <Conversation ticketId={t.id} replies={t.replies ?? []} closed={t.status === 'CLOSED'} staff onSent={tickets.reload} />
                     {(t.notes ?? []).length > 0 && (
                       <ul className="space-y-2 text-sm">{t.notes!.map((n) => <li key={n.id} className="rounded-xl bg-mint/40 p-3"><p>{n.body}</p><p className="mt-1 text-xs text-muted">{fmtDate(n.at)}</p></li>)}</ul>
                     )}
@@ -58,7 +60,7 @@ export default function SupportPage() {
                       {t.status !== 'RESOLVED' && t.status !== 'CLOSED' && <Button size="sm" onClick={() => update(t.id, { status: 'RESOLVED' })}>Mark resolved</Button>}
                       {t.status !== 'CLOSED' && <Button size="sm" variant="ghost" onClick={() => update(t.id, { status: 'CLOSED' })}>Close</Button>}
                       {t.status === 'CLOSED' && <Button size="sm" variant="ghost" onClick={() => update(t.id, { status: 'OPEN' })}>Re-open</Button>}
-                      <a className="inline-flex items-center rounded-full px-3 text-sm font-semibold text-primary underline" href={`mailto:${t.email}?subject=${encodeURIComponent(`Re: ${t.subject}`)}`}>Reply by email</a>
+                      <a className="inline-flex items-center rounded-full px-3 text-sm font-semibold text-primary underline" href={`mailto:${t.email}?subject=${encodeURIComponent(`Re: ${t.subject}`)}`}>Open in my email app</a>
                     </div>
                   </div>
                 )}

@@ -22,6 +22,8 @@ export interface ServiceContext {
   };
   /** Uploaded image storage; null when not configured (uploads then fail with INTEGRATION_UNAVAILABLE). */
   blobs: BlobStore | null;
+  /** Remove the sign-in identity when an account is erased; null when no identity provider is configured. */
+  deleteIdentity: ((uid: string) => Promise<void>) | null;
   /** Invalidate cached public pages (Next.js revalidateTag in the app; recorded in tests). */
   revalidate: (tags: string[]) => void;
 }

@@ -20,4 +20,14 @@ describe('api client', () => {
     const api = createApiClient({ baseUrl: '', fetchImpl: (async () => { throw new TypeError('fail'); }) as unknown as typeof fetch });
     await expect(api.me.get()).rejects.toBeInstanceOf(ApiClientError);
   });
+  it('downloads private files with the session, and reports refusals', async () => {
+    const ok = vi.fn(async () => new Response('file-bytes'));
+    const api = createApiClient({ baseUrl: 'https://x.test', getToken: async () => 't0k', fetchImpl: ok as unknown as typeof fetch });
+    expect(await (await api.download('/api/v1/doc')).text()).toBe('file-bytes');
+    const [url, init] = ok.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://x.test/api/v1/doc');
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer t0k');
+    const refused = createApiClient({ baseUrl: '', fetchImpl: (async () => new Response(JSON.stringify({ ok: false, error: { code: 'NOT_FOUND', message: 'Not found' } }), { status: 404 })) as unknown as typeof fetch });
+    await expect(refused.download('/x')).rejects.toMatchObject({ code: 'NOT_FOUND', status: 404 });
+  });
 });

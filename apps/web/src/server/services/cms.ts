@@ -21,6 +21,9 @@ export function cmsPath(doc: Pick<CmsDocument, 'type' | 'slug'>): string {
   }
 }
 
+/** Types published at /{slug}. They share one address space, so a slug can be used only once across them. */
+export const ROOT_PAGE_TYPES: readonly CmsDocumentType[] = ['PAGE', 'LANDING_PAGE', 'FAQ'];
+
 function invalidate(ctx: ServiceContext, doc: CmsDocument) {
   ctx.revalidate([cacheTags.cms(`${doc.type}:${doc.slug}`), cacheTags.cmsAll, cacheTags.sitemap, ...(doc.type === 'HOMEPAGE' || doc.type === 'NAVIGATION' || doc.type === 'FOOTER' || doc.type === 'BANNER' ? [cacheTags.homepage] : [])]);
 }
@@ -35,7 +38,7 @@ export async function createDocument(ctx: ServiceContext, actor: Actor, input: {
   const rev: CmsRevision = { id: newId('rev'), documentId: doc.id, number: 1, title: input.title, excerpt: null, coverAssetId: null, blocks: [], seo: { title: input.title, description: '' }, authorUid: actor.uid, createdAt: now };
   doc.draftRevisionId = rev.id;
   await ctx.store.transaction(async (tx) => {
-    const clash = await tx.query<CmsDocument>(COLLECTIONS.cmsDocuments, { where: [['type', '==', input.type], ['slug', '==', input.slug]], limit: 1 });
+    const clash = await tx.query<CmsDocument>(COLLECTIONS.cmsDocuments, { where: [['type', 'in', ROOT_PAGE_TYPES.includes(input.type) ? [...ROOT_PAGE_TYPES] : [input.type]], ['slug', '==', input.slug]], limit: 1 });
     if (clash.length) throw new DomainError('CONFLICT', 'A document with this slug already exists');
     tx.create(COLLECTIONS.cmsDocuments, doc.id, doc);
     tx.create(COLLECTIONS.cmsRevisions, rev.id, rev);

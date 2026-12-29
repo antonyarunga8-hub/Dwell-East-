@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { FEATURED_SEARCH_NEIGHBOURHOODS } from '@dwell-east/domain';
 import { slugify } from '@dwell-east/utilities';
 
-export function SiteFooter() {
+export function SiteFooter({ extraLinks = [] }: { extraLinks?: { label: string; href: string }[] }) {
   return (
     <footer className="mt-24 bg-primary-dark text-[#E9F2EE]">
       <div className="container-page grid gap-10 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
@@ -30,10 +30,12 @@ export function SiteFooter() {
         <div>
           <p className="mb-3 text-sm font-semibold text-white">Company</p>
           <ul className="space-y-2 text-[15px] text-[#B8CEC6]">
-            <li><Link href="/for-agents" className="hover:text-white">List with us</Link></li>
+            <li><Link href="/for-agents" className="hover:text-white">For agents</Link></li>
+            <li><Link href="/list-your-property" className="hover:text-white">List your property</Link></li>
             <li><Link href="/support" className="hover:text-white">Help & support</Link></li>
             <li><Link href="/privacy" className="hover:text-white">Privacy policy</Link></li>
             <li><Link href="/terms" className="hover:text-white">Terms of service</Link></li>
+            {extraLinks.map((l) => <li key={l.href}><Link href={l.href} className="hover:text-white">{l.label}</Link></li>)}
           </ul>
         </div>
       </div>

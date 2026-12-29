@@ -21,6 +21,7 @@ interface ResolvedSubject {
   viewing: Viewing | null;
   payment: Payment | null;
   property: Property | null;
+  data?: Record<string, unknown>;
 }
 
 async function resolve(ctx: ServiceContext, e: DomainEvent): Promise<ResolvedSubject> {
@@ -32,8 +33,11 @@ async function resolve(ctx: ServiceContext, e: DomainEvent): Promise<ResolvedSub
   const lead = await get<Lead>(COLLECTIONS.leads, leadId);
   const propertyId = e.subject.kind === 'property' ? e.subject.id : (d.propertyId ?? viewing?.propertyId ?? payment?.propertyId ?? lead?.primaryPropertyId);
   const property = await get<Property>(COLLECTIONS.properties, propertyId);
-  return { lead, viewing, payment, property };
+  return { lead, viewing, payment, property, data: e.data };
 }
+
+const usersWithRole = async (ctx: ServiceContext, role: string) =>
+  (await ctx.store.query<UserProfile>(COLLECTIONS.users, { where: [['roles', 'array-contains', role]], limit: 20 })).map((u) => u.uid);
 
 async function recipients(ctx: ServiceContext, who: Extract<AutomationAction, { type: 'notify' }>['recipient'], s: ResolvedSubject): Promise<string[]> {
   switch (who) {
@@ -50,6 +54,13 @@ async function recipients(ctx: ServiceContext, who: Extract<AutomationAction, { 
       const agencyId = s.lead?.agencyId ?? s.property?.agencyId;
       if (!agencyId) return (await ctx.store.query<UserProfile>(COLLECTIONS.users, { where: [['roles', 'array-contains', 'PLATFORM_ADMIN']], limit: 20 })).map((u) => u.uid);
       return (await ctx.store.query<UserProfile>(COLLECTIONS.users, { where: [['agencyId', '==', agencyId], ['roles', 'array-contains', 'AGENCY_ADMIN']], limit: 20 })).map((u) => u.uid);
+    }
+    case 'subject_user':
+      return typeof s.data?.uid === 'string' ? [s.data.uid] : [];
+    case 'sourcing_managers':
+    case 'marketing_managers': {
+      const team = await usersWithRole(ctx, who === 'sourcing_managers' ? 'SOURCING_MANAGER' : 'MARKETING_MANAGER');
+      return team.length ? team : usersWithRole(ctx, 'PLATFORM_ADMIN'); // never drop work because a team has no manager yet
     }
     case 'platform_admins':
       return (await ctx.store.query<UserProfile>(COLLECTIONS.users, { where: [['roles', 'array-contains', 'PLATFORM_ADMIN']], limit: 20 })).map((u) => u.uid);

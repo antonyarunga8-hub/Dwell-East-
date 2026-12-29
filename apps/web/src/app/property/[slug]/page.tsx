@@ -80,7 +80,7 @@ export default async function PropertyPage({ params }: Props) {
         <div role="status" className="mb-4 rounded-[var(--radius-md)] bg-accent-soft px-4 py-3 font-medium text-[#7a4a17]">This home is {STATUS_LABEL[p.status]!.toLowerCase()}. It's shown for reference only.</div>
       )}
       <Gallery media={p.media} title={p.title} />
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px]">
+      <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_380px]">
         <div>
           <div className="flex flex-wrap gap-2">
             <span className="rounded-full bg-mint px-3 py-1 text-sm font-semibold text-primary-dark">{p.listingType === 'RENT' ? 'For rent' : 'For sale'}</span>

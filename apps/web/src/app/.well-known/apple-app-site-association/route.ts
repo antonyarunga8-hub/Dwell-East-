@@ -8,6 +8,6 @@ export function GET() {
   const bundle = process.env.IOS_BUNDLE_ID ?? 'com.dwelleast.app';
   if (!team || !/^[A-Z0-9]{10}$/.test(team)) return new NextResponse(null, { status: 404 });
   return NextResponse.json({
-    applinks: { details: [{ appIDs: [`${team}.${bundle}`], components: [{ '/': '/property/*' }, { '/': '/agent/leads/*' }, { '/': '/account/viewings' }, { '/': '/account/payments' }, { '/': '/account/enquiries' }] }] },
+    applinks: { details: [{ appIDs: [`${team}.${bundle}`], components: [{ '/': '/property/*' }, { '/': '/agent/leads/*' }, { '/': '/agent/viewings' }, { '/': '/agent/tasks' }, { '/': '/account/support' }, { '/': '/account/viewings' }, { '/': '/account/payments' }, { '/': '/account/enquiries' }] }] },
   });
 }

@@ -1,9 +1,9 @@
 import type {
-  ActivityBody, EnquiryBody, LeadAssignBody, LeadStageChangeBody, PaymentInitiateBody, ProfileUpdateBody,
+  ActivityBody, EnquiryBody, ManualLeadBody, OwnerEnquiryBody, SavedSearchBody, TaskCreateBody, LeadAssignBody, LeadStageChangeBody, PaymentInitiateBody, ProfileUpdateBody,
   RegistrationCompleteBody, TaskUpdateBody, ViewingActionBody, ViewingRequestBody,
 } from '@dwell-east/validation';
 import type { ApiResponse, Page, PublicProperty, PropertyDetail, SearchSuggestion, EnquiryResult, PaymentStatusView, MeResponse, LeadDetail, AgentDashboardSummary, CustomerEnquiry, CustomerEnquiryDetail, CustomerViewing } from '@dwell-east/contracts';
-import type { Lead, Viewing, Notification, CrmTask } from '@dwell-east/domain';
+import type { SavedSearch, Lead, Viewing, Notification, CrmTask } from '@dwell-east/domain';
 
 export class ApiClientError extends Error {
   constructor(public readonly code: string, message: string, public readonly status: number, public readonly fields?: Record<string, string>) {
@@ -39,7 +39,7 @@ function toQuery(q?: Query): string {
 export function createApiClient(opts: ApiClientOptions) {
   const doFetch = opts.fetchImpl ?? fetch;
 
-  async function request<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
+  async function send(method: string, path: string, body?: unknown, query?: Query): Promise<Response> {
     const headers: Record<string, string> = { Accept: 'application/json' };
     const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
     if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
@@ -48,14 +48,17 @@ export function createApiClient(opts: ApiClientOptions) {
     Object.assign(headers, await opts.getHeaders?.());
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? (isForm ? 120_000 : 20_000));
-    let res: Response;
     try {
-      res = await doFetch(`${opts.baseUrl}${path}${toQuery(query)}`, { method, headers, body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body), signal: controller.signal });
+      return await doFetch(`${opts.baseUrl}${path}${toQuery(query)}`, { method, headers, body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body), signal: controller.signal });
     } catch (e) {
       throw new ApiClientError('NETWORK_ERROR', (e as Error).name === 'AbortError' ? 'The request timed out. Check your connection.' : 'Network unavailable. Check your connection.', 0);
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  async function request<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
+    const res = await send(method, path, body, query);
     let json: ApiResponse<T>;
     try {
       json = (await res.json()) as ApiResponse<T>;
@@ -66,13 +69,24 @@ export function createApiClient(opts: ApiClientOptions) {
     return json.data;
   }
 
+  /** Fetch a permission-checked file. Errors use the same envelope as `request`. */
+  async function download(path: string): Promise<Blob> {
+    const res = await send('GET', path);
+    if (res.ok) return res.blob();
+    const json = (await res.json().catch(() => null)) as ApiResponse<never> | null;
+    throw new ApiClientError(json && !json.ok ? json.error.code : 'INTERNAL', json && !json.ok ? json.error.message : `Download failed (${res.status})`, res.status);
+  }
+
   return {
     request,
+    download,
     properties: {
       search: (q: Query) => request<Page<PublicProperty>>('GET', '/api/v1/properties', undefined, q),
       get: (idOrSlug: string) => request<PropertyDetail>('GET', `/api/v1/properties/${encodeURIComponent(idOrSlug)}`),
       suggestions: (q: string) => request<SearchSuggestion[]>('GET', '/api/v1/search/suggestions', undefined, { q }),
     },
+    slots: (propertyId: string, date: string) => request<{ slots: string[] }>('GET', `/api/v1/properties/${encodeURIComponent(propertyId)}/slots`, undefined, { date }),
+    ownerEnquiry: (input: OwnerEnquiryBody) => request<{ reference: string }>('POST', '/api/v1/sourcing/owner-enquiries', input),
     enquiries: {
       create: (input: EnquiryBody) => request<EnquiryResult>('POST', '/api/v1/enquiries', input),
     },
@@ -87,6 +101,10 @@ export function createApiClient(opts: ApiClientOptions) {
       favourites: () => request<PublicProperty[]>('GET', '/api/v1/me/favourites'),
       addFavourite: (propertyId: string) => request<{ saved: true }>('POST', '/api/v1/me/favourites', { propertyId }),
       removeFavourite: (propertyId: string) => request<{ saved: false }>('DELETE', '/api/v1/me/favourites', undefined, { propertyId }),
+      savedSearches: () => request<SavedSearch[]>('GET', '/api/v1/me/saved-searches'),
+      saveSearch: (input: SavedSearchBody) => request<SavedSearch>('POST', '/api/v1/me/saved-searches', input),
+      setSearchAlerts: (id: string, alertsEnabled: boolean) => request<SavedSearch>('PATCH', `/api/v1/me/saved-searches/${id}`, { alertsEnabled }),
+      deleteSearch: (id: string) => request<{ ok: true }>('DELETE', `/api/v1/me/saved-searches/${id}`),
       enquiries: () => request<CustomerEnquiry[]>('GET', '/api/v1/me/enquiries'),
       enquiry: (id: string) => request<CustomerEnquiryDetail>('GET', `/api/v1/me/enquiries/${id}`),
       viewings: () => request<CustomerViewing[]>('GET', '/api/v1/me/viewings'),
@@ -104,10 +122,13 @@ export function createApiClient(opts: ApiClientOptions) {
       dashboard: () => request<AgentDashboardSummary>('GET', '/api/v1/crm/dashboard'),
       leads: (q?: Query) => request<Page<Lead>>('GET', '/api/v1/crm/leads', undefined, q),
       lead: (id: string) => request<LeadDetail>('GET', `/api/v1/crm/leads/${id}`),
+      createLead: (input: ManualLeadBody) => request<Lead>('POST', '/api/v1/crm/leads', input),
       changeStage: (id: string, input: LeadStageChangeBody) => request<Lead>('POST', `/api/v1/crm/leads/${id}/stage`, input),
       assign: (id: string, input: LeadAssignBody) => request<Lead>('POST', `/api/v1/crm/leads/${id}/assign`, input),
       logActivity: (id: string, input: ActivityBody) => request<unknown>('POST', `/api/v1/crm/leads/${id}/activities`, input),
       tasks: (q?: Query) => request<CrmTask[]>('GET', '/api/v1/crm/tasks', undefined, q),
+      createTask: (input: TaskCreateBody) => request<CrmTask>('POST', '/api/v1/crm/tasks', input),
+      viewings: (q?: Query) => request<Viewing[]>('GET', '/api/v1/viewings', undefined, q),
       updateTask: (id: string, input: TaskUpdateBody) => request<CrmTask>('PATCH', `/api/v1/crm/tasks/${id}`, input),
     },
   };

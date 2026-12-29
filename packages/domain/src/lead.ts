@@ -30,6 +30,9 @@ export const LEAD_TRANSITIONS: TransitionMap<LeadStage> = {
 
 export const OPEN_LEAD_STAGES: readonly LeadStage[] = LEAD_STAGES.filter((s) => s !== 'CONVERTED' && s !== 'LOST');
 
+/** Stages that show the lead was genuinely qualified (a viewing or negotiation implies it). */
+export const QUALIFIED_STAGES: readonly LeadStage[] = ['QUALIFIED', 'VIEWING_SCHEDULED', 'VIEWING_COMPLETED', 'NEGOTIATION', 'CONVERTED'];
+
 /** Stage changes that require extra data. */
 export function requiredFieldsForStage(to: LeadStage): ('lostReason' | 'assignedAgentId')[] {
   if (to === 'LOST') return ['lostReason'];

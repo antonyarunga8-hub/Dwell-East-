@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { ACTIVITY_TYPES, LEAD_TRANSITIONS, LOST_REASONS, TASK_TYPES, TASK_PRIORITIES, type LeadStage } from '@dwell-east/domain';
 import type { Agent } from '@dwell-east/domain';
+import { RecordCommission } from '@/components/crm/record-commission';
 import { DataState, PageHeader } from '@/components/layout/portal';
 import { Badge, Button, Field, Input, Modal, Select, Textarea, useToast } from '@/components/ui';
 import { errorMessage, fieldErrorsOf, useSession } from '@/lib/session';
@@ -56,7 +57,7 @@ export default function LeadDetailPage() {
               subtitle={<Link href="/agent/leads" className="underline">All leads</Link>}
               actions={<><Badge tone="mint">{humanise(lead.stage)}</Badge><Badge tone={lead.scoreBand === 'HOT' ? 'red' : lead.scoreBand === 'WARM' ? 'orange' : 'neutral'}>{lead.scoreBand} · {lead.score}</Badge></>}
             />
-            <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
               <div className="space-y-6">
                 <section className="card p-6">
                   <h2 className="text-lg font-bold">Record an activity</h2>
@@ -96,6 +97,7 @@ export default function LeadDetailPage() {
                     <div className="mt-3 flex flex-wrap gap-2">{next.map((s) => <Button key={s} size="sm" variant={s === 'LOST' ? 'ghost' : 'secondary'} onClick={() => { setStageNote(''); setStageOpen(s); }}>{humanise(s)}</Button>)}</div>
                   </section>
                 )}
+                {lead.stage === 'CONVERTED' && (can('commission:manage:agency') || can('commission:manage:any')) && <RecordCommission leadId={id} />}
                 {can('lead:assign:agency') && team.data && (
                   <section className="card p-5">
                     <h2 className="text-lg font-bold">Assignment</h2>

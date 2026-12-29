@@ -32,7 +32,7 @@ export default function AgentDashboard() {
               <Stat label="Overdue tasks" value={d.overdueTasks} href="/agent/tasks" tone={d.overdueTasks ? 'border-danger/40' : ''} />
               <Stat label="Conversion rate" value={d.conversionRate == null ? '—' : `${Math.round(d.conversionRate * 100)}%`} href="/agent/leads?stage=CONVERTED" />
             </div>
-            <div className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+            <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
               <section className="card p-6">
                 <div className="flex items-center justify-between"><h2 className="text-xl font-bold">Upcoming viewings</h2><Link href="/agent/viewings" className="text-sm font-semibold text-secondary">Calendar →</Link></div>
                 {d.upcomingViewings.length === 0 ? <p className="mt-4 text-muted">No upcoming viewings.</p> : (

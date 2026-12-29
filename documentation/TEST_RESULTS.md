@@ -1,5 +1,36 @@
 # Test results
 
+## Run of 2026-12-29 (sourcing, marketing, CRM growth and mobile additions)
+
+Windows 11, working copy in `C:\dev\dwell-east`, changes not yet committed at the time of the run.
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | **10/10 workspaces, 0 errors** |
+| `pnpm test` | **140 passed, 0 failed.** web 45, domain 34, validation 23, permissions 14, utilities 13, config 4, api-client 4, mobile 3 |
+| `next build` (test build) | Succeeded |
+| `next build` (production mode, no dev sign-in, placeholder Firebase values) | Succeeded, 112 static pages |
+| `playwright test` (Edge, `next start`, in-memory store) | **24/24 passed** (18 desktop, 6 mobile viewport) |
+| `expo export` for Android and iOS (clean install from the lockfile in a separate copy) | **Succeeded** for both, 4.5 MB `.hbc` each (Android 1809 modules, iOS 1812) |
+| `pnpm audit --prod --audit-level high` | Exit 0 after the `node-forge` override. Before it, exit 1 because of newly published advisories |
+| Search for keys and secrets in changed files | None found |
+
+**Not run:** Firestore and Storage rules tests (local Java is 17; they need 21, so CI must run them); anything on a phone, emulator or simulator; any live provider; real Firestore, including the 27 new indexes; `pnpm lint` (no workspace defines a lint task).
+
+The typecheck and all 140 unit and service tests were repeated in a clean install from the final lockfile and passed. The first typecheck there stopped before any task finished (0/10) without a compiler error; an uncached rerun passed 10/10, and the cause was not found. The browser tests ran before the `node-forge` change, which affects only the Expo command line.
+
+**Defects found and fixed in this run**
+1. Published announcements, navigation and footer content never appeared on the site, and landing pages and FAQs had no public page.
+2. Campaign credit was lost when a visitor left the landing page quickly.
+3. Several staff pages were wider than a phone screen.
+4. The audit step would have failed on the next CI run (`node-forge`).
+
+**Environment finding.** Some `node_modules` files in `C:\dev\dwell-east` still carry OneDrive markers from when the folder was copied, and Metro fails on them (`EINVAL: readlink`). Delete `node_modules` and run `pnpm install` before starting the mobile app from that folder.
+
+---
+
+# Earlier run: 2026-12-23
+
 Latest local run: 2026-12-23 (verification pass). Windows 11, Node 26.15, pnpm 10.34. CI runs on Ubuntu, Node 22, Java 21.
 Every result below came from a run on this date. Nothing is reported as passing without having been executed.
 

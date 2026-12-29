@@ -13,6 +13,8 @@ const NAV = [
   { href: '/admin/agencies', label: 'Agencies & agents', permission: 'agency:approve' },
   { href: '/admin/support', label: 'Support', permission: 'support:manage' },
   { href: '/admin/notifications', label: 'Notifications', permission: 'notification:monitor' },
+  { href: '/admin/automation', label: 'Automation', permission: 'crm:configure' },
+  { href: '/admin/erasure', label: 'Deletion requests', permission: 'user:manage' },
   { href: '/admin/audit', label: 'Audit log', permission: 'audit:read' },
   { href: '/admin/settings', label: 'Settings', permission: 'settings:manage' },
 ];

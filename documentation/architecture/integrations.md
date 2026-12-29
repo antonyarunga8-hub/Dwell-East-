@@ -10,6 +10,7 @@
 | Email | `server/integrations/email.ts` (Resend) | Implemented. Not yet sent | Provider choice/approval, verified sending domain |
 | Push | `server/integrations/push.ts` (Expo Push API), mobile `lib/push.ts` | Implemented. Needs an EAS project | Expo/EAS account, FCM key (Android), APNs key (iOS) |
 | Maps | Not implemented: location pages use the structured location model only | Pending approval | Choice of maps provider and API key (may be paid) |
+| Social and advertising platforms | None. Posts are published by a person, who records the live link | Not connected | Business accounts and app review on each platform |
 | Analytics | Internal `analytics_events` + admin reports | Implemented (first-party) | Optional third-party analytics needs consent design and approval |
 
 ## Delivery semantics

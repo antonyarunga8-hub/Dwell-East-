@@ -6,6 +6,7 @@ import { getLocations, searchPublic } from '@/server/public-data';
 import { PropertyGrid } from './property-card';
 import { Filters } from './filters';
 import { SearchBar } from './search-bar';
+import { SaveSearch } from './save-search';
 import { EmptyStateStatic } from '@/components/ui/static';
 
 type SP = Record<string, string | string[] | undefined>;
@@ -20,6 +21,9 @@ export async function SearchResults({ searchParams, fixed, heading, intro }: { s
   const parsed = propertySearchSchema.safeParse(raw);
   const input = parsed.success ? parsed.data : propertySearchSchema.parse({});
   const [result, locations] = await Promise.all([searchPublic(input), getLocations()]);
+  const { page: _page, pageSize: _size, sort: _sort, ...filters } = raw as Record<string, string>;
+  const place = result.resolvedLocation?.name ?? filters.q;
+  const suggestedName = [filters.bedrooms && `${filters.bedrooms}+ bed`, filters.listingType === 'SALE' ? 'homes for sale' : filters.listingType === 'RENT' ? 'homes to rent' : 'homes', place && `in ${place}`].filter(Boolean).join(' ').slice(0, 80);
 
   return (
     <div className="container-page pt-10">
@@ -31,6 +35,7 @@ export async function SearchResults({ searchParams, fixed, heading, intro }: { s
           <Filters locations={locations as Location[]} total={result.total} fixedListingType={fixed?.listingType} />
         </Suspense>
       </div>
+      {parsed.success && Object.keys(filters).length > 0 && <div className="mt-4"><Suspense><SaveSearch query={filters} suggestedName={suggestedName} /></Suspense></div>}
       {!parsed.success && <p role="alert" className="mt-4 text-sm text-danger">Some filters were invalid and have been ignored.</p>}
       <div className="mt-10">
         {result.items.length > 0 ? (
@@ -38,7 +43,7 @@ export async function SearchResults({ searchParams, fixed, heading, intro }: { s
         ) : (
           <EmptyStateStatic
             title="No homes match yet"
-            body={<>We only show listings that have been reviewed and are available right now. Try widening your budget or area — or <Link href="/sign-up" className="underline">create an account</Link> to be notified when new homes are listed.</>}
+            body="We only show listings that have been reviewed and are available right now. Try widening your budget or area, or save this search and we will tell you when a match is listed."
             action={<Link href={fixed?.listingType === 'SALE' ? '/properties/for-sale' : fixed?.listingType === 'RENT' ? '/properties/for-rent' : '/properties'} className="rounded-full bg-primary px-5 py-2.5 font-semibold text-on-primary">Clear filters</Link>}
           />
         )}
