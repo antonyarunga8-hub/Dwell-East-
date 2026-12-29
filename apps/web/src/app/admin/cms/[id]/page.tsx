@@ -86,7 +86,7 @@ export default function CmsEditorPage() {
               {doc.status === 'DRAFT' && can('cms:publish') && <Button variant="ghost" onClick={() => workflow({ action: 'ARCHIVE' }, 'Archived')}>Archive</Button>}
             </div>
             {!editable && <p className="mb-6 text-sm text-muted">This revision is locked while it is {humanise(doc.status).toLowerCase()}. Return it to draft to edit.</p>}
-            {dirty && <p className="mb-4 text-sm font-semibold text-warning">Unsaved changes</p>}
+            {dirty && <p className="mb-4 text-sm font-semibold text-ink">Unsaved changes</p>}
 
             <fieldset disabled={!editable} className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_320px]">
               <div className="space-y-4">

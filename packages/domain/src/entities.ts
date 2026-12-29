@@ -429,6 +429,9 @@ export interface AutomationExecution {
   ruleId: string;
   eventId: string;
   actionIndex: number;
+  /** What set it off (missing on older records). */
+  trigger?: string;
+  subject?: { kind: string; id: string };
   status: 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'SKIPPED';
   attempts: number;
   lastError: string | null;

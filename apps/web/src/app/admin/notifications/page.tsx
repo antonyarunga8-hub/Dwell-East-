@@ -29,7 +29,7 @@ export default function NotificationsMonitor() {
               </section>
             )}
             {notifications.length === 0 ? <EmptyState title="No notifications" body="Nothing to show for this filter." /> : (
-              <div className="card overflow-x-auto">
+              <div role="region" aria-label="Notifications table" tabIndex={0} className="card overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-line text-muted"><tr><th className="p-3">Created</th><th className="p-3">Channel</th><th className="p-3">Template</th><th className="p-3">Recipient</th><th className="p-3">Status</th><th className="p-3">Reason</th></tr></thead>
                   <tbody>

@@ -48,6 +48,6 @@ Status definitions:
 | 36 | Agent time off | TESTED (2026-12-29) | Service and browser tests. Calendar sync is not built |
 | 37 | In-platform support replies | TESTED (2026-12-29) | Service and browser tests |
 | 38 | Property sourcing and acquisition | TESTED (2026-12-29) | See the register |
-| 39 | Marketing workspace, attribution, content calendar | TESTED (2026-12-29) | Direct social publishing and ad platforms are BLOCKED |
+| 39 | Marketing department, pipeline, attribution, content calendar | TESTED (2026-12-29) | Publishing to Facebook, Instagram and LinkedIn and reading Google figures are built but **BLOCKED** until accounts exist; TikTok and X are posted by hand |
 | 40 | Marketing email | TESTED with a fake provider; **BLOCKED** live | Email provider and domain |
 | 41 | Commission records, performance, automation settings | TESTED (service, 2026-12-29) | See the register |

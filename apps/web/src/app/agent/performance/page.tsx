@@ -30,7 +30,7 @@ export default function PerformancePage() {
           <>
             {d.truncated && <p role="alert" className="mb-4 text-sm text-danger">There is more data than this report can read. Choose a shorter period.</p>}
             {manager && d.unassignedLeads > 0 && <p className="mb-4 text-sm"><Link className="underline" href="/agent/leads">{d.unassignedLeads} {d.unassignedLeads === 1 ? 'lead has' : 'leads have'} no agent</Link>.</p>}
-            <div className="card overflow-x-auto"><table className="w-full text-left text-sm">
+            <div role="region" aria-label="Performance by agent table" tabIndex={0} className="card overflow-x-auto"><table className="w-full text-left text-sm">
               <thead className="border-b border-line text-muted"><tr>{['Agent', 'Leads', 'First reply (median)', 'Qualified', 'Viewings done', 'No-shows', 'Won / lost', 'Win rate', 'Commission'].map((h, i) => <th key={h} className={`p-3 ${i ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
               <tbody>{d.rows.map((r) => <tr key={r.agentId} className="border-b border-line/60 last:border-0"><td className="p-3 font-semibold">{r.name}</td><td className="p-3 text-right">{r.leads}</td><td className="p-3 text-right">{wait(r.medianFirstResponseMinutes)}</td><td className="p-3 text-right">{r.qualified}</td><td className="p-3 text-right">{r.viewingsCompleted}</td><td className="p-3 text-right">{r.noShows}</td><td className="p-3 text-right">{r.converted} / {r.lost}</td><td className="p-3 text-right">{r.conversionRate == null ? '—' : `${Math.round(r.conversionRate * 100)}%`}</td><td className="p-3 text-right">{fmtMoneyMinor(r.commissionApprovedMinor)}</td></tr>)}</tbody>
             </table></div>

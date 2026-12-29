@@ -75,4 +75,6 @@ Generated from `packages/permissions/src/index.ts`. Every check runs **on the se
 - **Roles:** `SUPER_ADMIN` (`role:assign`) can grant any role. Platform admins (`user:manage`) can grant every role except the two administrator roles. Users cannot change their own roles.
 - **Sourcing:** officers see only opportunities they sourced or were assigned; managers see all. Nobody approves an opportunity they sourced or verified.
 - **Marketing:** specialists plan and submit; managers approve. Nobody approves their own work. Super admins (`settings:manage`) are exempt from the separation-of-duties rule, and the audit log records it.
+- **Marketing department:** specialists and managers read everything and move campaigns through the pipeline. Only managers assign responsibilities and test connections. A task can be changed by its assignee, its creator or a manager.
+- **Automation and jobs:** only holders of `crm:configure` (platform and super admins) can pause automation, retry a step, or see and run scheduled jobs.
 - **Commission:** agents read their own. Agency admins manage their agency's. The person who recorded a commission cannot approve it.

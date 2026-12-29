@@ -37,6 +37,14 @@ Conventions:
 | campaign_spend | campaignId, channel, amountMinor, reference | Marketing team | append-only; corrections are negative entries | 7 years |
 | marketing_posts | platform, text, scheduledFor, status, publishedUrl | Marketing team | POST_TRANSITIONS | 2 years |
 | marketing_emails / marketing_deliveries | subject, body, segment, status, counts / emailId, uid, status, unsubscribeToken | Marketing team / server only | EMAIL_TRANSITIONS | 2 years |
+| campaign_stages | campaignId, stage, action, record, actorUid, at | Marketing team | append-only | With campaign |
+| campaign_reports | campaignId, figures counted from leads and spend, posts published, at | Marketing team | written once per completion | Life of business records |
+| publish_attempts | postId, mode, outcome (published, rejected, unknown), error, at | Marketing team | append-only | 2 years |
+| marketing_responsibilities | one of 13 responsibilities → uids | Marketing team reads; managers assign | replaced, audited | — |
+| marketing_tasks | title, responsibility, assigneeUid, dueAt, status, campaignId | Marketing team | OPEN → DONE / CANCELLED | 2 years |
+| marketing_consents | uid, granted, source, at | Server only | append-only | Kept after erasure as proof of consent; holds the uid and no contact details |
+| marketing_connections | last test of each platform: ok, account name, error, at | Marketing team | replaced on each test, audited | — |
+| job_states / job_runs | last start, success, failure, lease, alert / one row per run that did something, failed or was started by hand | `crm:configure` | — | current state / 30 days (removed by the outbox job) |
 | audit_logs | actorUid, action, resource {kind,id}, before/after, ip (optional), at | `audit:read` only | append-only | 7 years |
 | domain_events | type, subject, payload, dispatchedAt | Server only | outbox | 90 days |
 | automation_rules / automation_executions | trigger, conditions, actions / executionId, status, attempts, error | `crm:configure`, `notification:monitor` | — | executions 12 months |

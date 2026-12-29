@@ -10,8 +10,17 @@
 | Email | `server/integrations/email.ts` (Resend) | Implemented. Not yet sent | Provider choice/approval, verified sending domain |
 | Push | `server/integrations/push.ts` (Expo Push API), mobile `lib/push.ts` | Implemented. Needs an EAS project | Expo/EAS account, FCM key (Android), APNs key (iOS) |
 | Maps | Not implemented: location pages use the structured location model only | Pending approval | Choice of maps provider and API key (may be paid) |
-| Social and advertising platforms | None. Posts are published by a person, who records the live link | Not connected | Business accounts and app review on each platform |
+| Facebook Page, Instagram, LinkedIn Page | `server/integrations/marketing.ts` | Publishing built against the official APIs and tested with a fake network. **Never run against a real account** | Business accounts, app review on each platform, then the variables in `deployment/environment-variables.md` |
+| YouTube, Google Ads, Google Analytics, Search Console | Same file, reading figures only | Same | Google Cloud project, API access and read permission |
+| TikTok, X | None: planned and approved here, posted by hand | By hand | TikTok keeps posts from unaudited apps private, so its API is not used |
 | Analytics | Internal `analytics_events` + admin reports | Implemented (first-party) | Optional third-party analytics needs consent design and approval |
+
+## Marketing connections
+- `/marketing/connections` shows one of five states. **Not connected:** settings are missing, and the page names them. **Not tested:** settings exist but nothing has answered yet. **Connected:** the platform answered the last test. **Error:** the last test failed, with the platform's message. **By hand:** no usable API.
+- Figures come only from a platform's own answer. With no connection, or an error, the page shows no figure instead of zero.
+- A post is claimed before it is sent. A clear refusal is tried 3 times. An unclear result (timeout or 5xx) marks the post failed and asks a person to check, because sending it again could publish it twice.
+- LinkedIn posts carry text and a link. Instagram needs one JPEG. Marketing emails go out when activated; they have no planned time.
+- The website does not load Google Analytics. Adding it needs a consent design first.
 
 ## Delivery semantics
 - `IN_APP` is `DELIVERED` once it is stored.

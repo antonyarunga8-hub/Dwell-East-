@@ -4,7 +4,7 @@ import { slugify } from '@dwell-east/utilities';
 
 export function SiteFooter({ extraLinks = [] }: { extraLinks?: { label: string; href: string }[] }) {
   return (
-    <footer className="mt-24 bg-primary-dark text-[#E9F2EE]">
+    <footer className="mt-24 bg-brand text-[#E9F2EE]">
       <div className="container-page grid gap-10 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <p className="font-heading text-2xl font-extrabold text-white">Dwell East</p>

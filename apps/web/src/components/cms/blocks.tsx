@@ -71,7 +71,7 @@ async function Block({ block: b }: { block: CmsBlock }) {
       );
     case 'callToAction':
       return (
-        <section className="flex flex-col items-start gap-4 rounded-[var(--radius-xl)] bg-primary p-10 text-on-primary md:flex-row md:items-center md:justify-between">
+        <section className="flex flex-col items-start gap-4 rounded-[var(--radius-xl)] bg-brand p-10 text-white md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="text-2xl font-extrabold">{b.heading}</h2>
             {b.body && <p className="mt-2 text-white/80">{b.body}</p>}

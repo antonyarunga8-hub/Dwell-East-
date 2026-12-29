@@ -3,7 +3,7 @@ import {
   AMENITIES, FURNISHING, LISTING_TYPES, PROPERTY_TYPES, PROPERTY_STATUSES, LEAD_STAGES, LOST_REASONS, LEAD_SOURCES,
   TASK_TYPES, TASK_PRIORITIES, TASK_STATUSES, ACTIVITY_TYPES, CMS_DOCUMENT_TYPES, PAYMENT_PURPOSES, ROLES, isSafeHref,
   SOURCING_CHANNELS, SOURCING_CONTACT_ROLES, SOURCING_CHECKS, SOURCING_LOST_REASONS, SOURCING_STAGES, NOTIFICATION_CHANNELS,
-  CAMPAIGN_OBJECTIVES, MARKETING_CHANNELS, SOCIAL_PLATFORMS, PLATFORM_TEXT_LIMITS,
+  CAMPAIGN_OBJECTIVES, MARKETING_CHANNELS, SOCIAL_PLATFORMS, PLATFORM_TEXT_LIMITS, CAMPAIGN_TYPES, PIPELINE_STAGES, MARKETING_RESPONSIBILITY_KEYS, MARKETING_TASK_STATUSES,
 } from '@dwell-east/domain';
 import { normaliseKenyanMsisdn } from '@dwell-east/utilities';
 
@@ -313,6 +313,7 @@ export const campaignInputSchema = z.object({
   name: trimmed(3, 120), code: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Lowercase letters, numbers and hyphens').min(3).max(60),
   objective: z.enum(CAMPAIGN_OBJECTIVES), channels: z.array(z.enum(MARKETING_CHANNELS)).min(1, 'Choose at least one channel'), audience: trimmed(5, 1000),
   budget: z.number().min(0).max(1_000_000_000), startsOn: z.iso.date(), endsOn: z.iso.date(), landingPath: sitePath,
+  type: z.enum(CAMPAIGN_TYPES).default('LEAD_GENERATION'), createLandingPage: z.boolean().default(false),
 }).refine((v) => v.endsOn >= v.startsOn, { message: 'End date must not be before the start', path: ['endsOn'] });
 export const reviewActionSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('SUBMIT') }), z.object({ action: z.literal('APPROVE') }), z.object({ action: z.literal('RETURN'), note: trimmed(3, 1000) }),
@@ -324,10 +325,23 @@ export const campaignSpendSchema = z.object({ channel: z.enum(MARKETING_CHANNELS
 export const postInputSchema = z.object({
   campaignId: id.nullable().default(null), platform: z.enum(SOCIAL_PLATFORMS), title: trimmed(3, 140), text: trimmed(1, 5000), linkPath: sitePath.nullable().default(null),
   scheduledFor: z.iso.datetime({ offset: true }), assigneeUid: id.optional(),
+  assetIds: z.array(id).max(4).default([]), variantOf: id.nullable().default(null), publishMode: z.enum(['MANUAL', 'AUTOMATIC']).default('MANUAL'),
 }).refine((v) => v.text.length <= PLATFORM_TEXT_LIMITS[v.platform], { message: 'This text is too long for the chosen platform', path: ['text'] });
 export const postActionSchema = z.discriminatedUnion('action', [
   ...reviewActionSchema.options, z.object({ action: z.literal('MARK_PUBLISHED'), url: z.url().max(500) }), z.object({ action: z.literal('MARK_FAILED'), note: trimmed(3, 1000) }), z.object({ action: z.literal('RETRY') }), z.object({ action: z.literal('CANCEL') }),
+  z.object({ action: z.literal('RESCHEDULE'), scheduledFor: z.iso.datetime({ offset: true }) }),
 ]);
+export const pipelineActionSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('FINISH'), stage: z.enum(PIPELINE_STAGES), record: trimmed(10, 5000) }),
+  z.object({ action: z.literal('SEND_BACK'), stage: z.enum(PIPELINE_STAGES), toStage: z.enum(PIPELINE_STAGES), record: trimmed(5, 2000) }),
+]);
+export const marketingTaskInputSchema = z.object({
+  title: trimmed(3, 200), notes: trimmed(1, 4000).nullable().default(null), campaignId: id.nullable().default(null), responsibility: z.enum(MARKETING_RESPONSIBILITY_KEYS).nullable().default(null),
+  assigneeUid: id.nullable().default(null), priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).default('MEDIUM'), dueAt: z.iso.datetime({ offset: true }),
+});
+export const marketingTaskUpdateSchema = z.object({ status: z.enum(MARKETING_TASK_STATUSES), assigneeUid: id.nullable(), dueAt: z.iso.datetime({ offset: true }) }).partial().refine((v) => Object.keys(v).length > 0, 'Nothing to change');
+export const responsibilitySchema = z.object({ assigneeUids: z.array(id).max(10) });
+export const automationPauseSchema = z.object({ paused: z.boolean(), reason: trimmed(3, 300).nullable().default(null) }).refine((v) => !v.paused || !!v.reason, { message: 'Say why automation is being paused', path: ['reason'] });
 export const marketingEmailInputSchema = z.object({
   campaignId: id, subject: trimmed(5, 150), body: trimmed(20, 20_000),
   segment: z.object({ kind: z.enum(['ALL_OPTED_IN', 'SAVED_SEARCH']), listingType: z.enum(LISTING_TYPES).nullable().default(null), locationSlug: z.string().max(80).nullable().default(null) }),

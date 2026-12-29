@@ -28,7 +28,7 @@ export function Filters({ locations, total, fixedListingType }: { locations: Loc
 
   return (
     <section aria-label="Filters" className={cx('card p-4 md:p-5', pending && 'opacity-80')}>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         {!fixedListingType && (
           <Select aria-label="Rent or buy" value={sp.get('listingType') ?? ''} onChange={(e) => set('listingType', e.target.value || null)}>
             <option value="">Rent or buy</option>

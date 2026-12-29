@@ -10,7 +10,7 @@ const VARIANTS: Record<Variant, string> = {
   secondary: 'bg-surface text-ink border border-line hover:border-secondary',
   ghost: 'text-ink hover:bg-mint/50',
   accent: 'bg-accent text-[#202D2A] hover:brightness-95',
-  danger: 'bg-danger text-white hover:brightness-95',
+  danger: 'bg-danger text-on-danger hover:brightness-95',
 };
 
 export function Button({ variant = 'primary', size = 'md', loading, className, children, disabled, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: 'sm' | 'md' | 'lg'; loading?: boolean }) {
@@ -50,7 +50,7 @@ export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {.
 
 type Tone = 'neutral' | 'green' | 'orange' | 'red' | 'mint';
 const TONES: Record<Tone, string> = {
-  neutral: 'bg-line/70 text-ink', green: 'bg-primary text-on-primary', orange: 'bg-accent-soft text-[#7a4a17]', red: 'bg-danger/12 text-danger', mint: 'bg-mint text-primary-dark',
+  neutral: 'bg-line/70 text-ink', green: 'bg-primary text-on-primary', orange: 'bg-accent-soft text-accent-ink', red: 'bg-danger/12 text-danger', mint: 'bg-mint text-primary-dark',
 };
 export const Badge = ({ tone = 'neutral', children, className }: { tone?: Tone; children: ReactNode; className?: string }) => (
   <span className={cx('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold', TONES[tone], className)}>{children}</span>
@@ -125,7 +125,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4">
         {toasts.map((t) => (
-          <div key={t.id} role="status" className={cx('animate-rise pointer-events-auto max-w-md rounded-2xl px-5 py-3 text-sm font-medium shadow-lg', t.tone === 'success' ? 'bg-primary text-on-primary' : t.tone === 'error' ? 'bg-danger text-white' : 'bg-ink text-bg')}>
+          <div key={t.id} role="status" className={cx('animate-rise pointer-events-auto max-w-md rounded-2xl px-5 py-3 text-sm font-medium shadow-lg', t.tone === 'success' ? 'bg-primary text-on-primary' : t.tone === 'error' ? 'bg-danger text-on-danger' : 'bg-ink text-bg')}>
             {t.message}
           </div>
         ))}

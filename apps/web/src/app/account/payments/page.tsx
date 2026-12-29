@@ -14,7 +14,7 @@ export default function PaymentsPage() {
       <PageHeader title="Payments" subtitle="M-Pesa payments you've made through Dwell East. Status comes directly from M-Pesa confirmations." />
       <DataState state={state} empty={(d) => (d.length ? null : <EmptyState title="No payments" body="You haven't made any payments through Dwell East." />)}>
         {(d) => (
-          <div className="card overflow-x-auto">
+          <div role="region" aria-label="Payments table" tabIndex={0} className="card overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-muted"><tr><th className="p-4">Date</th><th className="p-4">For</th><th className="p-4">Amount</th><th className="p-4">Status</th><th className="p-4">M-Pesa receipt</th></tr></thead>
               <tbody>

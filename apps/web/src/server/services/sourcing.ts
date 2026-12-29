@@ -310,4 +310,3 @@ export async function notifyDueFollowUps(ctx: ServiceContext) {
   await dispatchEvents(ctx, events);
   return events.length;
 }
-

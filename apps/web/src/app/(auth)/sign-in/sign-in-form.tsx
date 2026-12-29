@@ -4,11 +4,14 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { AuthShell } from '@/components/auth/auth-shell';
-import { DevPicker } from '@/components/auth/dev-picker';
+import dynamic from 'next/dynamic';
 import { Button, Field, Input } from '@/components/ui';
 import { DEV_AUTH, useSession } from '@/lib/session';
 import { firebaseConfigured } from '@/lib/firebase-client';
 import { authErrorMessage, signInWithEmail, signInWithGoogle } from '@/lib/auth-actions';
+
+/** The condition is fixed at build time, so no page of a real build loads the picker. */
+const DevPicker = process.env.NEXT_PUBLIC_DEV_AUTH === 'true' ? dynamic(() => import('@/components/auth/dev-picker').then((m) => m.DevPicker)) : null;
 
 export function safeNext(n: string | null): string {
   return n && n.startsWith('/') && !n.startsWith('//') ? n : '/account';
@@ -44,7 +47,7 @@ export function SignInForm() {
 
   return (
     <AuthShell title="Welcome back" subtitle={<>New here? <Link className="font-semibold text-secondary underline" href={`/sign-up?next=${encodeURIComponent(next)}`}>Create an account</Link></>}>
-      {DEV_AUTH && <div className="mb-6"><DevPicker next={next} /></div>}
+      {DevPicker && <div className="mb-6"><DevPicker next={next} /></div>}
       {firebaseConfigured ? (
         <form onSubmit={submit} className="space-y-4" noValidate>
           <Field label="Email">{(p) => <Input {...p} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>

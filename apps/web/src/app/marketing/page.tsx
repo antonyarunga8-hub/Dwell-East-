@@ -1,56 +1,48 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import type { AcquisitionType, CampaignStatus } from '@dwell-east/domain';
+import type { ReactNode } from 'react';
+import type { CampaignStatus, PipelineStage, SocialPlatform } from '@dwell-east/domain';
 import { DataState, PageHeader } from '@/components/layout/portal';
-import { ResultCards, type Results } from '@/components/marketing/results';
-import { Badge, EmptyState } from '@/components/ui';
-import { PeriodPicker } from '@/components/ui/period';
+import { ActivityList, type Activity } from '@/components/marketing/activity';
+import { channelLabel } from '@/components/marketing/campaign-form';
+import { Badge } from '@/components/ui';
 import { useSession } from '@/lib/session';
-import { fmtMoneyMinor, humanise, MARKETING_TONE } from '@/lib/site';
+import { fmtDateTime, fmtMoneyMinor, humanise, MARKETING_TONE } from '@/lib/site';
 import { useApi } from '@/lib/use-api';
-import { lastDays } from '@/lib/use-run';
 
-type Row = { key: string; leads: number; qualified: number; converted: number };
-type Report = { truncated: boolean; totals: Results; byAcquisition: Row[]; bySource: Row[]; campaigns: (Results & { id: string; name: string; status: CampaignStatus; budgetMinor: number })[] };
-const ACQUISITION: Record<AcquisitionType, string> = { PAID: 'Paid ads', ORGANIC: 'Search engines', EMAIL: 'Email', REFERRAL: 'Other sites and links', UNKNOWN: 'Not known' };
+type Item = { id: string; title: string; platform: SocialPlatform; scheduledFor: string; reviewNote: string | null };
+type Overview = {
+  stages: { stage: PipelineStage; campaigns: unknown[] }[]; approvals: { kind: string; name: string; link: string }[]; upcoming: Item[]; overdue: Item[]; failed: Item[];
+  tasks: { open: number; mine: number; overdue: number; unassigned: number }; budgets: { id: string; name: string; status: CampaignStatus; budgetMinor: number; spendMinor: number }[];
+  unstaffed: number; responsibilities: number; activity: Activity[];
+};
 
-export default function MarketingResultsPage() {
+export default function MarketingOverviewPage() {
   const { api } = useSession();
-  const [period, setPeriod] = useState(() => lastDays(30));
-  const state = useApi(() => api.request<Report>('GET', '/api/v1/marketing/report', undefined, { ...period }), [api, period.from, period.to]);
+  const state = useApi(() => api.request<Overview>('GET', '/api/v1/marketing/overview'), [api]);
   return (
     <>
-      <PageHeader title="Results" subtitle="Leads created in this period and what became of them." actions={<PeriodPicker value={period} onChange={setPeriod} />} />
-      <p className="mb-5 rounded-2xl bg-mint/40 px-4 py-3 text-sm">These figures come from Dwell East’s own leads, commission and the spend you record. No advertising or social account is connected, so impressions, clicks and followers are not shown.</p>
-      <DataState state={state}>
-        {(d) => (
-          <>
-            {d.truncated && <p role="alert" className="mb-4 text-sm text-danger">There is more data than this report can read. Choose a shorter period.</p>}
-            <ResultCards r={d.totals} />
-            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <Breakdown title="How people found us" rows={d.byAcquisition} label={(k) => ACQUISITION[k as AcquisitionType]} />
-              <Breakdown title="How they got in touch" rows={d.bySource} label={humanise} />
-            </div>
-            <h2 className="mb-3 mt-8 text-xl font-bold">Campaigns</h2>
-            {d.campaigns.length ? (
-              <div className="card overflow-x-auto"><table className="w-full text-left text-sm">
-                <thead className="border-b border-line text-muted"><tr><th className="p-3">Campaign</th><th className="p-3 text-right">Leads</th><th className="p-3 text-right">Qualified</th><th className="p-3 text-right">Customers</th><th className="p-3 text-right">Spend / budget</th><th className="p-3 text-right">Commission</th></tr></thead>
-                <tbody>{d.campaigns.map((c) => <tr key={c.id} className="border-b border-line/60 last:border-0"><td className="p-3"><Link className="font-semibold hover:underline" href={`/marketing/campaigns/${c.id}`}>{c.name}</Link> <Badge tone={MARKETING_TONE[c.status]}>{humanise(c.status)}</Badge></td><td className="p-3 text-right">{c.leads}</td><td className="p-3 text-right">{c.qualified}</td><td className="p-3 text-right">{c.converted}</td><td className="p-3 text-right">{fmtMoneyMinor(c.spendMinor)} / {fmtMoneyMinor(c.budgetMinor)}</td><td className="p-3 text-right">{fmtMoneyMinor(c.revenueMinor)}</td></tr>)}</tbody>
-              </table></div>
-            ) : <EmptyState title="No campaigns yet" body="Create one to get tracked links and see which leads it brings in." action={<Link className="rounded-full bg-primary px-5 py-2.5 font-semibold text-on-primary" href="/marketing/campaigns">Go to campaigns</Link>} />}
-          </>
-        )}
-      </DataState>
+      <PageHeader title="Marketing" subtitle="What needs doing today, and where every campaign is." />
+      <DataState state={state}>{(d) => (
+        <div className="space-y-6">
+          {d.unstaffed > 0 && <p className="rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent-ink">Nobody holds {d.unstaffed} of the {d.responsibilities} marketing responsibilities. Their tasks go to a manager until <Link className="font-semibold underline" href="/marketing/team">someone is assigned</Link>.</p>}
+          <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">{([['Waiting for approval', d.approvals.length], ['Posts overdue', d.overdue.length], ['My open tasks', d.tasks.mine], ['Tasks with no owner', d.tasks.unassigned]] as const).map(([k, v]) => <div key={k} className="card p-4"><dt className="text-sm text-muted">{k}</dt><dd className="mt-1 text-2xl font-extrabold">{v}</dd></div>)}</dl>
+          <Card title="Pipeline" link={['/marketing/pipeline', 'See campaigns']}>
+            <ol className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">{d.stages.map((s) => <li key={s.stage} className="rounded-xl border border-line p-3"><span className="block text-xs text-muted">{humanise(s.stage)}</span><span className="text-lg font-bold">{s.campaigns.length}</span></li>)}</ol>
+          </Card>
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+            <Card title="Waiting for approval">{d.approvals.length ? <ul className="mt-2 divide-y divide-line text-sm">{d.approvals.map((a, i) => <li key={i} className="flex justify-between gap-3 py-2"><Link className="font-semibold hover:underline" href={a.link}>{a.name}</Link><span className="text-muted">{a.kind}</span></li>)}</ul> : <Nothing>Nothing is waiting.</Nothing>}</Card>
+            <Card title="Posts that need attention">{d.failed.length + d.overdue.length ? <Posts rows={[...d.failed.map((p) => ({ ...p, why: p.reviewNote ?? 'Not published' })), ...d.overdue.map((p) => ({ ...p, why: 'Due and not published yet' }))]} /> : <Nothing>No failed or overdue posts.</Nothing>}</Card>
+            <Card title="Next 7 days" link={['/marketing/calendar', 'Open calendar']}>{d.upcoming.length ? <Posts rows={d.upcoming} /> : <Nothing>No approved posts in the next 7 days.</Nothing>}</Card>
+            <Card title="Budgets" link={['/marketing/results', 'See results']}>{d.budgets.length ? <ul className="mt-2 divide-y divide-line text-sm">{d.budgets.map((b) => <li key={b.id} className="py-2"><div className="flex flex-wrap justify-between gap-2"><span><Link className="font-semibold hover:underline" href={`/marketing/campaigns/${b.id}`}>{b.name}</Link> <Badge tone={MARKETING_TONE[b.status]}>{humanise(b.status)}</Badge></span><span>{fmtMoneyMinor(b.spendMinor)} of {fmtMoneyMinor(b.budgetMinor)}{b.spendMinor > b.budgetMinor && <span className="font-semibold text-danger"> over budget</span>}</span></div>{b.budgetMinor > 0 && <progress className="mt-1.5 h-1.5 w-full accent-[var(--color-primary)]" aria-label={`${b.name}: share of budget spent`} max={b.budgetMinor} value={Math.min(b.spendMinor, b.budgetMinor)} />}</li>)}</ul> : <Nothing>No approved campaigns. Spend appears here once you record it.</Nothing>}</Card>
+          </div>
+          <Card title="Recent activity" link={['/marketing/activity', 'See all']}><ActivityList rows={d.activity} /></Card>
+        </div>
+      )}</DataState>
     </>
   );
 }
-
-function Breakdown({ title, rows, label }: { title: string; rows: Row[]; label: (k: string) => string }) {
-  return (
-    <section className="card p-5"><h2 className="text-lg font-bold">{title}</h2>
-      {rows.length ? <table className="mt-3 w-full text-left text-sm"><thead className="text-muted"><tr><th className="py-2">Source</th><th className="py-2 pl-3 text-right">Leads</th><th className="py-2 pl-3 text-right">Qualified</th><th className="py-2 pl-3 text-right">Customers</th></tr></thead><tbody>{rows.map((r) => <tr key={r.key} className="border-t border-line"><td className="py-2">{label(r.key)}</td><td className="py-2 pl-3 text-right">{r.leads}</td><td className="py-2 pl-3 text-right">{r.qualified}</td><td className="py-2 pl-3 text-right">{r.converted}</td></tr>)}</tbody></table> : <p className="mt-3 text-sm text-muted">No leads in this period.</p>}
-    </section>
-  );
-}
+const Nothing = ({ children }: { children: ReactNode }) => <p className="mt-2 text-sm text-muted">{children}</p>;
+const Card = ({ title, link, children }: { title: string; link?: [string, string]; children: ReactNode }) => <section className="card p-5"><div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold">{title}</h2>{link && <Link href={link[0]} className="text-sm font-semibold text-secondary">{link[1]}</Link>}</div>{children}</section>;
+const Posts = ({ rows }: { rows: (Item & { why?: string })[] }) => <ul className="mt-2 divide-y divide-line text-sm">{rows.map((p) => <li key={p.id} className="py-2"><Link className="font-semibold hover:underline" href={`/marketing/calendar?date=${p.scheduledFor}`}>{p.title}</Link><span className="block text-muted">{channelLabel(p.platform)} · {fmtDateTime(p.scheduledFor)}{p.why ? ` · ${p.why}` : ''}</span></li>)}</ul>;

@@ -40,7 +40,7 @@ export function ContactPanel({ property, agent }: { property: PublicProperty; ag
           <Button size="lg" variant="secondary" onClick={() => setMode('enquiry')}>Send an enquiry</Button>
         </div>
       ) : (
-        <p className="mt-5 rounded-[var(--radius-md)] bg-accent-soft px-4 py-3 text-sm text-[#7a4a17]">This property is no longer taking enquiries. Browse similar homes below.</p>
+        <p className="mt-5 rounded-[var(--radius-md)] bg-accent-soft px-4 py-3 text-sm text-accent-ink">This property is no longer taking enquiries. Browse similar homes below.</p>
       )}
       <div className="mt-3 flex gap-2">
         <FavouriteButton propertyId={property.id} />

@@ -30,6 +30,13 @@ export const DOMAIN_EVENT_TYPES = [
   'sourcing.decided',
   'marketing.post_due',
   'marketing.review_requested',
+  'marketing.campaign_created',
+  'marketing.campaign_completed',
+  'marketing.post_approved',
+  'marketing.post_failed',
+  'marketing.task_assigned',
+  'user.marketing_consent_changed',
+  'job.failed',
   'search.alert',
   'support.replied',
 ] as const;

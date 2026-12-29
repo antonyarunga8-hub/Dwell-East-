@@ -1,5 +1,33 @@
 # Test results
 
+## Run of 2026-12-29, evening (marketing department, automation, jobs, accessibility)
+
+Windows 11, `C:\dev\dwell-east`, changes not committed at the time of the run.
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck` | **10/10 workspaces, 0 errors** |
+| `pnpm test` | **173 passed, 0 failed.** web 78, domain 34, validation 23, permissions 14, utilities 13, config 4, api-client 4, mobile 3 |
+| `next build` (test build) | Succeeded |
+| `next build` (production mode, no dev sign-in, placeholder Firebase values) | Succeeded, 131 static pages. No test listing in its pages or browser code. Built without `APP_ENV=production`, which needs a real database |
+| `next build` with `APP_ENV=production` and the developer sign-in on | Refused, as intended |
+| `playwright test` (Edge, `next start`, in-memory store) | **43/43 passed**: 26 workflow and page tests (20 desktop, 6 phone), 16 axe scans of 47 pages, 1 tablet-width check. After a last change to how the developer sign-in list is loaded, the public-page scans and the CMS, marketing and enquiry tests were repeated |
+| Snapshot script | 68 saved, 0 refused |
+| `git diff --check` | Clean |
+
+The browser tests were run one group at a time. In one go they failed twice with `ERR_INSUFFICIENT_RESOURCES`: the PC had about 1 GB of memory left because of other programs. No page was found repeating its requests.
+
+**Not run:** database rules tests (need Java 21; CI runs them); real Firestore, including the 35 new indexes; any real social, Google, email, WhatsApp or M-Pesa account; the mobile apps on any device, and their bundles were not rebuilt after the colour change; a screen reader.
+
+**Defects found and fixed in this run**
+1. Test listings could leak into a production build through the build cache (see "Dummy data check" in the register).
+2. Grey and green text was too pale for WCAG AA everywhere on the web, and the shared mobile palette had the same values. In dark mode the footer and agent panel were almost unreadable.
+3. At tablet width the header wrapped, signed-in pages were wider than the screen and search filters were cut off.
+4. Tables could not be scrolled with a keyboard on phones, and the logo's spoken name did not match its text.
+5. The site had no browser icon. It now uses the mobile app's.
+
+---
+
 ## Run of 2026-12-29 (sourcing, marketing, CRM growth and mobile additions)
 
 Windows 11, working copy in `C:\dev\dwell-east`, changes not yet committed at the time of the run.

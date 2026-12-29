@@ -12,7 +12,8 @@ export interface WhatsAppGateway {
   verifySignature(rawBody: string, signatureHeader: string | null): boolean;
 }
 
-const GRAPH_VERSION = 'v21.0';
+/** Meta retires versions about two years after release (v21.0 stops on 21 January 2027). Shared with the marketing connectors. */
+export const GRAPH_VERSION = 'v27.0';
 
 export function createWhatsAppGateway(env: ServerEnv, fetchImpl: typeof fetch = fetch): WhatsAppGateway | null {
   const { WHATSAPP_PHONE_NUMBER_ID: phoneId, WHATSAPP_ACCESS_TOKEN: token, WHATSAPP_APP_SECRET: appSecret } = env;

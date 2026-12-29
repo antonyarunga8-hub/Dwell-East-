@@ -25,7 +25,7 @@ export function Gallery({ media, title }: { media: PropertyMedia[]; title: strin
     };
   }, [index, close, step]);
 
-  if (media.length === 0) return <div className="grid aspect-[16/9] place-items-center rounded-[var(--radius-xl)] bg-mint text-primary">Photos coming soon</div>;
+  if (media.length === 0) return <div className="grid aspect-[16/9] place-items-center rounded-[var(--radius-xl)] bg-mint text-primary">No photos yet</div>;
   const [lead, ...rest] = media;
 
   return (

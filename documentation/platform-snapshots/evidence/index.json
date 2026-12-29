@@ -1,0 +1,556 @@
+{
+  "date": "2026-12-29",
+  "source": {
+    "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+    "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+    "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+  },
+  "committed": false,
+  "next": "16.5.3",
+  "rows": [
+    {
+      "file": "web/public-marketplace/home.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/public-marketplace",
+      "screen": "Home page with no listings yet",
+      "path": "/",
+      "bytes": 318217
+    },
+    {
+      "file": "web/public-marketplace/neighbourhoods.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/public-marketplace",
+      "screen": "Neighbourhoods",
+      "path": "/neighbourhoods",
+      "bytes": 127394
+    },
+    {
+      "file": "web/public-marketplace/for-agents.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/public-marketplace",
+      "screen": "Information for agents",
+      "path": "/for-agents",
+      "bytes": 171727
+    },
+    {
+      "file": "web/public-marketplace/support.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/public-marketplace",
+      "screen": "Support",
+      "path": "/support",
+      "bytes": 84178
+    },
+    {
+      "file": "web/public-marketplace/privacy.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/public-marketplace",
+      "screen": "Privacy policy (draft)",
+      "path": "/privacy",
+      "bytes": 325712
+    },
+    {
+      "file": "web/search-and-discovery/search-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/search-and-discovery",
+      "screen": "Search with no listings",
+      "path": "/properties",
+      "bytes": 100825
+    },
+    {
+      "file": "web/search-and-discovery/for-rent-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/search-and-discovery",
+      "screen": "Homes to rent, none yet",
+      "path": "/properties/for-rent",
+      "bytes": 110018
+    },
+    {
+      "file": "web/customer-accounts/overview.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/customer-accounts",
+      "screen": "Customer account overview",
+      "path": "/account",
+      "bytes": 79831
+    },
+    {
+      "file": "web/customer-accounts/saved.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/customer-accounts",
+      "screen": "Saved homes and searches",
+      "path": "/account/saved",
+      "bytes": 75620
+    },
+    {
+      "file": "web/customer-accounts/viewings.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/customer-accounts",
+      "screen": "Customer viewings",
+      "path": "/account/viewings",
+      "bytes": 72527
+    },
+    {
+      "file": "web/customer-accounts/payments.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/customer-accounts",
+      "screen": "Customer payments",
+      "path": "/account/payments",
+      "bytes": 74491
+    },
+    {
+      "file": "web/customer-accounts/support.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/customer-accounts",
+      "screen": "Customer support requests",
+      "path": "/account/support",
+      "bytes": 72020
+    },
+    {
+      "file": "web/property-sourcing/owner-form.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/property-sourcing",
+      "screen": "Owner enquiry form",
+      "path": "/list-your-property",
+      "bytes": 149156
+    },
+    {
+      "file": "web/property-sourcing/pipeline-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/property-sourcing",
+      "screen": "Sourcing pipeline",
+      "path": "/sourcing",
+      "bytes": 81259
+    },
+    {
+      "file": "web/property-sourcing/report-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/property-sourcing",
+      "screen": "Sourcing report",
+      "path": "/sourcing/report",
+      "bytes": 69838
+    },
+    {
+      "file": "web/crm/agent-dashboard.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/crm",
+      "screen": "Agent dashboard",
+      "path": "/agent",
+      "bytes": 91358
+    },
+    {
+      "file": "web/crm/leads-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/crm",
+      "screen": "Leads",
+      "path": "/agent/leads",
+      "bytes": 78224
+    },
+    {
+      "file": "web/crm/tasks-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/crm",
+      "screen": "CRM tasks",
+      "path": "/agent/tasks",
+      "bytes": 73759
+    },
+    {
+      "file": "web/crm/viewings-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/crm",
+      "screen": "Agent viewings",
+      "path": "/agent/viewings",
+      "bytes": 72874
+    },
+    {
+      "file": "web/crm/availability.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/crm",
+      "screen": "Agent time off",
+      "path": "/agent/availability",
+      "bytes": 88171
+    },
+    {
+      "file": "web/crm/performance-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/crm",
+      "screen": "Agent performance with nothing to measure",
+      "path": "/agent/performance",
+      "bytes": 102986
+    },
+    {
+      "file": "web/crm/listings-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/crm",
+      "screen": "Agent listings",
+      "path": "/agent/listings",
+      "bytes": 74198
+    },
+    {
+      "file": "web/cms/content-list.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/cms",
+      "screen": "CMS content list",
+      "path": "/admin/cms",
+      "bytes": 89146
+    },
+    {
+      "file": "web/marketing/overview.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Marketing command centre",
+      "path": "/marketing",
+      "bytes": 132107
+    },
+    {
+      "file": "web/marketing/campaigns-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Campaigns",
+      "path": "/marketing/campaigns",
+      "bytes": 83455
+    },
+    {
+      "file": "web/marketing/pipeline-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Campaign pipeline",
+      "path": "/marketing/pipeline",
+      "bytes": 78708
+    },
+    {
+      "file": "web/marketing/calendar-month.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Content calendar, month",
+      "path": "/marketing/calendar",
+      "bytes": 111757
+    },
+    {
+      "file": "web/marketing/calendar-week.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Content calendar, week",
+      "path": "/marketing/calendar",
+      "bytes": 97841
+    },
+    {
+      "file": "web/marketing/calendar-day.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Content calendar, day",
+      "path": "/marketing/calendar",
+      "bytes": 99229
+    },
+    {
+      "file": "web/marketing/tasks-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Marketing tasks",
+      "path": "/marketing/tasks",
+      "bytes": 80566
+    },
+    {
+      "file": "web/marketing/responsibilities-unstaffed.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "The 13 responsibilities, nobody assigned",
+      "path": "/marketing/team",
+      "bytes": 206124
+    },
+    {
+      "file": "web/marketing/connections.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Platform connections, none connected",
+      "path": "/marketing/connections",
+      "bytes": 158358
+    },
+    {
+      "file": "web/marketing/results-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Results with no activity",
+      "path": "/marketing/results",
+      "bytes": 150866
+    },
+    {
+      "file": "web/marketing/activity-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Activity history",
+      "path": "/marketing/activity",
+      "bytes": 73324
+    },
+    {
+      "file": "web/administration/moderation-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/administration",
+      "screen": "Listing moderation",
+      "path": "/admin/moderation",
+      "bytes": 87420
+    },
+    {
+      "file": "web/administration/payments-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/administration",
+      "screen": "Payments",
+      "path": "/admin/payments",
+      "bytes": 88649
+    },
+    {
+      "file": "web/administration/support-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/administration",
+      "screen": "Support inbox",
+      "path": "/admin/support",
+      "bytes": 87318
+    },
+    {
+      "file": "web/administration/erasure-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/administration",
+      "screen": "Account erasure requests",
+      "path": "/admin/erasure",
+      "bytes": 88914
+    },
+    {
+      "file": "web/administration/automation-rules.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/administration",
+      "screen": "Automation rules",
+      "path": "/admin/automation",
+      "bytes": 516044
+    },
+    {
+      "file": "web/administration/jobs-never-run.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/administration",
+      "screen": "Scheduled jobs before any has run",
+      "path": "/admin/jobs",
+      "bytes": 233484
+    },
+    {
+      "file": "responsive/desktop/home.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "responsive/desktop",
+      "screen": "Home page",
+      "path": "/",
+      "bytes": 318222
+    },
+    {
+      "file": "responsive/desktop/search.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "responsive/desktop",
+      "screen": "Search",
+      "path": "/properties",
+      "bytes": 100818
+    },
+    {
+      "file": "responsive/desktop/owner-form.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "responsive/desktop",
+      "screen": "Owner enquiry form",
+      "path": "/list-your-property",
+      "bytes": 149156
+    },
+    {
+      "file": "responsive/desktop/marketing-calendar.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "responsive/desktop",
+      "screen": "Content calendar",
+      "path": "/marketing/calendar",
+      "bytes": 111757
+    },
+    {
+      "file": "responsive/desktop/connections.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "responsive/desktop",
+      "screen": "Platform connections",
+      "path": "/marketing/connections",
+      "bytes": 158358
+    },
+    {
+      "file": "responsive/desktop/jobs.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "responsive/desktop",
+      "screen": "Scheduled jobs",
+      "path": "/admin/jobs",
+      "bytes": 233484
+    },
+    {
+      "file": "responsive/tablet/home.jpg",
+      "platform": "Web, tablet (768 px)",
+      "area": "responsive/tablet",
+      "screen": "Home page",
+      "path": "/",
+      "bytes": 287896
+    },
+    {
+      "file": "responsive/tablet/search.jpg",
+      "platform": "Web, tablet (768 px)",
+      "area": "responsive/tablet",
+      "screen": "Search",
+      "path": "/properties",
+      "bytes": 84254
+    },
+    {
+      "file": "responsive/tablet/owner-form.jpg",
+      "platform": "Web, tablet (768 px)",
+      "area": "responsive/tablet",
+      "screen": "Owner enquiry form",
+      "path": "/list-your-property",
+      "bytes": 138130
+    },
+    {
+      "file": "responsive/tablet/marketing-calendar.jpg",
+      "platform": "Web, tablet (768 px)",
+      "area": "responsive/tablet",
+      "screen": "Content calendar",
+      "path": "/marketing/calendar",
+      "bytes": 91483
+    },
+    {
+      "file": "responsive/tablet/connections.jpg",
+      "platform": "Web, tablet (768 px)",
+      "area": "responsive/tablet",
+      "screen": "Platform connections",
+      "path": "/marketing/connections",
+      "bytes": 146005
+    },
+    {
+      "file": "responsive/tablet/jobs.jpg",
+      "platform": "Web, tablet (768 px)",
+      "area": "responsive/tablet",
+      "screen": "Scheduled jobs",
+      "path": "/admin/jobs",
+      "bytes": 215810
+    },
+    {
+      "file": "responsive/mobile/home.jpg",
+      "platform": "Web, mobile (390 px)",
+      "area": "responsive/mobile",
+      "screen": "Home page",
+      "path": "/",
+      "bytes": 254072
+    },
+    {
+      "file": "responsive/mobile/search.jpg",
+      "platform": "Web, mobile (390 px)",
+      "area": "responsive/mobile",
+      "screen": "Search",
+      "path": "/properties",
+      "bytes": 77617
+    },
+    {
+      "file": "responsive/mobile/owner-form.jpg",
+      "platform": "Web, mobile (390 px)",
+      "area": "responsive/mobile",
+      "screen": "Owner enquiry form",
+      "path": "/list-your-property",
+      "bytes": 129678
+    },
+    {
+      "file": "responsive/mobile/marketing-calendar.jpg",
+      "platform": "Web, mobile (390 px)",
+      "area": "responsive/mobile",
+      "screen": "Content calendar",
+      "path": "/marketing/calendar",
+      "bytes": 75787
+    },
+    {
+      "file": "responsive/mobile/connections.jpg",
+      "platform": "Web, mobile (390 px)",
+      "area": "responsive/mobile",
+      "screen": "Platform connections",
+      "path": "/marketing/connections",
+      "bytes": 131996
+    },
+    {
+      "file": "responsive/mobile/jobs.jpg",
+      "platform": "Web, mobile (390 px)",
+      "area": "responsive/mobile",
+      "screen": "Scheduled jobs",
+      "path": "/admin/jobs",
+      "bytes": 198974
+    },
+    {
+      "file": "accessibility/keyboard-skip-link.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "accessibility",
+      "screen": "First Tab press shows the skip link",
+      "path": "/",
+      "bytes": 98919
+    },
+    {
+      "file": "accessibility/keyboard-focus.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "accessibility",
+      "screen": "Visible keyboard focus",
+      "path": "/properties",
+      "bytes": 66066
+    },
+    {
+      "file": "accessibility/form-errors.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "accessibility",
+      "screen": "Errors are written beside each field",
+      "path": "/list-your-property",
+      "bytes": 69950
+    },
+    {
+      "file": "accessibility/dark-home.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "accessibility",
+      "screen": "Dark colours, home page",
+      "path": "/",
+      "bytes": 311291
+    },
+    {
+      "file": "accessibility/dark-marketing.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "accessibility",
+      "screen": "Dark colours, command centre",
+      "path": "/marketing",
+      "bytes": 130067
+    },
+    {
+      "file": "accessibility/text-200-percent.jpg",
+      "platform": "Web, desktop at 200%",
+      "area": "accessibility",
+      "screen": "Page at 200% zoom",
+      "path": "/list-your-property",
+      "bytes": 352684
+    },
+    {
+      "file": "workflows/campaign-1-form.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "workflows",
+      "screen": "Planning a campaign: the empty form",
+      "path": "/marketing/campaigns",
+      "bytes": 66183
+    },
+    {
+      "file": "workflows/post-1-form.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "workflows",
+      "screen": "Planning a post: the platform is truthfully shown as not connected",
+      "path": "/marketing/calendar",
+      "bytes": 51775
+    },
+    {
+      "file": "workflows/jobs-run-by-hand.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "workflows",
+      "screen": "A job run by an administrator and recorded",
+      "path": "/admin/jobs",
+      "bytes": 241310
+    },
+    {
+      "file": "workflows/automation-paused.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "workflows",
+      "screen": "All automation paused by an administrator",
+      "path": "/admin/automation",
+      "bytes": 526876
+    }
+  ]
+}

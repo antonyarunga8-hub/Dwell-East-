@@ -24,7 +24,7 @@ export function P({ children, muted, style }: { children: ReactNode; muted?: boo
 export function Button({ title, onPress, variant = 'primary', loading, disabled, small }: { title: string; onPress: () => void; variant?: 'primary' | 'secondary' | 'ghost' | 'danger'; loading?: boolean; disabled?: boolean; small?: boolean }) {
   const c = usePalette();
   const bg = variant === 'primary' ? c.primary : variant === 'danger' ? c.danger : variant === 'secondary' ? c.surface : 'transparent';
-  const fg = variant === 'primary' || variant === 'danger' ? c.onPrimary : c.text;
+  const fg = variant === 'primary' ? c.onPrimary : variant === 'danger' ? c.onDanger : c.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -61,7 +61,7 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
 
 export function Badge({ label, tone = 'neutral' }: { label: string; tone?: 'neutral' | 'green' | 'orange' | 'red' | 'mint' }) {
   const c = usePalette();
-  const map = { neutral: [c.border, c.text], green: [c.primary, c.onPrimary], orange: [c.accentSoft, c.text], red: [c.danger, '#fff'], mint: [c.mint, c.text] } as const;
+  const map = { neutral: [c.border, c.text], green: [c.primary, c.onPrimary], orange: [c.accentSoft, c.text], red: [c.danger, c.onDanger], mint: [c.mint, c.text] } as const;
   const [bg, fg] = map[tone];
   return <View style={{ backgroundColor: bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start' }}><Text style={{ color: fg, fontSize: 12, fontWeight: '700' }}>{label}</Text></View>;
 }

@@ -23,6 +23,11 @@ const securityHeaders = [
   },
 ];
 
+// A build for real people must never show the development identity picker.
+if (process.env.NEXT_PUBLIC_DEV_AUTH === 'true' && ['staging', 'production'].includes(process.env.APP_ENV ?? '')) {
+  throw new Error('NEXT_PUBLIC_DEV_AUTH must not be set for staging or production builds.');
+}
+
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,

@@ -5,8 +5,9 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { trackedPath, type Campaign, type CampaignSpend, type MarketingChannel, type MarketingEmail, type MarketingPost } from '@dwell-east/domain';
 import { DataState, PageHeader } from '@/components/layout/portal';
-import { CampaignForm, channelLabel } from '@/components/marketing/campaign-form';
+import { CampaignForm, channelLabel, typeLabel } from '@/components/marketing/campaign-form';
 import { EmailForm } from '@/components/marketing/email-form';
+import { PipelinePanel } from '@/components/marketing/pipeline';
 import { ResultCards, type Results } from '@/components/marketing/results';
 import { ReviewActions, type Send } from '@/components/marketing/review-actions';
 import { Badge, Button, Field, Input, Modal, Select, useToast } from '@/components/ui';
@@ -38,8 +39,8 @@ export default function CampaignPage() {
         const status = <Badge tone={MARKETING_TONE[c.status]}>{humanise(c.status)}</Badge>;
         return (
           <>
-            <PageHeader title={c.name} subtitle={<><Link className="underline" href="/marketing/campaigns">All campaigns</Link> · {humanise(c.objective)} · {fmtDate(c.startsOn)} to {fmtDate(c.endsOn)}</>} actions={status} />
-            {c.reviewNote && <p className="mb-4 rounded-2xl bg-accent-soft px-4 py-3 text-sm text-[#7a4a17] dark:text-ink">Returned: {c.reviewNote}</p>}
+            <PageHeader title={c.name} subtitle={<><Link className="underline" href="/marketing/campaigns">All campaigns</Link> · {c.type ? typeLabel(c.type) : humanise(c.objective)} · {fmtDate(c.startsOn)} to {fmtDate(c.endsOn)}</>} actions={status} />
+            {c.reviewNote && <p className="mb-4 rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent-ink">Returned: {c.reviewNote}</p>}
             <div className="mb-6 flex flex-wrap items-center gap-2">
               {c.status === 'DRAFT' && <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>Edit</Button>}
               <ReviewActions status={c.status} authorUid={c.ownerUid} send={send} busy={busy} />
@@ -48,6 +49,9 @@ export default function CampaignPage() {
               {(c.status === 'ACTIVE' || c.status === 'PAUSED') && <Button size="sm" variant="ghost" disabled={busy} onClick={() => send({ action: 'COMPLETE' }, 'Campaign completed')}>Complete</Button>}
               {['DRAFT', 'APPROVED', 'COMPLETED'].includes(c.status) && <Button size="sm" variant="ghost" disabled={busy} onClick={() => send({ action: 'ARCHIVE' }, 'Campaign archived')}>Archive</Button>}
             </div>
+            {c.landingPageId && <p className="mb-5 text-sm">Landing page: <Link className="font-semibold text-secondary underline" href={`/admin/cms/${c.landingPageId}`}>edit and publish it</Link>. The campaign cannot start until it is live.</p>}
+            <PipelinePanel key={c.updatedAt} campaign={c} onChange={state.reload} />
+            <h2 className="mb-3 mt-8 text-xl font-bold">Results so far</h2>
             <ResultCards r={results} />
             <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
               <Links c={c} />

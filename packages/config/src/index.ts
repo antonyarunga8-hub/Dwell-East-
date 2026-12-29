@@ -49,6 +49,25 @@ export const serverEnvSchema = z.object({
   EMAIL_FROM: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
 
+  /** Marketing connections. Each one works only when all its values are set; see documentation/architecture/integrations.md. */
+  META_PAGE_ID: z.string().optional(),
+  META_PAGE_ACCESS_TOKEN: z.string().optional(),
+  META_INSTAGRAM_ACCOUNT_ID: z.string().optional(),
+  LINKEDIN_ORGANIZATION_ID: z.string().optional(),
+  LINKEDIN_ACCESS_TOKEN: z.string().optional(),
+  YOUTUBE_CHANNEL_ID: z.string().optional(),
+  YOUTUBE_API_KEY: z.string().optional(),
+  GOOGLE_REPORTING_CLIENT_EMAIL: z.string().optional(),
+  GOOGLE_REPORTING_PRIVATE_KEY: z.string().optional(),
+  GA4_PROPERTY_ID: z.string().optional(),
+  SEARCH_CONSOLE_SITE_URL: z.string().optional(),
+  GOOGLE_ADS_CLIENT_ID: z.string().optional(),
+  GOOGLE_ADS_CLIENT_SECRET: z.string().optional(),
+  GOOGLE_ADS_REFRESH_TOKEN: z.string().optional(),
+  GOOGLE_ADS_CUSTOMER_ID: z.string().optional(),
+  GOOGLE_ADS_LOGIN_CUSTOMER_ID: z.string().optional(),
+  GOOGLE_ADS_DEVELOPER_TOKEN: z.string().optional(),
+
   REVALIDATE_SECRET: z.string().min(24).optional(),
   CRON_SECRET: z.string().min(24).optional(),
   /** HMAC key for short-lived CMS preview links. Falls back to a per-process random key in development. */

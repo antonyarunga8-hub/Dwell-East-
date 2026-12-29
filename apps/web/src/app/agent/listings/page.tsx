@@ -26,7 +26,7 @@ export default function ListingsPage() {
       />
       <DataState state={state} empty={(d) => (d.length ? null : <EmptyState title="No listings yet" body="Add your first property. It stays private as a draft until you submit it for review." />)}>
         {(d) => (
-          <div className="card overflow-x-auto">
+          <div role="region" aria-label="Listings table" tabIndex={0} className="card overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-muted"><tr><th className="p-4">Listing</th><th className="p-4">Price</th><th className="p-4">Status</th><th className="p-4">Updated</th></tr></thead>
               <tbody>

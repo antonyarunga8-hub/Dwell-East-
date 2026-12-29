@@ -46,6 +46,20 @@ export function renderTemplate(template: string, s: TemplateSubject): { title: s
       return { title: 'Marketing approval needed', body: `“${d('name')}” is waiting for your review.`, link: d('link') || '/marketing', whatsappParams: [] };
     case 'marketing_post_due':
       return { title: 'Post due now', body: `Publish “${d('name')}”, then record its link.`, link: '/marketing/calendar', whatsappParams: [] };
+    case 'marketing_post_scheduled':
+      return { title: 'Post approved', body: `“${d('name')}” is approved for ${d('scheduledFor') ? fmtTime(d('scheduledFor')) : 'its planned time'}. ${d('automatic') === 'true' ? 'It will publish by itself.' : 'We’ll remind you to post it.'}`, link: '/marketing/calendar', whatsappParams: [] };
+    case 'marketing_post_failed':
+      return { title: 'A post was not published', body: `“${d('name')}”: ${d('reason')}`, link: '/marketing/calendar', whatsappParams: [] };
+    case 'marketing_task_assigned':
+      return { title: 'Marketing task', body: d('name'), link: '/marketing/tasks', whatsappParams: [] };
+    case 'marketing_consent_changed':
+      return { title: d('granted') === 'true' ? 'You’ll hear from us' : 'Marketing messages are off', body: d('granted') === 'true' ? 'You chose to receive news and offers from Dwell East. You can turn this off at any time.' : 'We won’t send you news or offers. Messages about your enquiries, viewings and payments continue.', link: '/account/settings', whatsappParams: [] };
+    case 'job_failed':
+      return { title: 'A scheduled job needs attention', body: `${d('name')}: ${d('message')}`, link: '/admin/jobs', whatsappParams: [] };
+    case 'viewing_request_received':
+      return { title: 'Viewing requested', body: `We’ve passed your request to view ${p} to the agent. They’ll confirm the time.`, link: '/account/viewings', whatsappParams: [] };
+    case 'lead_follow_up':
+      return { title: 'A lead is waiting for you', body: `Someone asked about ${p} and has not had an answer.`, link: s.lead ? `/agent/leads/${s.lead.id}` : null, whatsappParams: [] };
     case 'search_alert':
       return { title: 'New homes for your search', body: `${d('count')} new ${d('count') === '1' ? 'home matches' : 'homes match'} “${d('name')}”.`, link: d('link') || '/account/saved', whatsappParams: [] };
     case 'support_replied':

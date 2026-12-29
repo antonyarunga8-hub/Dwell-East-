@@ -15,3 +15,5 @@ export * from './entities';
 export * from './sourcing';
 export * from './marketing';
 export * from './commission';
+export * from './marketing-department';
+export * from './jobs';

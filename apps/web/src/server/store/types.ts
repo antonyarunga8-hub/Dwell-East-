@@ -82,4 +82,13 @@ export const COLLECTIONS = {
   marketingPosts: 'marketing_posts',
   marketingEmails: 'marketing_emails',
   marketingDeliveries: 'marketing_deliveries',
+  marketingResponsibilities: 'marketing_responsibilities',
+  marketingTasks: 'marketing_tasks',
+  marketingConsents: 'marketing_consents',
+  marketingConnections: 'marketing_connections',
+  campaignStages: 'campaign_stages',
+  campaignReports: 'campaign_reports',
+  publishAttempts: 'publish_attempts',
+  jobStates: 'job_states',
+  jobRuns: 'job_runs',
 } as const;

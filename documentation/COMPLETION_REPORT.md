@@ -1,3 +1,25 @@
+# Report — 2026-12-29: marketing department, automation, jobs, snapshots
+
+**The platform is not ready for production.** Nothing is deployed, no outside account is connected, and the mobile apps have never run on a device. Detail for each feature is in `IMPLEMENTATION_REGISTER.md`; commands and counts are in `TEST_RESULTS.md`.
+
+| Acceptance gate | Status | Evidence | Still missing |
+|---|---|---|---|
+| No dummy data in production screens | Complete and verified on local builds | "Dummy data check" in the register; `department.test.ts`; the snapshot script refuses test listings | Repeat on the deployed site |
+| Web snapshots are real, organised JPEGs with an index | Complete and verified | 68 files, `platform-snapshots/evidence/index.md` | Property details, sign-in and filled screens need real records or staging |
+| Android snapshots | Not implemented | — | Android SDK with an emulator, or a phone |
+| iOS snapshots | Not implemented | — | A Mac, or an Apple Developer account and an iPhone |
+| CRM and CMS end to end | Complete and verified in local browser and service tests | `enquiry-crm`, `growth` and `cms-and-moderation` browser tests; `workflows.test.ts` | Never run on a real Firebase project. Editing CMS blocks by hand is not browser-tested |
+| Marketing department operational | Complete and verified | `department` browser test, `department.test.ts` | People to hold the 13 responsibilities |
+| Content calendar | Complete and verified | Same | — |
+| Automation | Complete and verified | 31 rules; pause, retry, log and duplicate protection tested | Email, WhatsApp and push delivery need providers |
+| Attribution uses real data | Complete and verified | `growth` browser test: a campaign link credits the enquiry it produced | Same browser session only |
+| Truthful connection states | Complete and verified | `department.test.ts`, `/marketing/connections` | — |
+| Automatic publishing and platform figures | Blocked by external credentials or approvals | Tested with a fake network only | Accounts and app review |
+| Scheduled jobs documented and monitored | Complete and verified; none is scheduled | `deployment/scheduled-jobs.md`, `/admin/jobs` | A deployment, a scheduler, and an outside monitor on `/api/health` |
+| Accessibility across platforms | Partially implemented | Axe finds no WCAG A or AA violation on 47 web pages | A screen-reader pass on the web, and any test at all on Android and iOS |
+
+---
+
 # Milestone completion report — 2026-12-23 (post-commit verification pass)
 
 > **Historical record of 2026-12-23.** For current status see `IMPLEMENTATION_REGISTER.md`; for the latest checks see `TEST_RESULTS.md`.

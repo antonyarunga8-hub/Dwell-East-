@@ -8,6 +8,7 @@ import { createDarajaGateway } from './integrations/daraja';
 import { createWhatsAppGateway } from './integrations/whatsapp';
 import { createEmailGateway } from './integrations/email';
 import { createExpoPushGateway } from './integrations/push';
+import { createMarketingConnectors } from './integrations/marketing';
 import { getAdminApp } from './firebase-admin';
 import { createFirebaseBlobStore, MemoryBlobStore, type BlobStore } from './integrations/blob';
 
@@ -48,6 +49,7 @@ export async function getContext(): Promise<ServiceContext> {
       whatsapp: createWhatsAppGateway(env),
       email: createEmailGateway(env),
       push: createExpoPushGateway(),
+      marketing: createMarketingConnectors(env),
     },
     blobs: g.__dwellBlobs,
     deleteIdentity: env.DATA_STORE === 'firestore'

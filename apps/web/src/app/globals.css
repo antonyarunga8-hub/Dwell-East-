@@ -4,19 +4,22 @@
 @theme {
   --color-primary: #164e45;
   --color-primary-dark: #103a35;
-  --color-secondary: #2e8b76;
+  --color-secondary: #237060;
   --color-accent: #f2a65a;
   --color-accent-soft: #ffe2bf;
   --color-mint: #c7e9d4;
   --color-bg: #f8f7f2;
   --color-surface: #ffffff;
   --color-ink: #202d2a;
-  --color-muted: #78837e;
+  --color-muted: #616c67;
   --color-line: #e7e9e3;
-  --color-success: #21865c;
+  --color-success: #1b7049;
   --color-warning: #d99a32;
-  --color-danger: #c64b4b;
+  --color-danger: #b83c3c;
   --color-on-primary: #ffffff;
+  --color-on-danger: #ffffff;
+  --color-accent-ink: #7a4a17;
+  --color-brand: #103a35; /* the same in light and dark: footer and banners with white text */
 
   --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -33,7 +36,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     --color-primary: #5fc4a8;
-    --color-primary-dark: #3fa88c;
+    --color-primary-dark: #4db69c;
     --color-secondary: #4fb59a;
     --color-accent: #f4b472;
     --color-accent-soft: #4a3420;
@@ -44,6 +47,11 @@
     --color-muted: #9aa6a1;
     --color-line: #26332f;
     --color-on-primary: #0f1715;
+    --color-success: #4cc38a;
+    --color-warning: #e8b355;
+    --color-danger: #e57373;
+    --color-on-danger: #0f1715;
+    --color-accent-ink: #f4b472;
   }
 }
 

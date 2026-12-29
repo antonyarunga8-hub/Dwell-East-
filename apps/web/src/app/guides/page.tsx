@@ -14,7 +14,7 @@ export default async function GuidesPage() {
       <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">Renting and buying, explained</h1>
       <div className="mt-10">
         {items.length === 0 ? (
-          <EmptyStateStatic title="Guides coming soon" body="Our team is writing practical guides. Check back shortly." />
+          <EmptyStateStatic title="No guides yet" body="Guides will appear here once our team publishes them." />
         ) : (
           <div className="grid gap-6 md:grid-cols-3">
             {items.map(({ document: d, revision: r }) => (

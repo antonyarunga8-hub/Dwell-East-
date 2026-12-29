@@ -68,7 +68,7 @@ export default function CmsListPage() {
           <Select aria-label="Filter by type" className="mb-4 w-auto" value={filter} onChange={(e) => setFilter(e.target.value)}><option value="">All types</option>{CMS_DOCUMENT_TYPES.map((t) => <option key={t} value={t}>{humanise(t)}</option>)}</Select>
           <DataState state={state} empty={(d) => (d.length ? null : <EmptyState title="No content yet" body="Create pages, guides and neighbourhood content here." />)}>
             {(d) => (
-              <div className="card overflow-x-auto">
+              <div role="region" aria-label="Content table" tabIndex={0} className="card overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-line text-muted"><tr><th className="p-3">Title</th><th className="p-3">Type</th><th className="p-3">Status</th><th className="p-3">Live</th><th className="p-3">Updated</th></tr></thead>
                   <tbody>

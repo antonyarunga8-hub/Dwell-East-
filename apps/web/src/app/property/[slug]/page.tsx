@@ -77,7 +77,7 @@ export default async function PropertyPage({ params }: Props) {
         {location && <><span className="mx-2">/</span><Link href={`/properties/${location.slug}`} className="hover:text-ink">{location.name}</Link></>}
       </nav>
       {STATUS_LABEL[p.status] && (
-        <div role="status" className="mb-4 rounded-[var(--radius-md)] bg-accent-soft px-4 py-3 font-medium text-[#7a4a17]">This home is {STATUS_LABEL[p.status]!.toLowerCase()}. It's shown for reference only.</div>
+        <div role="status" className="mb-4 rounded-[var(--radius-md)] bg-accent-soft px-4 py-3 font-medium text-accent-ink">This home is {STATUS_LABEL[p.status]!.toLowerCase()}. It's shown for reference only.</div>
       )}
       <Gallery media={p.media} title={p.title} />
       <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_380px]">

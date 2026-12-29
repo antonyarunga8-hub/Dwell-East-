@@ -25,6 +25,10 @@ export const DEV_USERS: { uid: string; name: string; roles: Role[]; agent?: bool
 
 const DEV_AGENCY_ID = 'agc_dev_fixture';
 
+/** Test data exists only in the in-memory store of a development or test deployment. */
+export const fixturesAllowed = (ctx: ServiceContext) =>
+  ctx.env.DEV_AUTH_ENABLED && (ctx.env.APP_ENV === 'development' || ctx.env.APP_ENV === 'test') && ctx.store.kind === 'memory';
+
 export async function seedDevelopmentFixtures(ctx: ServiceContext, withListings: boolean) {
   const now = ctx.now().toISOString();
   const agency: Agency = {
@@ -66,7 +70,7 @@ export async function seedDevelopmentFixtures(ctx: ServiceContext, withListings:
         bedrooms: s.bedrooms, bathrooms: s.bedrooms, sizeSqm: null, furnishing: 'UNFURNISHED', amenities: ['PARKING', 'SECURITY_24H'], locationId: s.locationId,
         estate: null, addressLine: null, geo: null, availableFrom: null,
         // Placeholder media is a neutral SVG served by the app, explicitly labelled as a fixture.
-        media: [{ id: `dev_m_${i}`, url: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'}/fixtures/placeholder.svg`, storagePath: 'fixtures/placeholder.svg', width: 1600, height: 1000, alt: 'Development fixture placeholder image', order: 0, rightsAttested: true }],
+        media: [{ id: `dev_m_${i}`, url: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'}/api/dev/placeholder.svg`, storagePath: 'fixtures/placeholder.svg', width: 1600, height: 1000, alt: 'Development fixture placeholder image', order: 0, rightsAttested: true }],
       });
       await changePropertyStatus(ctx, agentActor, p.id, 'PENDING_REVIEW');
       await moderateProperty(ctx, adminActor, p.id, { decision: 'APPROVE', verification: 'UNCHANGED' });

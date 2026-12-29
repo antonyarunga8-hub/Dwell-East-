@@ -1,10 +1,12 @@
 import {
   DEFAULT_AUTOMATION_RULES, executionKey, rulesForEvent, type AutomationAction, type AutomationExecution, type AutomationRule,
-  type DomainEvent, type Lead, type Viewing, type Agent, type Payment, type Property, type UserProfile, type CrmTask, DomainError,
+  type DomainEvent, type Lead, type Viewing, type Agent, type Payment, type Property, type UserProfile, type CrmTask, type MarketingTask, DomainError,
 } from '@dwell-east/domain';
 import { newId } from '@dwell-east/utilities';
 import type { ServiceContext } from '../context';
 import { COLLECTIONS } from '../store/types';
+import { saveCampaignReport } from './marketing';
+import { createLandingPage, holderOf } from './marketing-department';
 import { notify } from './notifications';
 
 export async function loadRules(ctx: ServiceContext): Promise<AutomationRule[]> {
@@ -95,6 +97,28 @@ async function performAction(ctx: ServiceContext, e: DomainEvent, action: Automa
       });
       return;
     }
+    case 'create_marketing_task': {
+      if (e.subject.kind === 'property' && s.property?.status !== 'AVAILABLE') return; // no longer on the market
+      const name = String((e.data as { name?: string }).name ?? s.property?.title ?? '');
+      const now = ctx.now();
+      const task: MarketingTask = {
+        // One task per rule and subject: approving a listing again does not ask for it twice.
+        id: `mtk_auto_${key.split(':')[0]}_${e.subject.id}`.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 200), title: action.title.replace('{name}', name), notes: null,
+        campaignId: e.subject.kind === 'campaign' ? e.subject.id : null, propertyId: e.subject.kind === 'property' ? e.subject.id : null, responsibility: action.responsibility,
+        assigneeUid: await holderOf(ctx, action.responsibility), priority: action.priority, status: 'OPEN', dueAt: new Date(now.getTime() + action.dueInMinutes * 60_000).toISOString(),
+        sourceKey: key, createdBy: 'system', completedAt: null, createdAt: now.toISOString(), updatedAt: now.toISOString(),
+      };
+      const made = await ctx.store.create(COLLECTIONS.marketingTasks, task.id, task).then(() => true, (err) => { if (!(err instanceof DomainError && err.code === 'CONFLICT')) throw err; return false; });
+      const existing = made ? task : await ctx.store.get<MarketingTask>(COLLECTIONS.marketingTasks, task.id);
+      if (existing?.sourceKey !== key) return;
+      // Nobody holds the responsibility: the managers are told, so the task is not lost.
+      for (const uid of existing.assigneeUid ? [existing.assigneeUid] : await recipients(ctx, 'marketing_managers', s)) await notify(ctx, { recipientUid: uid, template: 'marketing_task_assigned', channels: ['IN_APP', 'PUSH'], idempotencyKey: `${key}:${uid}`, subject: { ...s, data: { name: task.title } } });
+      return;
+    }
+    case 'create_landing_page':
+      return createLandingPage(ctx, e.subject.id);
+    case 'save_campaign_report':
+      return saveCampaignReport(ctx, e.subject.id, e.id);
     case 'escalate_lead':
       if (s.lead) await ctx.store.update(COLLECTIONS.leads, s.lead.id, { escalated: true, updatedAt: ctx.now().toISOString() });
       return;
@@ -103,6 +127,10 @@ async function performAction(ctx: ServiceContext, e: DomainEvent, action: Automa
       return;
   }
 }
+
+export interface AutomationPause { paused: boolean; reason: string | null; byUid: string; at: string }
+export const PAUSE_ID = 'automation';
+export const automationPause = (ctx: ServiceContext) => ctx.store.get<AutomationPause>(COLLECTIONS.settings, PAUSE_ID);
 
 export async function runAutomationForEvent(ctx: ServiceContext, e: DomainEvent) {
   const rules = rulesForEvent(await loadRules(ctx), e);
@@ -118,12 +146,12 @@ export async function runAutomationForEvent(ctx: ServiceContext, e: DomainEvent)
       try {
         await performAction(ctx, e, action, key, subject);
         await ctx.store.set<AutomationExecution>(COLLECTIONS.automationExecutions, key, {
-          id: key, ruleId: rule.id, eventId: e.id, actionIndex: i, status: 'SUCCEEDED', attempts, lastError: null, nextAttemptAt: null, createdAt: existing?.createdAt ?? now, updatedAt: now,
+          id: key, ruleId: rule.id, eventId: e.id, actionIndex: i, trigger: e.type, subject: e.subject, status: 'SUCCEEDED', attempts, lastError: null, nextAttemptAt: null, createdAt: existing?.createdAt ?? now, updatedAt: now,
         });
       } catch (err) {
         const backoff = Math.min(60, 2 ** attempts) * 60_000;
         await ctx.store.set<AutomationExecution>(COLLECTIONS.automationExecutions, key, {
-          id: key, ruleId: rule.id, eventId: e.id, actionIndex: i, status: attempts >= rule.maxAttempts ? 'FAILED' : 'PENDING', attempts,
+          id: key, ruleId: rule.id, eventId: e.id, actionIndex: i, trigger: e.type, subject: e.subject, status: attempts >= rule.maxAttempts ? 'FAILED' : 'PENDING', attempts,
           lastError: (err as Error).message.slice(0, 500), nextAttemptAt: new Date(ctx.now().getTime() + backoff).toISOString(), createdAt: existing?.createdAt ?? now, updatedAt: now,
         });
         if (attempts < rule.maxAttempts) throw err; // keeps the event undispatched for the outbox sweep

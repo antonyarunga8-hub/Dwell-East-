@@ -39,7 +39,7 @@ export default function AdminPaymentsPage() {
       } />
       <DataState state={state} empty={(d) => (d.length ? null : <EmptyState title="No payments" body="Payments will appear once M-Pesa is enabled and customers pay." />)}>
         {(d) => (
-          <div className="card overflow-x-auto">
+          <div role="region" aria-label="Payments table" tabIndex={0} className="card overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-muted"><tr><th className="p-3">Initiated</th><th className="p-3">Payment ID</th><th className="p-3">Purpose</th><th className="p-3">Amount</th><th className="p-3">Status</th><th className="p-3">Receipt</th><th className="p-3">Env</th><th className="p-3" /></tr></thead>
               <tbody>

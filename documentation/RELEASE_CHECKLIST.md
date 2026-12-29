@@ -16,12 +16,13 @@ Status as of 2026-12-29: **not release-ready.** Gate 0 was complete for `e604fd7
 ## Gate 1 — staging
 - [ ] Firebase staging project; `firebase deploy --only firestore:rules,firestore:indexes,storage`
 - [ ] Env validated: `/api/health` shows `store: firestore`; dev auth off; build made **without** `NEXT_PUBLIC_DEV_AUTH`
-- [ ] All nine cron jobs scheduled and returning 200
-- [ ] All 27 indexes added on 2026-12-29 enabled; every list in the sourcing, marketing, agent and admin workspaces opened
+- [ ] All ten cron jobs scheduled, returning 200 and shown as working in `/admin/jobs`; an outside monitor reads `/api/health`
+- [ ] All 35 indexes added on 2026-12-29 enabled; every list in the sourcing, marketing, agent and admin workspaces opened
 - [ ] Owner document upload and private download checked against the real bucket
 - [ ] Account erasure run on a test account, including deletion of its sign-in
 - [ ] Daraja **sandbox** end-to-end: STK prompt, callback, duplicate replay is a no-op, sweep and reconciliation
 - [ ] WhatsApp templates approved; test number receives `viewing_confirmed`; webhook moves the status to DELIVERED
+- [ ] Each marketing platform to be used is connected, tested in `/marketing/connections`, and has published one real post
 - [ ] Email domain verified; verification and reset emails received
 - [ ] Lighthouse (mobile, throttled) on home, search and property pages; LCP/INP/CLS **measured and recorded**
 - [ ] Manual screen-reader pass (TalkBack and VoiceOver on the apps; NVDA on web) and an axe scan

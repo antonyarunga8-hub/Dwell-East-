@@ -27,7 +27,7 @@ export default function UsersPage() {
       <PageHeader title="Users & roles" subtitle="Role changes are enforced server-side, limited to roles you may grant, and audited." actions={<Input aria-label="Search users" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} className="w-64" />} />
       <DataState state={state}>
         {(d) => (
-          <div className="card overflow-x-auto">
+          <div role="region" aria-label="Users table" tabIndex={0} className="card overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-muted"><tr><th className="p-3">User</th><th className="p-3">Roles</th><th className="p-3">Status</th><th className="p-3">Joined</th><th className="p-3" /></tr></thead>
               <tbody>

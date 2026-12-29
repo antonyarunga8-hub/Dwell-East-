@@ -128,16 +128,17 @@ test('Marketing — a campaign link credits the enquiry it produced', async ({ p
   const detail = await api<{ results: { leads: number; costPerLeadMinor: number | null } }>(request, 'GET', `/api/v1/marketing/campaigns/${id}`, 'dev-marketing');
   expect(detail.json!.data!.results).toMatchObject({ leads: 1, costPerLeadMinor: null });
 
-  await page.goto('/marketing');
+  await page.goto('/marketing/results');
   await expect(page.getByRole('row', { name: new RegExp(`Kilimani launch ${stamp}`) })).toBeVisible();
-  await expect(page.getByText(/No advertising or social account is connected/)).toBeVisible();
+  await expect(page.getByText(/Not connected, so there are no figures to show/).first()).toBeVisible();
   await page.goto('/marketing/calendar');
   await page.getByRole('button', { name: 'Plan a post' }).first().click();
+  await expect(page.getByText(/is not connected, so someone posts this by hand/)).toBeVisible();
   await page.getByLabel('Title (internal)').fill(`Post ${stamp}`);
   await page.getByLabel('Post text').fill('New homes in Kilimani.');
   await page.getByLabel(/Post on/).fill(`${today}T18:00`);
   await page.getByRole('button', { name: 'Save draft' }).click();
-  await expect(page.getByText(`Post ${stamp}`)).toBeVisible();
+  await expect(page.getByRole('button', { name: new RegExp(`Post ${stamp}`) })).toBeVisible();
 });
 
 test('Customer — save a search, get only free viewing times, and talk to support', async ({ page, request }) => {
@@ -199,8 +200,8 @@ test('CRM — staff add a lead, and every new staff page loads without errors', 
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 
   for (const [uid, paths] of Object.entries({
-    'dev-agent': ['/agent/performance', '/agent/availability'], 'dev-sourcing-manager': ['/sourcing/report'], 'dev-marketing-manager': ['/marketing', '/marketing/campaigns'],
-    'dev-super': ['/admin/automation', '/admin/erasure', '/sourcing', '/marketing/calendar'],
+    'dev-agent': ['/agent/performance', '/agent/availability'], 'dev-sourcing-manager': ['/sourcing/report'], 'dev-marketing-manager': ['/marketing', '/marketing/campaigns', '/marketing/pipeline', '/marketing/tasks', '/marketing/team', '/marketing/connections', '/marketing/results', '/marketing/activity'],
+    'dev-super': ['/admin/automation', '/admin/jobs', '/admin/erasure', '/sourcing', '/marketing/calendar'],
   })) {
     await become(page, uid);
     for (const p of paths) {
@@ -217,7 +218,7 @@ test('CRM — staff add a lead, and every new staff page loads without errors', 
   await become(page, 'dev-customer');
   await page.goto('/marketing');
   await expect(page.getByText('You don’t have access to this area').or(page.getByText("You don't have access to this area"))).toBeVisible();
-  for (const p of ['/api/v1/marketing/report?from=2026-01-01&to=2026-01-31', '/api/v1/sourcing/report', '/api/v1/admin/automation', '/api/v1/admin/erasure']) expect((await api(request, 'GET', p, 'dev-customer')).status, p).toBe(403);
+  for (const p of ['/api/v1/marketing/report?from=2026-01-01&to=2026-01-31', '/api/v1/sourcing/report', '/api/v1/admin/automation', '/api/v1/admin/erasure', '/api/v1/marketing/overview', '/api/v1/marketing/connections', '/api/v1/marketing/tasks', '/api/v1/admin/jobs', '/api/v1/admin/automation/runs']) expect((await api(request, 'GET', p, 'dev-customer')).status, p).toBe(403);
   expect(errors).toEqual([]);
 });
 
@@ -229,7 +230,7 @@ test('Staff and account pages fit a phone screen', async ({ page, request }) => 
   const wide: string[] = [];
   const first = async (path: string, key: string) => ((await api<{ id: string }[]>(request, 'GET', path, 'dev-super')).json?.data ?? [])[0]?.id && `${key}/${(await api<{ id: string }[]>(request, 'GET', path, 'dev-super')).json!.data![0]!.id}`;
   const details = [await first('/api/v1/marketing/campaigns', '/marketing/campaigns'), await first('/api/v1/sourcing/opportunities?scope=all', '/sourcing')].filter((x): x is string => !!x);
-  for (const p of [...details, '/sourcing', '/sourcing/report', '/marketing', '/marketing/campaigns', '/marketing/calendar', '/agent', '/agent/leads', '/agent/performance', '/agent/viewings', '/admin', '/admin/automation', '/admin/erasure', '/admin/support', '/admin/users', '/admin/cms', '/account/saved', '/account/support', '/account/settings', '/list-your-property', '/properties']) {
+  for (const p of [...details, '/sourcing', '/sourcing/report', '/marketing', '/marketing/campaigns', '/marketing/calendar', '/marketing/pipeline', '/marketing/tasks', '/marketing/team', '/marketing/connections', '/marketing/results', '/marketing/activity', '/admin/jobs', '/agent', '/agent/leads', '/agent/performance', '/agent/viewings', '/admin', '/admin/automation', '/admin/erasure', '/admin/support', '/admin/users', '/admin/cms', '/account/saved', '/account/support', '/account/settings', '/list-your-property', '/properties']) {
     await page.goto(p);
     await page.waitForLoadState('networkidle');
     const w = await page.evaluate(() => document.documentElement.scrollWidth);

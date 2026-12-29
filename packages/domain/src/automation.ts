@@ -1,4 +1,5 @@
 import type { DomainEvent, DomainEventType } from './events';
+import type { MarketingResponsibility } from './marketing-department';
 
 /**
  * Automation rules: trigger (event type) + conditions (on event data) + actions. Rules are stored in `automation_rules`
@@ -15,6 +16,10 @@ export interface AutomationCondition {
 export type AutomationAction =
   | { type: 'notify'; recipient: 'assigned_agent' | 'customer' | 'agency_admins' | 'platform_admins' | 'sourcing_managers' | 'marketing_managers' | 'subject_user'; template: string; channels: NotificationChannel[] }
   | { type: 'create_task'; taskType: string; title: string; dueInMinutes: number; priority: string }
+  /** A task for the marketing team, made once per rule and subject. `{name}` in the title is the property or campaign. */
+  | { type: 'create_marketing_task'; responsibility: MarketingResponsibility; title: string; dueInMinutes: number; priority: 'LOW' | 'MEDIUM' | 'HIGH' }
+  | { type: 'create_landing_page' }
+  | { type: 'save_campaign_report' }
   | { type: 'escalate_lead' }
   | { type: 'schedule_event'; eventType: DomainEventType; delayMinutes: number };
 
@@ -151,5 +156,57 @@ export const DEFAULT_AUTOMATION_RULES: AutomationRule[] = [
   {
     id: 'rule_support_replied', name: 'Support replied', enabled: true, trigger: 'support.replied', conditions: [], maxAttempts: 3,
     actions: [{ type: 'notify', recipient: 'subject_user', template: 'support_replied', channels: ['IN_APP', 'PUSH'] }],
+  },
+  {
+    id: 'rule_viewing_request_task', name: 'Answer viewing requests', enabled: true, trigger: 'viewing.requested', conditions: [], maxAttempts: 3,
+    actions: [
+      { type: 'create_task', taskType: 'FOLLOW_UP_CALL', title: 'Confirm or move the requested viewing', dueInMinutes: 120, priority: 'HIGH' },
+      { type: 'notify', recipient: 'customer', template: 'viewing_request_received', channels: ['IN_APP', 'EMAIL'] },
+    ],
+  },
+  {
+    id: 'rule_unanswered_lead_reminder', name: 'Remind the agent about an unanswered lead', enabled: true, trigger: 'lead.escalated', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'assigned_agent', template: 'lead_follow_up', channels: ['IN_APP', 'PUSH'] }],
+  },
+  {
+    id: 'rule_property_marketing', name: 'Plan promotion for an approved listing', enabled: true, trigger: 'property.approved', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'create_marketing_task', responsibility: 'CAMPAIGN_COORDINATOR', title: 'Decide how to promote “{name}”', dueInMinutes: 24 * 60, priority: 'MEDIUM' }],
+  },
+  {
+    id: 'rule_campaign_landing_page', name: 'Prepare a landing page for a new campaign', enabled: true, trigger: 'marketing.campaign_created', conditions: [{ field: 'wantsLandingPage', op: 'eq', value: true }], maxAttempts: 3,
+    actions: [
+      { type: 'create_landing_page' },
+      { type: 'create_marketing_task', responsibility: 'COPYWRITER', title: 'Write the landing page for “{name}”', dueInMinutes: 2 * 24 * 60, priority: 'MEDIUM' },
+    ],
+  },
+  {
+    id: 'rule_marketing_post_approved', name: 'Post approved and scheduled', enabled: true, trigger: 'marketing.post_approved', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'subject_user', template: 'marketing_post_scheduled', channels: ['IN_APP'] }],
+  },
+  {
+    id: 'rule_marketing_post_failed', name: 'A post could not be published', enabled: true, trigger: 'marketing.post_failed', conditions: [], maxAttempts: 3,
+    actions: [
+      { type: 'notify', recipient: 'subject_user', template: 'marketing_post_failed', channels: ['IN_APP', 'EMAIL', 'PUSH'] },
+      { type: 'notify', recipient: 'marketing_managers', template: 'marketing_post_failed', channels: ['IN_APP', 'EMAIL'] },
+    ],
+  },
+  {
+    id: 'rule_marketing_task_assigned', name: 'Marketing task assigned', enabled: true, trigger: 'marketing.task_assigned', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'subject_user', template: 'marketing_task_assigned', channels: ['IN_APP', 'PUSH'] }],
+  },
+  {
+    id: 'rule_campaign_completed', name: 'Report on a finished campaign', enabled: true, trigger: 'marketing.campaign_completed', conditions: [], maxAttempts: 3,
+    actions: [
+      { type: 'save_campaign_report' },
+      { type: 'create_marketing_task', responsibility: 'MARKETING_ANALYST', title: 'Review the results of “{name}”', dueInMinutes: 3 * 24 * 60, priority: 'MEDIUM' },
+    ],
+  },
+  {
+    id: 'rule_marketing_consent', name: 'Confirm a change to marketing consent', enabled: true, trigger: 'user.marketing_consent_changed', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'subject_user', template: 'marketing_consent_changed', channels: ['IN_APP'] }],
+  },
+  {
+    id: 'rule_job_failed', name: 'A scheduled job failed or stopped', enabled: true, trigger: 'job.failed', conditions: [], maxAttempts: 3,
+    actions: [{ type: 'notify', recipient: 'platform_admins', template: 'job_failed', channels: ['IN_APP', 'EMAIL'] }],
   },
 ];

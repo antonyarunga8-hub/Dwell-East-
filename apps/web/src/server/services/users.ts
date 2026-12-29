@@ -1,10 +1,11 @@
-import { DomainError, type Actor, type Favourite, type UserProfile, type Lead, type Viewing, type Payment, type Notification, type Property, type CrmActivity } from '@dwell-east/domain';
+import { DomainError, type Actor, type Favourite, type UserProfile, type Lead, type Viewing, type Payment, type Notification, type Property, type CrmActivity, type DomainEvent } from '@dwell-east/domain';
 import { grantableRoles, hasPermission, PERMISSIONS, ROLE_PERMISSIONS } from '@dwell-east/permissions';
 import type { CustomerEnquiry, CustomerViewing, MeResponse, PaymentStatusView, PublicProperty } from '@dwell-east/contracts';
 import type { ServiceContext } from '../context';
 import { COLLECTIONS } from '../store/types';
 import type { VerifiedIdentity } from '../auth';
 import { auditEntry, audit } from './audit';
+import { recordMarketingConsentTx } from './consent';
 import { toPublicProperty } from './properties';
 import { makeEvent, recordEventTx, dispatchEvents } from './events';
 
@@ -39,6 +40,7 @@ export async function completeRegistration(ctx: ServiceContext, identity: Verifi
     const existing = await tx.get<UserProfile>(COLLECTIONS.users, identity.uid);
     if (existing) throw new DomainError('CONFLICT', 'Account already registered');
     tx.create(COLLECTIONS.users, identity.uid, profile);
+    if (input.marketingOptIn) recordMarketingConsentTx(tx, ctx, identity.uid, true, 'REGISTRATION', []);
     recordEventTx(tx, ev);
   });
   await dispatchEvents(ctx, [ev]);
@@ -47,6 +49,7 @@ export async function completeRegistration(ctx: ServiceContext, identity: Verifi
 
 export async function updateProfile(ctx: ServiceContext, actor: Actor, input: { displayName?: string; phone?: string | null; notificationPreferences?: Partial<UserProfile['notificationPreferences']>; whatsappOptIn?: boolean }): Promise<MeResponse> {
   const now = ctx.now().toISOString();
+  const events: DomainEvent[] = [];
   const updated = await ctx.store.transaction(async (tx) => {
     const p = await tx.get<UserProfile>(COLLECTIONS.users, actor.uid);
     if (!p) throw new DomainError('NOT_FOUND', 'Complete registration first');
@@ -61,8 +64,10 @@ export async function updateProfile(ctx: ServiceContext, actor: Actor, input: { 
     if (!next.whatsappOptIn.granted) next.notificationPreferences.WHATSAPP = false;
     else if (input.whatsappOptIn === true && input.notificationPreferences?.WHATSAPP === undefined) next.notificationPreferences.WHATSAPP = true;
     tx.set(COLLECTIONS.users, actor.uid, next);
+    if (next.notificationPreferences.marketing !== p.notificationPreferences.marketing) recordMarketingConsentTx(tx, ctx, actor.uid, next.notificationPreferences.marketing, 'SETTINGS', events);
     return next;
   });
+  await dispatchEvents(ctx, events);
   return { profile: updated, permissions: permissionsFor(updated) };
 }
 

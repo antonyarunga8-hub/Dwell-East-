@@ -42,4 +42,5 @@ export const PROPERTY_STATUS_TONE: Record<string, BadgeTone> = {
 export const CMS_TONE = { DRAFT: 'neutral', IN_REVIEW: 'orange', APPROVED: 'mint', SCHEDULED: 'mint', PUBLISHED: 'green', ARCHIVED: 'neutral' } as const;
 export const SOURCING_STAGE_TONE = { NEW: 'orange', CONTACTED: 'mint', VERIFICATION: 'mint', NEGOTIATION: 'mint', PENDING_APPROVAL: 'orange', APPROVED: 'green', CONVERTED: 'green', REJECTED: 'red', LOST: 'neutral' } as const;
 /** Campaigns, posts and marketing emails share these states. */
-export const MARKETING_TONE: Record<string, BadgeTone> = { DRAFT: 'neutral', IN_REVIEW: 'orange', APPROVED: 'mint', ACTIVE: 'green', PUBLISHED: 'green', SENT: 'green', SENDING: 'mint', PAUSED: 'orange', FAILED: 'red', COMPLETED: 'neutral', CANCELLED: 'neutral', ARCHIVED: 'neutral' };
+export const TASK_TONE: Record<string, BadgeTone> = { OPEN: 'orange', IN_PROGRESS: 'mint', DONE: 'green', CANCELLED: 'neutral' };
+export const MARKETING_TONE: Record<string, BadgeTone> = { DRAFT: 'neutral', IN_REVIEW: 'orange', APPROVED: 'mint', ACTIVE: 'green', PUBLISHING: 'mint', PUBLISHED: 'green', SENT: 'green', SENDING: 'mint', PAUSED: 'orange', FAILED: 'red', COMPLETED: 'neutral', CANCELLED: 'neutral', ARCHIVED: 'neutral' };

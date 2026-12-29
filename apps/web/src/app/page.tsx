@@ -64,10 +64,10 @@ export default async function HomePage() {
             <PropertyGrid items={recent.slice(0, 6)} />
           </>
         ) : (
-          <div className="grid items-center gap-8 rounded-[var(--radius-xl)] bg-primary px-6 py-12 text-on-primary md:grid-cols-[1.4fr_1fr] md:px-12">
+          <div className="grid items-center gap-8 rounded-[var(--radius-xl)] bg-brand px-6 py-12 text-white md:grid-cols-[1.4fr_1fr] md:px-12">
             <div>
               <p className="eyebrow !text-accent">Launching in Nairobi</p>
-              <h2 className="mt-3 text-3xl font-extrabold md:text-4xl">Our first homes are being reviewed.</h2>
+              <h2 className="mt-3 text-3xl font-extrabold md:text-4xl">No homes are listed yet.</h2>
               <p className="mt-3 max-w-xl text-white/80">Every listing on Dwell East is checked by our team before it goes live, so you won't find filler here. Create an account to save searches and be first to hear when homes in your area are listed.</p>
             </div>
             <div className="flex flex-wrap gap-3 md:justify-end">
@@ -111,7 +111,7 @@ export default async function HomePage() {
           <ol className="grid gap-4 md:grid-cols-3">
             {STEPS.map((s) => (
               <li key={s.n} className="card p-6">
-                <p className="font-heading text-sm font-bold text-accent">{s.n}</p>
+                <p className="font-heading text-sm font-bold text-secondary">{s.n}</p>
                 <h3 className="mt-3 text-lg font-bold">{s.title}</h3>
                 <p className="mt-2 text-[15px] text-muted">{s.body}</p>
               </li>
@@ -141,9 +141,9 @@ export default async function HomePage() {
       {/* Agents CTA + guides */}
       <section className="container-page mt-24 grid gap-6 md:grid-cols-2">
         <div className="rounded-[var(--radius-xl)] bg-accent-soft p-8 md:p-10">
-          <p className="eyebrow !text-[#7a4a17]">For agents & agencies</p>
+          <p className="eyebrow !text-accent-ink">For agents & agencies</p>
           <h2 className="mt-3 text-2xl font-extrabold md:text-3xl">A CRM built around real Nairobi viewings.</h2>
-          <p className="mt-3 text-[#5c4022]">Leads, viewing calendar, follow-ups and team routing in one workspace — on web and mobile.</p>
+          <p className="mt-3 text-accent-ink">Leads, viewing calendar, follow-ups and team routing in one workspace — on web and mobile.</p>
           <Link href="/for-agents" className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-on-primary">List with Dwell East</Link>
         </div>
         <div className="card p-8 md:p-10">

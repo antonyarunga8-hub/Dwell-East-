@@ -18,7 +18,7 @@ export function PropertyCard({ property: p, priority = false }: { property: Publ
           <div className="absolute left-3 top-3 flex gap-1.5">
             <span className="rounded-full bg-surface/95 px-2.5 py-1 text-xs font-semibold text-ink shadow-sm">{p.listingType === 'RENT' ? 'For rent' : 'For sale'}</span>
             {p.verification === 'VERIFIED' && <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-on-primary">Verified</span>}
-            {STATUS_LABEL[p.status] && <span className="rounded-full bg-ink/85 px-2.5 py-1 text-xs font-semibold text-white">{STATUS_LABEL[p.status]}</span>}
+            {STATUS_LABEL[p.status] && <span className="rounded-full bg-brand/90 px-2.5 py-1 text-xs font-semibold text-white">{STATUS_LABEL[p.status]}</span>}
           </div>
         </div>
         <div className="px-1 pt-3">

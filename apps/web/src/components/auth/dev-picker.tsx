@@ -24,7 +24,7 @@ export function DevPicker({ next }: { next: string }) {
   }
   return (
     <div className="rounded-2xl border-2 border-dashed border-warning/60 bg-accent-soft/40 p-5">
-      <p className="text-sm font-bold uppercase tracking-wide text-[#7a4a17]">Development sign-in</p>
+      <p className="text-sm font-bold uppercase tracking-wide text-accent-ink">Development sign-in</p>
       <p className="mt-1 text-sm text-muted">Firebase is not configured. Pick a test identity (fixtures, not real people).</p>
       <div className="mt-4 grid grid-cols-2 gap-2">
         {DEV.map(([uid, label]) => (

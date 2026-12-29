@@ -7,7 +7,7 @@ The schema lives in `packages/config/src/index.ts`; it is validated at startup a
 | `APP_ENV` | server | yes | development / test / staging / production |
 | `DATA_STORE` | server | yes | `memory` only works in development/test; `firestore` is enforced elsewhere |
 | `DEV_AUTH_ENABLED` | server | no | Refused outside development/test |
-| `NEXT_PUBLIC_DEV_AUTH` | web build | no | Shows the dev identity picker. **Never** set it for staging/production builds |
+| `NEXT_PUBLIC_DEV_AUTH` | web build | no | Shows the dev identity picker. **Never** set it for staging/production builds: with `APP_ENV` set to either, the build stops |
 | `NEXT_PUBLIC_SITE_URL` | web | yes (deployed) | Canonical URLs, sitemap, OG tags |
 | `NEXT_PUBLIC_FIREBASE_*` | web | yes (deployed) | Web app config from the Firebase console (public by design) |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | server secret | yes (deployed) | Service account; store in the host's secret manager |
@@ -21,6 +21,14 @@ The schema lives in `packages/config/src/index.ts`; it is validated at startup a
 | `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN` | server secret | for WhatsApp | Meta Cloud API |
 | `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | server secret | for WhatsApp webhooks | |
 | `EMAIL_PROVIDER`, `EMAIL_FROM`, `RESEND_API_KEY` | server | for email | `none` or `resend` |
+| `META_PAGE_ID`, `META_PAGE_ACCESS_TOKEN` | server secret | for Facebook | Page id and long-lived Page token |
+| `META_INSTAGRAM_ACCOUNT_ID` | server | for Instagram | Also needs the Page token |
+| `LINKEDIN_ORGANIZATION_ID`, `LINKEDIN_ACCESS_TOKEN` | server secret | for LinkedIn | Token expires; plan to renew it |
+| `YOUTUBE_CHANNEL_ID`, `YOUTUBE_API_KEY` | server secret | for YouTube totals | Key limited to the YouTube Data API |
+| `GOOGLE_REPORTING_CLIENT_EMAIL`, `GOOGLE_REPORTING_PRIVATE_KEY` | server secret | for Analytics and Search Console | Service account with read access only |
+| `GA4_PROPERTY_ID`, `SEARCH_CONSOLE_SITE_URL` | server | for Analytics / Search Console | |
+| `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`, `GOOGLE_ADS_REFRESH_TOKEN`, `GOOGLE_ADS_CUSTOMER_ID` | server secret | for Google Ads | OAuth client and an account that can see the ads |
+| `GOOGLE_ADS_LOGIN_CUSTOMER_ID`, `GOOGLE_ADS_DEVELOPER_TOKEN` | server secret | no | Manager account; token only if Google issued one |
 | `CRON_SECRET` | server secret | yes (deployed) | Bearer token for `/api/cron/*` |
 | `REVALIDATE_SECRET` | server secret | no | Reserved for external on-demand revalidation |
 | `CMS_PREVIEW_SECRET` | server secret | yes (deployed) | HMAC key for preview links (dev uses a random per-process key) |

@@ -1,3 +1,4 @@
+import type { CampaignType, PipelineStage } from './marketing-department';
 import type { TransitionMap } from './state-machine';
 
 // ---------------- Campaigns ----------------
@@ -33,6 +34,12 @@ export interface Campaign {
   ownerUid: string;
   approvedBy: string | null;
   reviewNote: string | null;
+  /** Missing on campaigns made before the pipeline existed: they start at the brief. */
+  type?: CampaignType;
+  stage?: PipelineStage;
+  pipelineDoneAt?: string | null;
+  /** Page made for this campaign in the CMS. */
+  landingPageId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -68,13 +75,14 @@ export function trackedPath(c: Pick<Campaign, 'code' | 'landingPath'>, channel: 
 }
 
 // ---------------- Social content calendar ----------------
-export const POST_STATUSES = ['DRAFT', 'IN_REVIEW', 'APPROVED', 'PUBLISHED', 'FAILED', 'CANCELLED'] as const;
+export const POST_STATUSES = ['DRAFT', 'IN_REVIEW', 'APPROVED', 'PUBLISHING', 'PUBLISHED', 'FAILED', 'CANCELLED'] as const;
 export type PostStatus = (typeof POST_STATUSES)[number];
 export const POST_TRANSITIONS: TransitionMap<PostStatus> = {
   DRAFT: ['IN_REVIEW', 'CANCELLED'],
   IN_REVIEW: ['APPROVED', 'DRAFT', 'CANCELLED'],
-  APPROVED: ['PUBLISHED', 'FAILED', 'DRAFT', 'CANCELLED'],
-  FAILED: ['APPROVED', 'CANCELLED'],
+  APPROVED: ['PUBLISHING', 'PUBLISHED', 'FAILED', 'DRAFT', 'CANCELLED'],
+  PUBLISHING: ['PUBLISHED', 'FAILED', 'APPROVED'],
+  FAILED: ['APPROVED', 'PUBLISHED', 'CANCELLED'],
   PUBLISHED: [],
   CANCELLED: ['DRAFT'],
 };
@@ -85,6 +93,7 @@ export const PLATFORM_TEXT_LIMITS: Record<SocialPlatform, number> = { FACEBOOK: 
 export const PLATFORM_HOSTS: Record<SocialPlatform, string[]> = {
   FACEBOOK: ['facebook.com', 'fb.watch'], INSTAGRAM: ['instagram.com'], TIKTOK: ['tiktok.com'], X: ['x.com', 'twitter.com'], LINKEDIN: ['linkedin.com'], YOUTUBE: ['youtube.com', 'youtu.be'],
 };
+export interface PostAsset { id: string; url: string; alt: string; mimeType: string }
 export interface MarketingPost {
   id: string;
   campaignId: string | null;
@@ -98,13 +107,23 @@ export interface MarketingPost {
   authorUid: string;
   approvedBy: string | null;
   reviewNote: string | null;
-  /** Proof of publication: the live URL on the platform. No publishing API is connected. */
+  assets?: PostAsset[];
+  /** The post this is a version of, for another platform. */
+  variantOf?: string | null;
+  /** AUTOMATIC only where a connected account can publish; everything else is posted by a person. */
+  publishMode?: 'MANUAL' | 'AUTOMATIC';
+  attempts?: number;
+  nextAttemptAt?: string | null;
+  /** Proof of publication: the live URL on the platform. */
   publishedUrl: string | null;
   publishedAt: string | null;
   dueNotifiedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
+/** The post's link with campaign tags, so its enquiries are credited to the post. */
+export const postPath = (p: Pick<MarketingPost, 'id' | 'linkPath' | 'platform'>, campaign: Campaign | null | undefined): string | null =>
+  !p.linkPath ? null : campaign ? trackedPath({ code: campaign.code, landingPath: p.linkPath }, p.platform, { content: p.id }) : p.linkPath;
 export function isPlatformUrl(platform: SocialPlatform, url: string): boolean {
   try {
     const u = new URL(url);

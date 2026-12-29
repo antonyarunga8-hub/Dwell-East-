@@ -448,4 +448,3 @@ describe('Automation settings', () => {
     expect((await automationOverview(h.ctx, admin)).rules.length).toBeGreaterThan(15);
   });
 });
-

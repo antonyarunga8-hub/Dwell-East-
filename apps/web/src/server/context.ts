@@ -4,6 +4,7 @@ import type { DarajaGateway } from './integrations/daraja';
 import type { WhatsAppGateway } from './integrations/whatsapp';
 import type { EmailGateway } from './integrations/email';
 import type { PushGateway } from './integrations/push';
+import type { MarketingConnectors } from './integrations/marketing';
 import type { BlobStore } from './integrations/blob';
 
 /**
@@ -19,6 +20,8 @@ export interface ServiceContext {
     whatsapp: WhatsAppGateway | null;
     email: EmailGateway | null;
     push: PushGateway | null;
+    /** Only the connections whose settings are present. */
+    marketing: MarketingConnectors;
   };
   /** Uploaded image storage; null when not configured (uploads then fail with INTEGRATION_UNAVAILABLE). */
   blobs: BlobStore | null;
