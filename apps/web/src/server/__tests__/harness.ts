@@ -36,7 +36,7 @@ export function makeHarness(envOverrides: Record<string, string> = {}) {
     store,
     env,
     now: () => now,
-    integrations: { daraja, whatsapp: null, email: null, push: null, marketing: {} },
+    integrations: { daraja, whatsapp: null, email: null, push: null, marketing: {}, ai: null },
     blobs: new MemoryBlobStore('http://localhost:3000'),
     deleteIdentity: null,
     revalidate: (tags) => revalidated.push(...tags),

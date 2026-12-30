@@ -1,4 +1,4 @@
-"""One-off generator used to scaffold apps/web/src/app/api route handlers. Kept for reference; files are hand-maintained after generation."""
+"""One-off generator used to scaffold apps/web/src/app/api route handlers. Kept for reference; files are hand-maintained after generation, so it never replaces one that exists."""
 import os, sys
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..', 'apps', 'web', 'src', 'app', 'api')
@@ -503,9 +503,13 @@ export async function POST(req: Request) {
 }
 """
 
+written = 0
 for path, body in R.items():
     full = os.path.join(ROOT, path)
+    if os.path.exists(full):
+        continue
+    written += 1
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, 'w', newline='\n') as f:
         f.write(body)
-print(len(R), 'route files written')
+print(written, 'route files written;', len(R) - written, 'already exist and were left alone')

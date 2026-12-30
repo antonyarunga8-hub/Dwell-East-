@@ -1,6 +1,6 @@
 'use client';
 
-import type { JobDefinition, JobHealth, JobName, JobRun, JobState } from '@dwell-east/domain';
+import { JOB_ENGINE, type JobDefinition, type JobHealth, type JobName, type JobRun, type JobState } from '@dwell-east/domain';
 import { DataState, PageHeader } from '@/components/layout/portal';
 import { Badge, Button } from '@/components/ui';
 import { useSession } from '@/lib/session';
@@ -22,6 +22,7 @@ export default function JobsPage() {
       <DataState state={state}>{(d) => (
         <>
           {!d.schedulerReady && <p className="mb-5 rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent-ink">CRON_SECRET is not set on this server, so no scheduler can start these jobs. You can still run them by hand.</p>}
+          <details className="card mb-5 p-5 text-sm"><summary className="cursor-pointer font-semibold">How every job runs</summary><dl className="mt-3 grid gap-3 sm:grid-cols-2">{[['Schedule', `${JOB_ENGINE.schedule} (${JOB_ENGINE.timeZone})`], ['Who may start it', JOB_ENGINE.signIn], ['By hand', JOB_ENGINE.byHand], ['Time limit', JOB_ENGINE.timeout], ['Who is told', JOB_ENGINE.alerts]].map(([k, v]) => <div key={k}><dt className="font-semibold">{k}</dt><dd className="text-muted">{v}</dd></div>)}</dl></details>
           <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">{d.jobs.map((j) => { const [text, tone] = HEALTH[j.health]; const s = j.state; return (
             <li key={j.id} className="card min-w-0 p-5">
               <div className="flex flex-wrap items-start justify-between gap-2"><h2 className="font-bold">{j.name}</h2><Badge tone={tone}>{text}</Badge></div>

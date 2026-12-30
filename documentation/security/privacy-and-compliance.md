@@ -28,4 +28,5 @@
 | Safaricom (Daraja) | Phone number, amount | M-Pesa payments |
 | Meta (WhatsApp Cloud API) | Phone number, templated message | Notifications (opt-in) |
 | Resend (proposed) | Email, message | Transactional email |
+| Anthropic, or another AI provider (off) | Marketing records and what staff type. No lead names, messages, email addresses or phone numbers | Marketing drafts. Needs a data-processing agreement and a transfer assessment. The default model needs [30 days of storage at Anthropic](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention). The assistant cannot be switched on until an owner records approval of the provider's terms. Customer data must not be used for training: confirm this in the contract |
 | Expo (push service) → FCM / APNs | Push token, message | Mobile notifications |

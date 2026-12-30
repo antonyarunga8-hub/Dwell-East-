@@ -12,6 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@dwell-east/api-client": "workspace:*",
     "@dwell-east/config": "workspace:*",
     "@dwell-east/contracts": "workspace:*",

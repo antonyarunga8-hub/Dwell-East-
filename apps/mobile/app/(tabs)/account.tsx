@@ -24,6 +24,7 @@ function Account() {
       <P muted>{me?.profile.email}</P>
       <View style={{ marginTop: 12 }}>
         {can('lead:read:own') && <><Row href="/agent" label="My leads (agent)" /><Row href="/agent/viewings" label="Customer viewings (agent)" /><Row href="/agent/tasks" label="Tasks (agent)" /></>}
+        {can('marketing:work') && <Row href="/marketing" label="Marketing" />}
         <Row href="/account/enquiries" label="Enquiries" />
         <Row href="/account/viewings" label="Viewings" />
         <Row href="/account/payments" label="Payments" />

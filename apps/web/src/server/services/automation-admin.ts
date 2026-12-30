@@ -15,7 +15,8 @@ export async function automationOverview(ctx: ServiceContext, actor: Actor) {
     automationPause(ctx),
     ctx.store.count(COLLECTIONS.domainEvents, [['dispatched', '==', false]]),
   ]);
-  return { rules, problems, pause: pause?.paused ? pause : null, waiting };
+  const latest = await Promise.all(rules.map((r) => ctx.store.query<AutomationExecution>(COLLECTIONS.automationExecutions, { where: [['ruleId', '==', r.id]], orderBy: [['updatedAt', 'desc']], limit: 1 })));
+  return { rules, problems, pause: pause?.paused ? pause : null, waiting, last: Object.fromEntries(latest.flat().map((x) => [x.ruleId, x])) };
 }
 
 /** What automation has actually done, newest first. */

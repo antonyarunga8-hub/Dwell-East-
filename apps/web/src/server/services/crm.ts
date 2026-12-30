@@ -1,7 +1,7 @@
 import {
   DomainError, LEAD_TRANSITIONS, assertTransition, leadDedupKey, scoreLead, routeLead, isLeadOverdue, OPEN_LEAD_STAGES, isTaskOverdue,
   type Actor, type Agent, type Agency, type CrmActivity, type CrmTask, type Enquiry, type Lead, type LeadAssignment, type LeadSource,
-  type LeadStage, type LostReason, type Property, type UserProfile, type Viewing, type RoutingCandidate, type DomainEvent,
+  type LeadStage, type LostReason, type NicheId, type Property, type UserProfile, type Viewing, type RoutingCandidate, type DomainEvent,
 } from '@dwell-east/domain';
 import { canAssignLead, canReadLead, canUpdateLead, canManageTask, hasPermission, requirePermission } from '@dwell-east/permissions';
 import type { EnquiryInput, manualLeadSchema, z } from '@dwell-east/validation';
@@ -195,6 +195,19 @@ export async function getLeadDetail(ctx: ServiceContext, actor: Actor, id: strin
     ctx.store.query<LeadAssignment>(COLLECTIONS.leadAssignments, { where: [['leadId', '==', id]], orderBy: [['at', 'desc']], limit: 50 }),
   ]);
   return { lead, activities, tasks, viewings, properties: properties.map(toPublicProperty), assignmentHistory: assignments.map(({ toAgentId, fromAgentId, reason, at }) => ({ toAgentId, fromAgentId, reason, at })) };
+}
+
+/** Staff say which audience a lead belongs to. The app suggests, by fixed rules, but never decides. */
+export async function setLeadNiche(ctx: ServiceContext, actor: Actor, id: string, niche: NicheId | null) {
+  await loadLeadFor(ctx, actor, id, 'update');
+  return ctx.store.transaction(async (tx) => {
+    const l = (await tx.get<Lead>(COLLECTIONS.leads, id))!;
+    const now = ctx.now().toISOString();
+    const next: Lead = { ...l, niche, nicheSetBy: niche ? actor.uid : null, nicheSetAt: niche ? now : null, updatedAt: now };
+    tx.set(COLLECTIONS.leads, id, next);
+    auditTx(tx, auditEntry(ctx, actor, 'lead.niche_changed', { kind: 'lead', id }, { before: { niche: l.niche ?? null }, after: { niche }, agencyId: l.agencyId }));
+    return next;
+  });
 }
 
 /** Stage change. Internal stage moves for viewings are made by the viewing service with `system` semantics. */

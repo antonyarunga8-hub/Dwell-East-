@@ -1,0 +1,158 @@
+name: Mobile builds
+
+# Started by hand only, from the Actions tab. It builds test versions, runs them on a simulated phone and keeps
+# screenshots. It holds no signing keys and cannot send anything to Apple or Google. Store builds use EAS (see
+# documentation/deployment/mobile-builds.md).
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: What to build
+        type: choice
+        options: [both, ios, android]
+        default: both
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  EXPO_NO_TELEMETRY: '1'
+  NEXT_TELEMETRY_DISABLED: '1'
+  APP_VARIANT: emulator
+  BUILD_NUMBER: ${{ github.run_number }}
+  # The app talks to an empty copy of the website that runs on the same machine.
+  EXPO_PUBLIC_API_BASE_URL: http://localhost:3000
+  APP_ENV: test
+  DATA_STORE: memory
+  DEV_AUTH_ENABLED: 'true'
+  NEXT_PUBLIC_DEV_AUTH: 'true'
+  NEXT_PUBLIC_SITE_URL: http://localhost:3000
+  MAESTRO_VERSION: 2.14.0
+  MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+  MAESTRO_CLI_NO_ANALYTICS: '1'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - name: Install, and fail if the lockfile is out of date
+        run: pnpm install --frozen-lockfile
+      - name: Check the app configuration
+        run: pnpm --filter @dwell-east/mobile exec expo config --type prebuild
+      - name: Check package versions against this Expo version
+        run: pnpm --filter @dwell-east/mobile exec expo install --check
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  ios:
+    needs: check
+    if: inputs.platform != 'android'
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      SIMULATOR: iPhone 17
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - uses: actions/setup-java@v5 # Maestro needs Java
+        with: { distribution: temurin, java-version: 17 }
+      - run: pnpm install --frozen-lockfile
+      - name: Check Xcode is new enough (26.4 or later)
+        run: |
+          xcodebuild -version
+          v=$(xcodebuild -version | awk 'NR==1{print $2}')
+          [ "$(printf '26.4\n%s\n' "$v" | sort -V | head -1)" = 26.4 ]
+      - name: Choose one simulator, on the newest iOS that has it
+        run: |
+          id=$(xcrun simctl list devices available -j | node -e 'const d = JSON.parse(require("fs").readFileSync(0, "utf8")).devices; const v = (k) => Number((/iOS-(\d+)-(\d+)/.exec(k) ?? [0, 0, 0]).slice(1).map((n) => String(n).padStart(3, "0")).join("")); const [os, list] = Object.entries(d).filter(([k, l]) => v(k) && l.some((x) => x.name === process.env.SIMULATOR)).sort((a, b) => v(b[0]) - v(a[0]))[0] ?? []; if (!os) { console.error("No " + process.env.SIMULATOR + " on this machine"); process.exit(1); } console.error(os); console.log(list.find((x) => x.name === process.env.SIMULATOR).udid)')
+          echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
+      - name: Make the native project
+        run: pnpm --filter @dwell-east/mobile exec expo prebuild --platform ios --clean
+      - name: Build for the simulator, without signing
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          workspace=$(ls -d *.xcworkspace)
+          xcodebuild -workspace "$workspace" -scheme "${workspace%.xcworkspace}" -configuration Release -sdk iphonesimulator \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build \
+            > "$RUNNER_TEMP/out/build.log" 2>&1 || { tail -80 "$RUNNER_TEMP/out/build.log"; exit 1; }
+          app=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app)
+          ditto -c -k --keepParent "$app" "$RUNNER_TEMP/out/dwell-east-simulator.zip"
+          echo "APP=$app" >> "$GITHUB_ENV"
+      - name: Record what was built
+        run: node infrastructure/scripts/mobile-build-info.mjs ios "$RUNNER_TEMP/out"
+      - name: Start an empty copy of the website
+        run: bash infrastructure/scripts/mobile-test-server.sh
+      - name: Run the app and take screenshots
+        run: |
+          xcrun simctl boot "$SIMULATOR_ID" || true
+          xcrun simctl bootstatus "$SIMULATOR_ID" -b
+          xcrun simctl install "$SIMULATOR_ID" "$APP"
+          bash infrastructure/scripts/mobile-screens.sh "$RUNNER_TEMP/out/screens"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-simulator-${{ github.run_number }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  android:
+    needs: check
+    if: inputs.platform != 'ios'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      EMULATOR: Android 15 (API 35), Pixel 7 profile
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - run: pnpm install --frozen-lockfile
+      - name: Make the native project
+        run: pnpm --filter @dwell-east/mobile exec expo prebuild --platform android --clean
+      - name: Build an APK for the emulator
+        working-directory: apps/mobile/android
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon > "$RUNNER_TEMP/out/build.log" 2>&1 || { tail -80 "$RUNNER_TEMP/out/build.log"; exit 1; }
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/out/dwell-east-emulator.apk"
+      - name: Record what was built
+        run: node infrastructure/scripts/mobile-build-info.mjs android "$RUNNER_TEMP/out"
+      - name: Start an empty copy of the website
+        run: bash infrastructure/scripts/mobile-test-server.sh
+      - name: Let the emulator use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the app and take screenshots
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_7
+          script: |
+            adb reverse tcp:3000 tcp:3000
+            adb install "$RUNNER_TEMP/out/dwell-east-emulator.apk"
+            bash infrastructure/scripts/mobile-screens.sh "$RUNNER_TEMP/out/screens"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-emulator-${{ github.run_number }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30

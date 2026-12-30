@@ -1,4 +1,5 @@
 import type { ExpoConfig, ConfigContext } from 'expo/config';
+import { withAndroidManifest, type ConfigPlugin } from 'expo/config-plugins';
 
 /**
  * App identifiers below are proposals pending client confirmation (they become permanent once published to the
@@ -6,8 +7,17 @@ import type { ExpoConfig, ConfigContext } from 'expo/config';
  */
 const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL ?? '';
 const host = SITE_URL ? new URL(SITE_URL).host : null;
+/** Set by the build workflow. EAS keeps its own build numbers (see eas.json). */
+const BUILD = Number(process.env.BUILD_NUMBER ?? '1');
+if (!Number.isInteger(BUILD) || BUILD < 1) throw new Error('BUILD_NUMBER must be a whole number above zero');
+/** Emulator test builds talk to a server on the build machine over plain HTTP. Never set for a build people install. */
+const withLocalHttp: ConfigPlugin = (config) => withAndroidManifest(config, (c) => {
+  const app = c.modResults.manifest.application?.[0];
+  if (app) app.$['android:usesCleartextTraffic'] = 'true';
+  return c;
+});
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
+export default ({ config }: ConfigContext): ExpoConfig => (process.env.APP_VARIANT === 'emulator' ? withLocalHttp : (c: ExpoConfig) => c)({
   ...config,
   name: 'Dwell East',
   slug: 'dwell-east',
@@ -21,13 +31,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     bundleIdentifier: 'com.dwelleast.app',
     supportsTablet: true,
-    buildNumber: '1',
+    buildNumber: String(BUILD),
     ...(host ? { associatedDomains: [`applinks:${host}`] } : {}),
     infoPlist: { ITSAppUsesNonExemptEncryption: false },
   },
   android: {
     package: 'com.dwelleast.app',
-    versionCode: 1,
+    versionCode: BUILD,
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#164E45' },
     permissions: ['POST_NOTIFICATIONS'],
     ...(host

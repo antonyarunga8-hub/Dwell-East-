@@ -18,11 +18,11 @@ Mobile: see [`documentation/deployment/mobile-builds.md`](documentation/deployme
 | Path | Purpose |
 |---|---|
 | `apps/web` | Next.js 16 App Router: marketplace, portals, CMS, admin and the REST API (`/api/v1`) |
-| `apps/mobile` | Expo SDK 58 / React Native app for customers and agents |
+| `apps/mobile` | Expo SDK 58 / React Native app for customers, agents and the marketing team |
 | `packages/*` | Shared domain, permissions, validation, contracts, API client, config, design tokens, utilities |
 | `infrastructure/firebase` | Firestore and Storage rules, indexes, emulator config, rules tests |
-| `infrastructure/scripts` | Route-handler generator, app-icon generator |
-| `documentation/` | Architecture, ADRs, database, API, security, payments, deployment, testing |
+| `infrastructure/scripts` | Mobile build and icon scripts, CI summary |
+| `documentation/` | Architecture, ADRs, database, API, marketing plan, security, payments, deployment, testing |
 
 ## Commands
 | Command | Purpose |

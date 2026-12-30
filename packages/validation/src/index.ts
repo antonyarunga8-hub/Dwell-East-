@@ -4,6 +4,7 @@ import {
   TASK_TYPES, TASK_PRIORITIES, TASK_STATUSES, ACTIVITY_TYPES, CMS_DOCUMENT_TYPES, PAYMENT_PURPOSES, ROLES, isSafeHref,
   SOURCING_CHANNELS, SOURCING_CONTACT_ROLES, SOURCING_CHECKS, SOURCING_LOST_REASONS, SOURCING_STAGES, NOTIFICATION_CHANNELS,
   CAMPAIGN_OBJECTIVES, MARKETING_CHANNELS, SOCIAL_PLATFORMS, PLATFORM_TEXT_LIMITS, CAMPAIGN_TYPES, PIPELINE_STAGES, MARKETING_RESPONSIBILITY_KEYS, MARKETING_TASK_STATUSES,
+  AI_TASK_KEYS, ASSET_KINDS, COMMENT_SUBJECTS, CONTENT_FORMATS, DEFAULT_AUTOMATION_RULES, EVIDENCE_QUALITY, EVIDENCE_SOURCES, NICHE_FIELD_KEYS, NICHE_IDS, NICHE_STATUSES, STATEMENT_KINDS, isMonday, type NicheField,
 } from '@dwell-east/domain';
 import { normaliseKenyanMsisdn } from '@dwell-east/utilities';
 
@@ -322,15 +323,25 @@ export const campaignActionSchema = z.discriminatedUnion('action', [
   ...reviewActionSchema.options, z.object({ action: z.literal('ACTIVATE') }), z.object({ action: z.literal('PAUSE') }), z.object({ action: z.literal('COMPLETE') }), z.object({ action: z.literal('ARCHIVE') }),
 ]);
 export const campaignSpendSchema = z.object({ channel: z.enum(MARKETING_CHANNELS), amount: z.number().min(-1_000_000_000).max(1_000_000_000).refine((n) => n !== 0, 'Enter an amount'), spentOn: z.iso.date(), reference: trimmed(3, 120) });
+const nicheId = z.enum(NICHE_IDS);
+const lines = (max: number, length: number) => z.array(trimmed(1, length)).max(max).default([]);
+export const contentBriefSchema = z.object({
+  objective: trimmed(0, 500).default(''), audience: trimmed(0, 500).default(''), cta: trimmed(0, 200).default(''), hashtags: z.array(z.string().trim().regex(/^[\p{L}\p{N}_]{2,50}$/u, 'Letters and numbers only, without #')).max(30).default([]),
+  visual: trimmed(0, 2000).default(''), script: lines(30, 1000), assetsNeeded: lines(20, 300), altText: trimmed(0, 500).default(''), measurement: trimmed(0, 500).default(''),
+  sources: z.array(z.object({ title: trimmed(2, 200), url: z.url({ protocol: /^https?$/ }).max(500).nullable().default(null), checkedOn: z.iso.date() })).max(20).default([]),
+});
 export const postInputSchema = z.object({
   campaignId: id.nullable().default(null), platform: z.enum(SOCIAL_PLATFORMS), title: trimmed(3, 140), text: trimmed(1, 5000), linkPath: sitePath.nullable().default(null),
   scheduledFor: z.iso.datetime({ offset: true }), assigneeUid: id.optional(),
-  assetIds: z.array(id).max(4).default([]), variantOf: id.nullable().default(null), publishMode: z.enum(['MANUAL', 'AUTOMATIC']).default('MANUAL'),
+  assetIds: z.array(id).max(10).default([]), variantOf: id.nullable().default(null), publishMode: z.enum(['MANUAL', 'AUTOMATIC']).default('MANUAL'),
+  // Left out: keep what the post already has.
+  niche: nicheId.nullable().optional(), format: z.enum(CONTENT_FORMATS).optional(), brief: contentBriefSchema.nullable().optional(), propertyId: id.nullable().optional(), dependsOnId: id.nullable().optional(),
 }).refine((v) => v.text.length <= PLATFORM_TEXT_LIMITS[v.platform], { message: 'This text is too long for the chosen platform', path: ['text'] });
 export const postActionSchema = z.discriminatedUnion('action', [
   ...reviewActionSchema.options, z.object({ action: z.literal('MARK_PUBLISHED'), url: z.url().max(500) }), z.object({ action: z.literal('MARK_FAILED'), note: trimmed(3, 1000) }), z.object({ action: z.literal('RETRY') }), z.object({ action: z.literal('CANCEL') }),
-  z.object({ action: z.literal('RESCHEDULE'), scheduledFor: z.iso.datetime({ offset: true }) }),
+  z.object({ action: z.literal('RESCHEDULE'), scheduledFor: z.iso.datetime({ offset: true }) }), z.object({ action: z.literal('ARCHIVE') }),
 ]);
+export const postRepeatSchema = z.object({ every: z.enum(['WEEK', 'TWO_WEEKS', 'FOUR_WEEKS']), times: z.number().int().min(1).max(12) });
 export const pipelineActionSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('FINISH'), stage: z.enum(PIPELINE_STAGES), record: trimmed(10, 5000) }),
   z.object({ action: z.literal('SEND_BACK'), stage: z.enum(PIPELINE_STAGES), toStage: z.enum(PIPELINE_STAGES), record: trimmed(5, 2000) }),
@@ -338,8 +349,9 @@ export const pipelineActionSchema = z.discriminatedUnion('action', [
 export const marketingTaskInputSchema = z.object({
   title: trimmed(3, 200), notes: trimmed(1, 4000).nullable().default(null), campaignId: id.nullable().default(null), responsibility: z.enum(MARKETING_RESPONSIBILITY_KEYS).nullable().default(null),
   assigneeUid: id.nullable().default(null), priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).default('MEDIUM'), dueAt: z.iso.datetime({ offset: true }),
+  dependsOn: z.array(id).max(10).default([]), assetIds: z.array(id).max(10).default([]), deliverable: trimmed(3, 500).nullable().default(null),
 });
-export const marketingTaskUpdateSchema = z.object({ status: z.enum(MARKETING_TASK_STATUSES), assigneeUid: id.nullable(), dueAt: z.iso.datetime({ offset: true }) }).partial().refine((v) => Object.keys(v).length > 0, 'Nothing to change');
+export const marketingTaskUpdateSchema = z.object({ status: z.enum(MARKETING_TASK_STATUSES), assigneeUid: id.nullable(), dueAt: z.iso.datetime({ offset: true }), dependsOn: z.array(id).max(10), assetIds: z.array(id).max(10) }).partial().refine((v) => Object.keys(v).length > 0, 'Nothing to change');
 export const responsibilitySchema = z.object({ assigneeUids: z.array(id).max(10) });
 export const automationPauseSchema = z.object({ paused: z.boolean(), reason: trimmed(3, 300).nullable().default(null) }).refine((v) => !v.paused || !!v.reason, { message: 'Say why automation is being paused', path: ['reason'] });
 export const marketingEmailInputSchema = z.object({
@@ -347,6 +359,46 @@ export const marketingEmailInputSchema = z.object({
   segment: z.object({ kind: z.enum(['ALL_OPTED_IN', 'SAVED_SEARCH']), listingType: z.enum(LISTING_TYPES).nullable().default(null), locationSlug: z.string().max(80).nullable().default(null) }),
 });
 export const marketingEmailActionSchema = z.discriminatedUnion('action', [...reviewActionSchema.options, z.object({ action: z.literal('SEND') }), z.object({ action: z.literal('CANCEL') })]);
+
+// ---------------- Marketing: plan, niches, studio, assistant ----------------
+export const planLoadSchema = z.object({ month: z.enum(['m1', 'm2', 'm3']), startsOn: z.iso.date().refine(isMonday, 'The plan starts on a Monday').optional() });
+export const listingPostSchema = z.object({ propertyId: id, campaignId: id.nullable().default(null), platforms: z.array(z.enum(SOCIAL_PLATFORMS)).min(1, 'Choose at least one platform').max(7), scheduledFor: z.iso.datetime({ offset: true }), taskId: id.nullable().default(null) });
+export const nicheUpdateSchema = z.object({ status: z.enum(NICHE_STATUSES), priority: z.enum(['PRIMARY', 'SECONDARY']).nullable() }).partial();
+/** Staff may not label their own words as AI output. */
+export const nicheStatementSchema = z.object({ id: id.optional(), field: z.enum(NICHE_FIELD_KEYS as [NicheField, ...NicheField[]]), text: trimmed(3, 600), kind: z.enum(['VERIFIED_FACT', 'USER_PROVIDED', 'HYPOTHESIS', 'MISSING']), evidenceIds: z.array(id).max(20).default([]) })
+  .refine((v) => v.kind !== 'VERIFIED_FACT' || v.evidenceIds.length > 0, { message: 'A verified fact needs at least one piece of evidence', path: ['evidenceIds'] });
+/** Our own figures are counted by the server and never typed in, so OWN_RECORDS is not accepted here. */
+export const nicheEvidenceSchema = z.object({ source: z.enum(EVIDENCE_SOURCES).exclude(['OWN_RECORDS']), title: trimmed(3, 200), url: z.url({ protocol: /^https?$/ }).max(500).nullable().default(null), finding: trimmed(10, 2000), quality: z.enum(EVIDENCE_QUALITY), observedOn: z.iso.date() })
+  .refine((v) => v.url || v.source === 'INTERVIEW', { message: 'Add a link to the source', path: ['url'] });
+export const leadNicheSchema = z.object({ niche: nicheId.nullable() });
+export const brandSchema = z.object({ voice: trimmed(10, 2000), messages: lines(20, 300), ctas: lines(20, 80), avoid: lines(40, 300), hashtags: contentBriefSchema.shape.hashtags, usageRules: lines(30, 300), logoAssetIds: z.array(id).max(10).default([]) });
+export const assetRecordSchema = z.object({
+  kind: z.enum(ASSET_KINDS), source: trimmed(3, 300), usageRights: trimmed(3, 500), usageEndsOn: z.iso.date().nullable().default(null), aiGenerated: z.boolean(), campaignId: id.nullable().default(null),
+  platforms: z.array(z.enum(SOCIAL_PLATFORMS)).max(7).default([]), locationSlug: z.string().max(80).nullable().default(null), madeOn: z.iso.date().nullable().default(null), alt: trimmed(3, 300),
+}).refine((v) => !(v.aiGenerated && (v.kind === 'PROPERTY_PHOTO' || v.kind === 'LOCATION_PHOTO')), { message: 'An AI-made image cannot be recorded as a photo of a real place', path: ['kind'] });
+export const marketingCommentSchema = z.object({ subjectKind: z.enum(COMMENT_SUBJECTS), subjectId: id, body: trimmed(1, 2000) });
+export const aiRequestSchema = z.object({
+  /** Made by the client, so that a repeated click never pays twice. */
+  requestId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/), task: z.enum(AI_TASK_KEYS), instructions: trimmed(0, 4000).default(''), niche: nicheId.nullable().default(null), campaignId: id.nullable().default(null), propertyId: id.nullable().default(null),
+  platforms: z.array(z.enum(SOCIAL_PLATFORMS)).max(7).default([]),
+}).refine((v) => v.task !== 'QUESTION' || v.instructions.length >= 5, { message: 'Type your question', path: ['instructions'] })
+  .refine((v) => v.task !== 'PROPERTY_POST' || v.propertyId, { message: 'Choose a listing', path: ['propertyId'] })
+  .refine((v) => v.task !== 'NICHE_RESEARCH' || v.niche, { message: 'Choose a niche', path: ['niche'] })
+  .refine((v) => !['SOCIAL_POST', 'VIDEO_SCRIPT', 'PROPERTY_POST'].includes(v.task) || v.platforms.length > 0, { message: 'Choose at least one platform', path: ['platforms'] });
+export const aiUseSchema = z.object({ kind: z.enum(['draft', 'action']), index: z.number().int().min(0).max(50), scheduledFor: z.iso.datetime({ offset: true }).optional() });
+export const aiSettingsSchema = z.object({ enabled: z.boolean(), monthlyLimitUsd: z.number().min(0).max(5000), dailyRunsPerPerson: z.number().int().min(1).max(200), keepDays: z.number().int().min(7).max(365), dataTermsApproved: z.boolean().default(false) })
+  .refine((v) => !v.enabled || v.monthlyLimitUsd > 0, { message: 'Set a monthly limit above zero before switching it on', path: ['monthlyLimitUsd'] })
+  .refine((v) => !v.enabled || v.dataTermsApproved, { message: 'Approve the provider’s data terms before switching it on', path: ['dataTermsApproved'] });
+/** What the assistant must return. Its answer is thrown away unless it fits. */
+export const aiOutputSchema = z.object({
+  summary: z.string().min(1).max(4000),
+  statements: z.array(z.object({ kind: z.enum(STATEMENT_KINDS), text: z.string().min(1).max(1500), sourceIds: z.array(z.string().max(120)).max(10) })).max(60),
+  drafts: z.array(z.object({ platform: z.enum([...SOCIAL_PLATFORMS, 'EMAIL']), title: z.string().min(3).max(140), text: z.string().min(1).max(20_000), cta: z.string().max(200), hashtags: z.array(z.string().max(51)).max(30), visual: z.string().max(2000), script: z.array(z.string().max(1000)).max(30), altText: z.string().max(500) })).max(8),
+  actions: z.array(z.discriminatedUnion('type', [
+    z.object({ type: z.literal('CREATE_TASK'), title: z.string().min(3).max(200), notes: z.string().max(3000), responsibility: z.enum(MARKETING_RESPONSIBILITY_KEYS), dueInDays: z.number().int().min(0).max(90) }),
+    z.object({ type: z.literal('SET_RULE'), ruleId: z.enum(DEFAULT_AUTOMATION_RULES.map((r) => r.id) as [string, ...string[]]), enabled: z.boolean(), reason: z.string().min(3).max(1000) }),
+  ])).max(12),
+});
 
 export type AttributionInput = z.infer<typeof attributionSchema>;
 export type ManualLeadBody = z.input<typeof manualLeadSchema>;

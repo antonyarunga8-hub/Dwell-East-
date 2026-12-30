@@ -5,7 +5,8 @@ apps/
   web/        Next.js 16 App Router: public marketplace, portals (account, agent, agency, admin, CMS), REST API /api/v1
   mobile/     Expo SDK 58 + Expo Router: native Android/iOS app (customer + agent), same API
 packages/
-  domain/         Entities, state machines (property, lead, viewing, payment, CMS), lead scoring/routing, automation rules
+  domain/         Entities, state machines (property, lead, viewing, payment, CMS), lead scoring/routing, automation rules,
+                  90-day plan, niches, marketing roles, AI task and answer rules
   permissions/    Roles → permissions, resource-level policies (own / agency / any)
   validation/     Zod schemas shared by API, web forms and mobile
   contracts/      API response/DTO types (public views never expose private fields)

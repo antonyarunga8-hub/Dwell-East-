@@ -1,6 +1,6 @@
 # Delivery matrix
 
-Rows 32 to 41 updated 2026-12-29; the rest date from 2026-12-23. **`IMPLEMENTATION_REGISTER.md` is the live status.** Workflow-level detail: `WORKFLOW_AUDIT.md`.
+Rows 32 to 46 updated 2026-12-29; the rest date from 2026-12-23. **`IMPLEMENTATION_REGISTER.md` is the live status.** Workflow-level detail: `WORKFLOW_AUDIT.md`.
 
 Status definitions:
 - **TESTED** means automated tests covering the feature were executed on 2026-12-23 and passed (see `TEST_RESULTS.md`).
@@ -51,3 +51,8 @@ Status definitions:
 | 39 | Marketing department, pipeline, attribution, content calendar | TESTED (2026-12-29) | Publishing to Facebook, Instagram and LinkedIn and reading Google figures are built but **BLOCKED** until accounts exist; TikTok and X are posted by hand |
 | 40 | Marketing email | TESTED with a fake provider; **BLOCKED** live | Email provider and domain |
 | 41 | Commission records, performance, automation settings | TESTED (service, 2026-12-29) | See the register |
+| 42 | 90-day plan, niches, scheduler, brand rules, role manual | TESTED (2026-12-29) | See the register |
+| 43 | AI marketing assistant | TESTED with a fake provider; **BLOCKED** live | Provider key, monthly limit, data terms |
+| 44 | Marketing on mobile | IMPLEMENTED | Typecheck and bundles only; never run on a device |
+| 45 | Cloud test builds for iOS and Android | IMPLEMENTED | Workflow never run: it needs to be on `main` |
+| 46 | 31 automation rules checked one by one | TESTED (2026-12-29) | `testing/automation-rule-evidence.md` |

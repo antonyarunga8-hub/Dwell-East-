@@ -20,6 +20,8 @@ export const PERMISSIONS = [
   'sourcing:work', 'sourcing:read:any', 'sourcing:assign', 'sourcing:approve',
   // Marketing (platform team)
   'marketing:work', 'marketing:approve', 'marketing:report',
+  // Marketing assistant: use it; switch it on and set its spending limit
+  'ai:use', 'ai:configure',
   // CMS
   'cms:edit', 'cms:review', 'cms:publish', 'cms:media', 'cms:redirects', 'cms:settings',
   // Admin
@@ -40,14 +42,14 @@ const CONTENT_EDITOR: Permission[] = [...CUSTOMER, 'cms:edit', 'cms:media'];
 const CONTENT_PUBLISHER: Permission[] = [...CONTENT_EDITOR, 'cms:review', 'cms:publish', 'cms:redirects'];
 const SOURCING_OFFICER: Permission[] = [...CUSTOMER, 'sourcing:work'];
 const SOURCING_MANAGER: Permission[] = [...SOURCING_OFFICER, 'sourcing:read:any', 'sourcing:assign', 'sourcing:approve'];
-const MARKETING_SPECIALIST: Permission[] = [...CONTENT_EDITOR, 'marketing:work', 'marketing:report'];
-const MARKETING_MANAGER: Permission[] = [...CONTENT_PUBLISHER, 'marketing:work', 'marketing:report', 'marketing:approve'];
+const MARKETING_SPECIALIST: Permission[] = [...CONTENT_EDITOR, 'marketing:work', 'marketing:report', 'ai:use'];
+const MARKETING_MANAGER: Permission[] = [...CONTENT_PUBLISHER, 'marketing:work', 'marketing:report', 'marketing:approve', 'ai:use'];
 const PLATFORM_ADMIN: Permission[] = [
   ...AGENCY_ADMIN, ...SOURCING_MANAGER, ...MARKETING_MANAGER, 'commission:manage:any', 'property:update:any', 'property:moderate', 'property:feature', 'property:status:any',
   'lead:read:any', 'lead:update:any', 'lead:assign:any', 'viewing:manage:any', 'crm:configure', 'agency:approve',
   'user:read', 'user:manage', 'payment:read:any', 'payment:reconcile', 'audit:read', 'reports:platform', 'notification:monitor', 'support:manage', 'cms:settings',
 ];
-const SUPER_ADMIN: Permission[] = [...PLATFORM_ADMIN, 'role:assign', 'settings:manage', 'integrations:manage'];
+const SUPER_ADMIN: Permission[] = [...PLATFORM_ADMIN, 'role:assign', 'settings:manage', 'integrations:manage', 'ai:configure'];
 
 export const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
   CUSTOMER: new Set(CUSTOMER),

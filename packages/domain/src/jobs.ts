@@ -1,5 +1,13 @@
 /** Scheduled jobs: what each does and what is expected of it. The scheduler itself lives outside the app. */
 export interface JobDefinition { name: string; purpose: string; everyMinutes: number; idempotency: string; onFailure: string }
+/** The same for every job, so it is said once. */
+export const JOB_ENGINE = {
+  schedule: '*/5 * * * *', timeZone: 'Africa/Nairobi',
+  signIn: 'The scheduler sends a secret (CRON_SECRET). Without the right one, every call is refused.',
+  byHand: 'Only people who can configure the CRM. Each run by hand is recorded.',
+  timeout: 'A run must finish within the host’s request limit. If the server stops, another run may start after 10 minutes.',
+  alerts: 'Platform administrators, in the app, and by email once an email provider is connected. One alert until the job works again.',
+} as const;
 export const JOB_DEFINITIONS = {
   outbox: { name: 'Event outbox', purpose: 'Runs automation for events that were not finished the first time, and checks that the other jobs are running.', everyMinutes: 5, idempotency: 'One record per rule, event and action; finished actions are never repeated.', onFailure: 'Events stay queued and are tried again on the next run.' },
   'lead-escalation': { name: 'Unanswered leads', purpose: 'Flags leads nobody has handled in time, reminds the agent and tells the agency.', everyMinutes: 5, idempotency: 'A lead is flagged once until it is handled.', onFailure: 'Leads that were not flagged are picked up on the next run.' },

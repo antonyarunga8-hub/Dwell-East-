@@ -37,6 +37,13 @@ Conventions:
 | campaign_spend | campaignId, channel, amountMinor, reference | Marketing team | append-only; corrections are negative entries | 7 years |
 | marketing_posts | platform, text, scheduledFor, status, publishedUrl | Marketing team | POST_TRANSITIONS | 2 years |
 | marketing_emails / marketing_deliveries | subject, body, segment, status, counts / emailId, uid, status, unsubscribeToken | Marketing team / server only | EMAIL_TRANSITIONS | 2 years |
+| marketing_post_revisions | postId, version, the post as it was, byUid, at | Marketing team | append-only | With post |
+| marketing_comments | subjectKind (post, task, campaign), subjectId, body, byUid, at | Marketing team | append-only | With subject |
+| marketing_plans | startsOn, loadedMonths[], campaignIds | Marketing team reads; managers load | one per start date | Life of business records |
+| marketing_niches | status, priority, statements[] with kind and evidence, researchedAt, verifiedAt | Marketing team | unresearched → emerging → active / paused | — |
+| niche_evidence | nicheId, source, url, date, quality, summary | Marketing team | append-only | — |
+| ai_runs | task, prompt version, provider, model, request, sources, output, warnings, failure, tokens, cost | The person who asked | RUNNING → DONE / FAILED | Words removed after 90 days (adjustable) by the outbox job |
+| ai_usage | totals per month, and per person per day | Server only | counters | — |
 | campaign_stages | campaignId, stage, action, record, actorUid, at | Marketing team | append-only | With campaign |
 | campaign_reports | campaignId, figures counted from leads and spend, posts published, at | Marketing team | written once per completion | Life of business records |
 | publish_attempts | postId, mode, outcome (published, rejected, unknown), error, at | Marketing team | append-only | 2 years |
@@ -53,6 +60,6 @@ Conventions:
 | support_tickets | name, contact, subject, message, replies[], notes[] (internal), status | `support:manage`; customer sees own ticket without notes | OPEN → IN_PROGRESS → RESOLVED / CLOSED | 2 years |
 | analytics_events | type, subject, at (no PII) | `reports:platform` | append-only | 25 months |
 | rate_limits | bucket key → count, resetAt | Server only | TTL | 1 day |
-| platform_settings | payments {viewingDepositMinor, reservationDepositMinor, approvedBy} | `settings:manage` | audited | — |
+| platform_settings | payments {viewingDepositMinor, reservationDepositMinor, approvedBy}; brand rules; AI limits; automation pause | `settings:manage`; `marketing:approve`; `ai:configure`; `crm:configure` | audited | — |
 
-Relationships: users 1–1 agents; agencies 1–n agents; agents 1–n properties; properties 1–n enquiries → leads (deduplicated per contact + agency); leads 1–n activities/tasks/viewings/assignments; viewings 0–n payments; payments 1–n payment_events; cms_documents 1–n cms_revisions.
+Relationships: users 1–1 agents; agencies 1–n agents; agents 1–n properties; properties 1–n enquiries → leads (deduplicated per contact + agency); leads carry an optional customer type (`niche`); leads 1–n activities/tasks/viewings/assignments; viewings 0–n payments; payments 1–n payment_events; cms_documents 1–n cms_revisions.

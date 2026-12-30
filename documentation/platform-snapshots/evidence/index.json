@@ -1,14 +1,15 @@
 {
-  "date": "2026-12-29",
-  "source": {
-    "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
-    "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
-    "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
-  },
-  "committed": false,
   "next": "16.5.3",
   "rows": [
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/public-marketplace/home.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/public-marketplace",
@@ -17,6 +18,14 @@
       "bytes": 318217
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/public-marketplace/neighbourhoods.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/public-marketplace",
@@ -25,6 +34,14 @@
       "bytes": 127394
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/public-marketplace/for-agents.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/public-marketplace",
@@ -33,6 +50,14 @@
       "bytes": 171727
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/public-marketplace/support.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/public-marketplace",
@@ -41,6 +66,14 @@
       "bytes": 84178
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/public-marketplace/privacy.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/public-marketplace",
@@ -49,6 +82,14 @@
       "bytes": 325712
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/search-and-discovery/search-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/search-and-discovery",
@@ -57,6 +98,14 @@
       "bytes": 100825
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/search-and-discovery/for-rent-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/search-and-discovery",
@@ -65,6 +114,14 @@
       "bytes": 110018
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/customer-accounts/overview.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/customer-accounts",
@@ -73,6 +130,14 @@
       "bytes": 79831
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/customer-accounts/saved.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/customer-accounts",
@@ -81,6 +146,14 @@
       "bytes": 75620
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/customer-accounts/viewings.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/customer-accounts",
@@ -89,6 +162,14 @@
       "bytes": 72527
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/customer-accounts/payments.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/customer-accounts",
@@ -97,6 +178,14 @@
       "bytes": 74491
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/customer-accounts/support.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/customer-accounts",
@@ -105,6 +194,14 @@
       "bytes": 72020
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/property-sourcing/owner-form.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/property-sourcing",
@@ -113,6 +210,14 @@
       "bytes": 149156
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/property-sourcing/pipeline-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/property-sourcing",
@@ -121,6 +226,14 @@
       "bytes": 81259
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/property-sourcing/report-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/property-sourcing",
@@ -129,6 +242,14 @@
       "bytes": 69838
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/crm/agent-dashboard.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/crm",
@@ -137,6 +258,14 @@
       "bytes": 91358
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/crm/leads-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/crm",
@@ -145,6 +274,14 @@
       "bytes": 78224
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/crm/tasks-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/crm",
@@ -153,6 +290,14 @@
       "bytes": 73759
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/crm/viewings-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/crm",
@@ -161,6 +306,14 @@
       "bytes": 72874
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/crm/availability.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/crm",
@@ -169,6 +322,14 @@
       "bytes": 88171
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/crm/performance-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/crm",
@@ -177,6 +338,14 @@
       "bytes": 102986
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/crm/listings-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/crm",
@@ -185,6 +354,14 @@
       "bytes": 74198
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/cms/content-list.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/cms",
@@ -193,6 +370,14 @@
       "bytes": 89146
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/marketing/overview.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/marketing",
@@ -201,6 +386,14 @@
       "bytes": 132107
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/marketing/campaigns-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/marketing",
@@ -209,6 +402,14 @@
       "bytes": 83455
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/marketing/pipeline-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/marketing",
@@ -217,6 +418,14 @@
       "bytes": 78708
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/marketing/calendar-month.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/marketing",
@@ -225,6 +434,14 @@
       "bytes": 111757
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/marketing/calendar-week.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/marketing",
@@ -233,6 +450,14 @@
       "bytes": 97841
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/marketing/calendar-day.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/marketing",
@@ -241,6 +466,14 @@
       "bytes": 99229
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/marketing/tasks-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/marketing",
@@ -249,6 +482,14 @@
       "bytes": 80566
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/marketing/responsibilities-unstaffed.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/marketing",
@@ -257,6 +498,14 @@
       "bytes": 206124
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/marketing/connections.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/marketing",
@@ -265,6 +514,14 @@
       "bytes": 158358
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/marketing/results-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/marketing",
@@ -273,6 +530,14 @@
       "bytes": 150866
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/marketing/activity-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/marketing",
@@ -281,6 +546,14 @@
       "bytes": 73324
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/administration/moderation-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/administration",
@@ -289,6 +562,14 @@
       "bytes": 87420
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/administration/payments-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/administration",
@@ -297,6 +578,14 @@
       "bytes": 88649
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/administration/support-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/administration",
@@ -305,6 +594,14 @@
       "bytes": 87318
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/administration/erasure-empty.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/administration",
@@ -313,6 +610,14 @@
       "bytes": 88914
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/administration/automation-rules.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/administration",
@@ -321,6 +626,14 @@
       "bytes": 516044
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "web/administration/jobs-never-run.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "web/administration",
@@ -329,6 +642,14 @@
       "bytes": 233484
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/desktop/home.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "responsive/desktop",
@@ -337,6 +658,14 @@
       "bytes": 318222
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/desktop/search.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "responsive/desktop",
@@ -345,6 +674,14 @@
       "bytes": 100818
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/desktop/owner-form.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "responsive/desktop",
@@ -353,6 +690,14 @@
       "bytes": 149156
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/desktop/marketing-calendar.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "responsive/desktop",
@@ -361,6 +706,14 @@
       "bytes": 111757
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/desktop/connections.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "responsive/desktop",
@@ -369,6 +722,14 @@
       "bytes": 158358
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/desktop/jobs.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "responsive/desktop",
@@ -377,6 +738,14 @@
       "bytes": 233484
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/tablet/home.jpg",
       "platform": "Web, tablet (768 px)",
       "area": "responsive/tablet",
@@ -385,6 +754,14 @@
       "bytes": 287896
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/tablet/search.jpg",
       "platform": "Web, tablet (768 px)",
       "area": "responsive/tablet",
@@ -393,6 +770,14 @@
       "bytes": 84254
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/tablet/owner-form.jpg",
       "platform": "Web, tablet (768 px)",
       "area": "responsive/tablet",
@@ -401,6 +786,14 @@
       "bytes": 138130
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/tablet/marketing-calendar.jpg",
       "platform": "Web, tablet (768 px)",
       "area": "responsive/tablet",
@@ -409,6 +802,14 @@
       "bytes": 91483
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/tablet/connections.jpg",
       "platform": "Web, tablet (768 px)",
       "area": "responsive/tablet",
@@ -417,6 +818,14 @@
       "bytes": 146005
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/tablet/jobs.jpg",
       "platform": "Web, tablet (768 px)",
       "area": "responsive/tablet",
@@ -425,6 +834,14 @@
       "bytes": 215810
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/mobile/home.jpg",
       "platform": "Web, mobile (390 px)",
       "area": "responsive/mobile",
@@ -433,6 +850,14 @@
       "bytes": 254072
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/mobile/search.jpg",
       "platform": "Web, mobile (390 px)",
       "area": "responsive/mobile",
@@ -441,6 +866,14 @@
       "bytes": 77617
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/mobile/owner-form.jpg",
       "platform": "Web, mobile (390 px)",
       "area": "responsive/mobile",
@@ -449,6 +882,14 @@
       "bytes": 129678
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/mobile/marketing-calendar.jpg",
       "platform": "Web, mobile (390 px)",
       "area": "responsive/mobile",
@@ -457,6 +898,14 @@
       "bytes": 75787
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/mobile/connections.jpg",
       "platform": "Web, mobile (390 px)",
       "area": "responsive/mobile",
@@ -465,6 +914,14 @@
       "bytes": 131996
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "responsive/mobile/jobs.jpg",
       "platform": "Web, mobile (390 px)",
       "area": "responsive/mobile",
@@ -473,6 +930,14 @@
       "bytes": 198974
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "accessibility/keyboard-skip-link.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "accessibility",
@@ -481,6 +946,14 @@
       "bytes": 98919
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "accessibility/keyboard-focus.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "accessibility",
@@ -489,6 +962,14 @@
       "bytes": 66066
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "accessibility/form-errors.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "accessibility",
@@ -497,6 +978,14 @@
       "bytes": 69950
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "accessibility/dark-home.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "accessibility",
@@ -505,6 +994,14 @@
       "bytes": 311291
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "accessibility/dark-marketing.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "accessibility",
@@ -513,6 +1010,14 @@
       "bytes": 130067
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "accessibility/text-200-percent.jpg",
       "platform": "Web, desktop at 200%",
       "area": "accessibility",
@@ -521,6 +1026,14 @@
       "bytes": 352684
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "workflows/campaign-1-form.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "workflows",
@@ -529,6 +1042,14 @@
       "bytes": 66183
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "workflows/post-1-form.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "workflows",
@@ -537,6 +1058,14 @@
       "bytes": 51775
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "workflows/jobs-run-by-hand.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "workflows",
@@ -545,12 +1074,324 @@
       "bytes": 241310
     },
     {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "0bd6bd6aa1d42c5409ebf32d2c97bae474516f4b",
+        "web": "98bb8e89a3d56d709038f2fdd8b5d05e07a4c831",
+        "packages": "29bbbdfcbf975cd1b21acd64f5f32a11d36f7ab9"
+      },
+      "committed": false,
+      "data": "Empty test build",
       "file": "workflows/automation-paused.jpg",
       "platform": "Web, desktop (1440 px)",
       "area": "workflows",
       "screen": "All automation paused by an administrator",
       "path": "/admin/automation",
       "bytes": 526876
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "web/marketing/plan-90-days.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "90-day plan, month 1",
+      "path": "/marketing/plan",
+      "bytes": 242661
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "web/marketing/assistant-not-configured.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "AI assistant, truthfully not set up",
+      "path": "/marketing/assistant",
+      "bytes": 134716
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "web/marketing/niches.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Niches and what is known about each",
+      "path": "/marketing/niches",
+      "bytes": 428800
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "web/marketing/brand-rules.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Brand rules",
+      "path": "/marketing/brand",
+      "bytes": 206571
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "web/marketing/images-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Image library, empty",
+      "path": "/marketing/brand",
+      "bytes": 89375
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "web/marketing/calendar-list-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Content calendar, list",
+      "path": "/marketing/calendar",
+      "bytes": 105663
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "web/marketing/role-manual.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Role manual for one responsibility",
+      "path": "/marketing/team",
+      "bytes": 101467
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "web/marketing/results-by-niche-empty.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Results by niche, source and response time, with no activity",
+      "path": "/marketing/results",
+      "bytes": 184369
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "web/marketing/connections-states.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "Connection state of every platform, none connected",
+      "path": "/marketing/connections",
+      "bytes": 161480
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "web/administration/automation-how-rules-run.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/administration",
+      "screen": "How every automation rule runs",
+      "path": "/admin/automation",
+      "bytes": 113961
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "web/administration/jobs-how-they-run.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/administration",
+      "screen": "How every scheduled job runs",
+      "path": "/admin/jobs",
+      "bytes": 136695
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "responsive/tablet/marketing-plan.jpg",
+      "platform": "Web, tablet (768 px)",
+      "area": "responsive/tablet",
+      "screen": "90-day plan",
+      "path": "/marketing/plan",
+      "bytes": 212563
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "responsive/tablet/assistant.jpg",
+      "platform": "Web, tablet (768 px)",
+      "area": "responsive/tablet",
+      "screen": "AI assistant",
+      "path": "/marketing/assistant",
+      "bytes": 109666
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "responsive/mobile/marketing-plan.jpg",
+      "platform": "Web, mobile (390 px)",
+      "area": "responsive/mobile",
+      "screen": "90-day plan",
+      "path": "/marketing/plan",
+      "bytes": 201299
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "responsive/mobile/assistant.jpg",
+      "platform": "Web, mobile (390 px)",
+      "area": "responsive/mobile",
+      "screen": "AI assistant",
+      "path": "/marketing/assistant",
+      "bytes": 100022
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build",
+      "file": "workflows/plan-1-load.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "workflows",
+      "screen": "Loading month 1 of the plan: what will be added",
+      "path": "/marketing/plan",
+      "bytes": 41603
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Written plan, loaded as drafts",
+      "file": "workflows/plan-2-loaded.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "workflows",
+      "screen": "Month 1 loaded as drafts",
+      "path": "/marketing/plan",
+      "bytes": 263441
+    },
+    {
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "279f7e6b07881a63ef4dba2157d9fbaee09eea4c",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Written plan, loaded as drafts",
+      "file": "workflows/plan-3-calendar.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "workflows",
+      "screen": "The drafts in the calendar, none approved",
+      "path": "/marketing/calendar",
+      "bytes": 186207
+    },
+    {
+      "file": "web/marketing/niche-detail.jpg",
+      "platform": "Web, desktop (1440 px)",
+      "area": "web/marketing",
+      "screen": "One niche, with labelled statements and sources",
+      "path": "/marketing/niches",
+      "bytes": 244722,
+      "date": "2026-12-29",
+      "source": {
+        "commit": "ec74fb1e46a45c3cfaffe0ab368d2d9b908390d1",
+        "web": "e21a14251e97b3ea75bcd60186ff4df2d5bad1c9",
+        "packages": "301dc8679c0db747f5b66442ecf8e730909c44df"
+      },
+      "committed": false,
+      "data": "Empty test build"
     }
   ]
 }

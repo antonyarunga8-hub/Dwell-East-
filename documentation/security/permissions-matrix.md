@@ -64,6 +64,8 @@ Generated from `packages/permissions/src/index.ts`. Every check runs **on the se
 | `marketing:work` |  |  |  |  |  |  |  | ✓ | ✓ | ✓ | ✓ |
 | `marketing:report` |  |  |  |  |  |  |  | ✓ | ✓ | ✓ | ✓ |
 | `marketing:approve` |  |  |  |  |  |  |  |  | ✓ | ✓ | ✓ |
+| `ai:use` |  |  |  |  |  |  |  | ✓ | ✓ | ✓ | ✓ |
+| `ai:configure` |  |  |  |  |  |  |  |  |  |  | ✓ |
 | `commission:manage:any` |  |  |  |  |  |  |  |  |  | ✓ | ✓ |
 
 ## Resource-level rules (enforced in `packages/permissions` policies and covered by tests)
@@ -76,5 +78,7 @@ Generated from `packages/permissions/src/index.ts`. Every check runs **on the se
 - **Sourcing:** officers see only opportunities they sourced or were assigned; managers see all. Nobody approves an opportunity they sourced or verified.
 - **Marketing:** specialists plan and submit; managers approve. Nobody approves their own work. Super admins (`settings:manage`) are exempt from the separation-of-duties rule, and the audit log records it.
 - **Marketing department:** specialists and managers read everything and move campaigns through the pipeline. Only managers assign responsibilities and test connections. A task can be changed by its assignee, its creator or a manager.
+- **AI assistant:** `ai:use` lets a person ask; they see only their own answers. Using a suggestion runs with that person's own permissions, so the assistant never adds any. Only super admins (`ai:configure`) can switch it on, set limits or test it. Suggested rule changes also need `crm:configure`.
+- **Niches and brand:** the marketing team adds evidence. Managers decide which niches are active, change brand rules, approve images and load the plan.
 - **Automation and jobs:** only holders of `crm:configure` (platform and super admins) can pause automation, retry a step, or see and run scheduled jobs.
 - **Commission:** agents read their own. Agency admins manage their agency's. The person who recorded a commission cannot approve it.

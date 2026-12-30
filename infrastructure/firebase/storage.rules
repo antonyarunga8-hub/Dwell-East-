@@ -6,11 +6,11 @@ service firebase.storage {
   match /b/{bucket}/o {
     // Published listing and CMS images are public (served via download-token URLs).
     match /property-media/{uid}/{file} {
-      allow read: if true;
+      allow get: if true; // Opening a known file. Listing a folder would reveal pictures that are not published.
       allow write: if false;
     }
     match /cms-media/{uid}/{file} {
-      allow read: if true;
+      allow get: if true; // Opening a known file. Listing a folder would reveal pictures that are not published.
       allow write: if false;
     }
     match /{all=**} {

@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import { collection, deleteDoc, doc, getDoc, getDocs, limit, query, setDoc, updateDoc, where } from 'firebase/firestore';
-import { ref, uploadString, getBytes } from 'firebase/storage';
+import { deleteObject, getBytes, listAll, ref, uploadString } from 'firebase/storage';
 
 // Runs against the Firestore + Storage emulators (demo project, synthetic data only). `pnpm test:rules`.
 let env: RulesTestEnvironment;
@@ -25,9 +25,22 @@ const USERS = {
   agentB: { roles: ['CUSTOMER', 'AGENT'], agencyId: 'agcB' },
   agencyAdminA: { roles: ['CUSTOMER', 'AGENT', 'AGENCY_ADMIN'], agencyId: 'agcA' },
   editor: { roles: ['CUSTOMER', 'CONTENT_EDITOR'], agencyId: null },
+  publisher: { roles: ['CUSTOMER', 'CONTENT_PUBLISHER'], agencyId: null },
+  sourcing: { roles: ['CUSTOMER', 'SOURCING_OFFICER'], agencyId: null },
+  sourcingManager: { roles: ['CUSTOMER', 'SOURCING_MANAGER'], agencyId: null },
+  marketer: { roles: ['CUSTOMER', 'MARKETING_SPECIALIST'], agencyId: null },
+  marketingManager: { roles: ['CUSTOMER', 'MARKETING_MANAGER'], agencyId: null },
   platformAdmin: { roles: ['PLATFORM_ADMIN'], agencyId: null },
   superAdmin: { roles: ['SUPER_ADMIN'], agencyId: null },
 } as const;
+/** Marketing and sourcing records. Seeded, so a refusal is not just a missing document. */
+const MARKETING = [
+  'marketing_plans/x1', 'marketing_niches/x1', 'niche_evidence/x1', 'marketing_post_revisions/x1', 'marketing_comments/x1', 'ai_runs/x1',
+  'ai_usage/x1', 'campaigns/x1', 'campaign_spend/x1', 'campaign_stages/x1', 'campaign_reports/x1', 'marketing_posts/x1',
+  'marketing_emails/x1', 'marketing_deliveries/x1', 'marketing_responsibilities/x1', 'marketing_tasks/x1', 'marketing_consents/x1', 'marketing_connections/x1',
+  'publish_attempts/x1', 'job_states/x1', 'job_runs/x1', 'commissions/x1', 'sourcing_opportunities/x1', 'sourcing_activities/x1',
+  'media_assets/x1', 'verification_records/x1', 'push_tokens/x1', 'enquiries/x1', 'saved_searches/x1',
+];
 type Who = keyof typeof USERS;
 const ALL = Object.keys(USERS) as Who[];
 
@@ -56,14 +69,17 @@ beforeEach(async () => {
     await setDoc(doc(db, 'audit_logs/a1'), { action: 'x' });
     await setDoc(doc(db, 'support_tickets/s1'), { uid: 'customer' });
     await setDoc(doc(db, 'platform_settings/payments'), { viewingDepositMinor: 100 });
+    await Promise.all(MARKETING.map((p) => setDoc(doc(db, p), { byUid: 'marketer', status: 'DRAFT' })));
   });
 });
 
 const anon = () => env.unauthenticatedContext().firestore();
 /** Tokens also carry forged admin-looking claims: rules must ignore them. */
 const as = (uid: Who) => env.authenticatedContext(uid, { roles: USERS[uid].roles, admin: true, agencyId: USERS[uid].agencyId }).firestore();
+const everyone = () => [env.unauthenticatedContext(), ...ALL.map((w) => env.authenticatedContext(w, { roles: USERS[w].roles, admin: true }))];
 
 const SERVER_ONLY = [
+  ...MARKETING,
   'properties/p_live', 'properties/p_draft', 'agencies/agcA', 'agencies/agcB', 'leads/l_A', 'leads/l_B', 'crm_activities/act1', 'crm_tasks/t1',
   'viewing_requests/v1', 'agent_slots/agentA_2027', 'payments/pay1', 'payment_receipts/R1', 'payment_events/pe1', 'cms_documents/c1',
   'audit_logs/a1', 'support_tickets/s1', 'platform_settings/payments',
@@ -125,11 +141,7 @@ describe('server-only collections deny every role (CRM, payments, CMS, audit, ag
   for (const path of SERVER_ONLY) {
     it(`${path}: no client read or write for any role`, async () => {
       await assertFails(getDoc(doc(anon(), path)));
-      for (const w of ALL) {
-        await assertFails(getDoc(doc(as(w), path)));
-        await assertFails(setDoc(doc(as(w), path), { tampered: true }));
-        await assertFails(deleteDoc(doc(as(w), path)));
-      }
+      await Promise.all(ALL.flatMap((w) => { const d = doc(as(w), path); return [assertFails(getDoc(d)), assertFails(setDoc(d, { tampered: true })), assertFails(deleteDoc(d))]; }));
     });
   }
   it('cross-agency: agency A staff cannot read agency B leads (nor their own, which are API-only)', async () => {
@@ -149,8 +161,12 @@ describe('server-only collections deny every role (CRM, payments, CMS, audit, ag
 });
 
 describe('storage', () => {
-  it('no role can upload directly', async () => {
-    for (const w of ALL) await assertFails(uploadString(ref(env.authenticatedContext(w).storage(), `property-media/${w}/x.jpg`), 'data'));
+  it('nobody can upload, replace or delete a file directly', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => { await uploadString(ref(ctx.storage(), 'property-media/u1/a.jpg'), 'img'); });
+    await Promise.all(everyone().flatMap((c) => [...['property-media/u1/new.jpg', 'cms-media/u1/new.jpg', 'property-media/u1/a.jpg', 'private/new.pdf'].map((path) => assertFails(uploadString(ref(c.storage(), path), 'data'))), assertFails(deleteObject(ref(c.storage(), 'property-media/u1/a.jpg')))]));
+  });
+  it('nobody can list a folder, so unpublished files cannot be found by browsing', async () => {
+    await Promise.all(everyone().flatMap((c) => ['property-media/u1', 'cms-media/u1', 'private'].map((path) => assertFails(listAll(ref(c.storage(), path))))));
   });
   it('published listing and CMS media are publicly readable', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
@@ -162,6 +178,6 @@ describe('storage', () => {
   });
   it('other paths are private', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => { await uploadString(ref(ctx.storage(), 'private/evidence.pdf'), 'doc'); });
-    await assertFails(getBytes(ref(env.authenticatedContext('superAdmin').storage(), 'private/evidence.pdf')));
+    await Promise.all(everyone().map((c) => assertFails(getBytes(ref(c.storage(), 'private/evidence.pdf')))));
   });
 });

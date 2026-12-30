@@ -12,6 +12,9 @@ export function mobileRouteForLink(link: unknown): string | null {
   if (path === '/properties') return `/search${link.slice(path.length)}`; // search alerts keep their filters
   if (/^\/account\/enquiries\/[A-Za-z0-9_-]+$/.test(path)) return '/account/enquiries';
   if (path === '/agent' || path.startsWith('/agent/')) return '/agent';
-  if (/^\/(admin|sourcing|marketing)(\/|$)/.test(path)) return null;
+  if (/^\/marketing\/(calendar|tasks|results|assistant)$/.test(path)) return path;
+  if (/^\/marketing\/campaigns(\/|$)/.test(path)) return '/marketing/campaigns';
+  if (/^\/marketing(\/|$)/.test(path)) return '/marketing';
+  if (/^\/(admin|sourcing)(\/|$)/.test(path)) return null;
   return '/inbox';
 }

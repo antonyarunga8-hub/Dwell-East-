@@ -232,7 +232,7 @@ describe('Connections', () => {
     expect(await state()).toBe('CONNECTED');
     h.ctx.integrations.marketing.FACEBOOK!.test = async () => { throw new Error('401: token expired'); };
     expect(await testConnection(h.ctx, manager, 'FACEBOOK')).toMatchObject({ ok: false, error: '401: token expired' });
-    expect(await state()).toBe('ERROR');
+    expect(await state()).toBe('EXPIRED');
     delete h.ctx.integrations.marketing.FACEBOOK;
     expect(await state()).toBe('NOT_CONNECTED');
   });

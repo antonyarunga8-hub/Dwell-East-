@@ -7,6 +7,7 @@ import { trackedPath, type Campaign, type CampaignSpend, type MarketingChannel, 
 import { DataState, PageHeader } from '@/components/layout/portal';
 import { CampaignForm, channelLabel, typeLabel } from '@/components/marketing/campaign-form';
 import { EmailForm } from '@/components/marketing/email-form';
+import { Comments } from '@/components/marketing/pieces';
 import { PipelinePanel } from '@/components/marketing/pipeline';
 import { ResultCards, type Results } from '@/components/marketing/results';
 import { ReviewActions, type Send } from '@/components/marketing/review-actions';
@@ -49,8 +50,10 @@ export default function CampaignPage() {
               {(c.status === 'ACTIVE' || c.status === 'PAUSED') && <Button size="sm" variant="ghost" disabled={busy} onClick={() => send({ action: 'COMPLETE' }, 'Campaign completed')}>Complete</Button>}
               {['DRAFT', 'APPROVED', 'COMPLETED'].includes(c.status) && <Button size="sm" variant="ghost" disabled={busy} onClick={() => send({ action: 'ARCHIVE' }, 'Campaign archived')}>Archive</Button>}
             </div>
+            {can('ai:use') && <p className="mb-5 text-sm"><Link className="font-semibold text-secondary underline" href={`/marketing/assistant?task=CAMPAIGN_BRIEF&campaign=${c.id}`}>Ask AI to help plan this campaign</Link></p>}
             {c.landingPageId && <p className="mb-5 text-sm">Landing page: <Link className="font-semibold text-secondary underline" href={`/admin/cms/${c.landingPageId}`}>edit and publish it</Link>. The campaign cannot start until it is live.</p>}
             <PipelinePanel key={c.updatedAt} campaign={c} onChange={state.reload} />
+            <section className="card mt-6 p-5"><h2 className="mb-3 text-lg font-bold">Comments</h2><Comments kind="campaign" id={c.id} /></section>
             <h2 className="mb-3 mt-8 text-xl font-bold">Results so far</h2>
             <ResultCards r={results} />
             <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">

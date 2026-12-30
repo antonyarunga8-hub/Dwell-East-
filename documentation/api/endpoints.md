@@ -48,6 +48,7 @@ Request schemas: `packages/validation/src/index.ts`. Response types: `packages/c
 | `/api/v1/crm/commissions/[id]/actions` | POST |
 | `/api/v1/crm/commissions` | GET POST |
 | `/api/v1/crm/dashboard` | GET |
+| `/api/v1/crm/leads/[id]/niche` | PUT |
 | `/api/v1/crm/leads/[id]/activities` | POST |
 | `/api/v1/crm/leads/[id]/assign` | POST |
 | `/api/v1/crm/leads/[id]/stage` | POST |
@@ -57,6 +58,25 @@ Request schemas: `packages/validation/src/index.ts`. Response types: `packages/c
 | `/api/v1/crm/tasks/[id]` | PATCH |
 | `/api/v1/crm/tasks` | GET POST |
 | `/api/v1/enquiries` | POST |
+| `/api/v1/marketing/ai/runs/[id]/use` | POST |
+| `/api/v1/marketing/ai/runs` | GET POST |
+| `/api/v1/marketing/ai/test` | POST |
+| `/api/v1/marketing/ai` | GET PUT |
+| `/api/v1/marketing/assets/[id]/approve` | POST |
+| `/api/v1/marketing/assets/[id]` | PUT |
+| `/api/v1/marketing/assets` | GET |
+| `/api/v1/marketing/brand` | GET PUT |
+| `/api/v1/marketing/comments` | GET POST |
+| `/api/v1/marketing/listings` | GET POST |
+| `/api/v1/marketing/niches/[id]/evidence` | POST |
+| `/api/v1/marketing/niches/[id]/own-evidence` | POST |
+| `/api/v1/marketing/niches/[id]/statements/[statementId]` | DELETE |
+| `/api/v1/marketing/niches/[id]/statements` | POST |
+| `/api/v1/marketing/niches/[id]` | GET PUT |
+| `/api/v1/marketing/niches` | GET |
+| `/api/v1/marketing/plan` | GET POST |
+| `/api/v1/marketing/posts/[id]/repeat` | POST |
+| `/api/v1/marketing/posts/[id]/revisions` | GET |
 | `/api/v1/marketing/activity` | GET |
 | `/api/v1/marketing/campaigns/[id]/actions` | POST |
 | `/api/v1/marketing/campaigns/[id]/pipeline` | GET POST |
@@ -121,6 +141,7 @@ Request schemas: `packages/validation/src/index.ts`. Response types: `packages/c
 | `/api/v1/webhooks/whatsapp` | GET POST |
 
 ## Special endpoints
+- `POST /api/v1/marketing/ai/runs`: `ai:use`. Ten a minute, a daily limit for each person and a monthly spending limit. The request id makes a repeat harmless: it returns the first answer and is not charged again. Answers 503 when no provider is set.
 - `POST /api/v1/payments/daraja/callback/{token}` — Safaricom STK callback. `token` must equal `DARAJA_CALLBACK_TOKEN` (constant-time compare). A wrong token returns 404. Replies `{ResultCode:0}` once processed, or HTTP 500 on a transient failure so Safaricom retries; processing is idempotent either way. Rate-limited per IP; restricting to Safaricom IP ranges at the edge is recommended.
 - `GET|POST /api/v1/webhooks/whatsapp` — Meta verification handshake (`WHATSAPP_VERIFY_TOKEN`) and status webhook (HMAC `X-Hub-Signature-256` with `WHATSAPP_APP_SECRET`).
 - `POST /api/cron/{outbox|lead-escalation|viewing-reminders|payment-sweep|cms-scheduled|sourcing-follow-ups|marketing-posts|marketing-emails|marketing-campaigns|search-alerts}` — `Authorization: Bearer $CRON_SECRET`; schedule every 5 minutes. A failed run answers 500. See `deployment/scheduled-jobs.md`.

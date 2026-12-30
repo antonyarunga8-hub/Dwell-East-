@@ -139,7 +139,7 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
     <div role="tablist" className="flex gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1">
       {items.map((i) => (
         <button key={i.value} role="tab" aria-selected={value === i.value} onClick={() => onChange(i.value)} className={cx('whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition', value === i.value ? 'bg-primary text-on-primary' : 'text-muted hover:text-ink')}>
-          {i.label}{i.count != null && <span className="ml-1.5 opacity-70">{i.count}</span>}
+          {i.label}{i.count != null && <span className="ml-1.5 font-normal">{i.count}</span>}
         </button>
       ))}
     </div>

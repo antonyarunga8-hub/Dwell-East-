@@ -11,7 +11,7 @@ Last updated: 2026-12-29. This is the live status of every feature. Update the r
 
 **What "verified" does not mean.** All service and browser tests run against the in-memory store with test identities. No feature has run against a real Firebase project, a real provider or a phone. That applies to every row below, so it is not repeated in each.
 
-Test files: `W` = `apps/web/src/server/__tests__/workflows.test.ts`, `G` = `apps/web/src/server/__tests__/growth.test.ts`, `M` = `apps/web/src/server/__tests__/department.test.ts`, `E` = `apps/web/e2e/*.spec.ts`, `U` = package unit tests. Counts are in `TEST_RESULTS.md`.
+Test files: `W` = `apps/web/src/server/__tests__/workflows.test.ts`, `G` = `apps/web/src/server/__tests__/growth.test.ts`, `M` = `apps/web/src/server/__tests__/department.test.ts`, `N` = `apps/web/src/server/__tests__/marketing-engine.test.ts`, `R` = `apps/web/src/server/__tests__/automation-rules.test.ts`, `E` = `apps/web/e2e/*.spec.ts`, `U` = package unit tests. Counts are in `TEST_RESULTS.md`.
 
 ## Marketplace
 | Requirement | Before this work | Work completed | Backend | Frontend | Database | Integration | Tests and evidence | Status | Remaining |
@@ -41,6 +41,8 @@ Test files: `W` = `apps/web/src/server/__tests__/workflows.test.ts`, `G` = `apps
 | Commission records | Not built | Record, approve, mark paid with a reference, void | Done | Lead page, `/agent/performance` | `commissions` | None | U; G | Complete and verified (service) | A record only: it never moves money |
 | Performance reporting | Dashboard counts | Response time, conversion and commission; blank where there is no data | Done | `/agent/performance` | Reads existing records | None | G | Complete and verified (service) | — |
 | Automation rules | Code only | 31 rules. Administrators can switch them, change delays and channels, read a log of every run, retry a failed step, and pause and resume everything. Paused events wait and then run | Done | `/admin/automation` | `automation_rules`, `automation_executions` | None | G; W; M; E department | Complete and verified | Triggers, conditions and wording are shown but stay in code |
+| Each of the 31 rules on its own | Tested as a group | Trigger, conditions, action, success, failure, retry and no duplicates checked rule by rule. The page shows how rules run and each rule's last run | Done | `/admin/automation` | Same | None | R (31 tests); `testing/automation-rule-evidence.md` | Complete and verified | Email, WhatsApp and push steps end at a fake provider |
+| Customer type on a lead | Not built | Agents set it; the page suggests types from the homes asked about; results are shown by type | Done | Lead page, `/marketing/results` | `leads.niche` | None | N; E engine | Complete and verified | — |
 | Support conversation | Email link only | Staff and customer replies in one thread; internal notes hidden | Done | Done | `support_tickets` | Email provider for email copies | G; E growth | Complete and verified | — |
 
 ## CMS
@@ -61,13 +63,28 @@ Test files: `W` = `apps/web/src/server/__tests__/workflows.test.ts`, `G` = `apps
 | Lead attribution | Not built | First visit recorded and credited to the campaign | Done | Done | `leads`, `enquiries` | None | U; G; E growth | Complete and verified | Same browser session only |
 | Spend and results | Not built | Spend entered from invoices; cost per lead and earnings from real records | Done | `/marketing/results` | `campaign_spend` | None | G; M | Complete and verified (service) | — |
 | Social content calendar | Not built | Month, week and day; filters; images; a version per platform; move, cancel, approve; then record the live link as proof | Done | `/marketing/calendar` | `marketing_posts` | None for posting by hand | G; M; E growth, department | Complete and verified (posting by hand) | Marketing emails have no planned time; scheduled web pages stay in the CMS |
-| Automatic publishing to Facebook, Instagram and LinkedIn | Not built | Built on the official APIs. Sent once, retried only after a clear refusal, never resent when the result is unclear, failures reported | Done | Calendar | `publish_attempts` | Meta, LinkedIn | M with a fake network only | Blocked by external credentials or approvals | Business accounts and app review. **Nothing has ever been published to a real account** |
+| Automatic publishing to Facebook, Instagram and LinkedIn | Not built | Built on the official APIs. Sent once, retried only after a clear refusal, never after a refused key or an unclear result; failures reported. States say why a connection stopped | Done | Calendar | `publish_attempts` | Meta, LinkedIn | M, N with a fake network only | Blocked by external credentials or approvals | Accounts and app review: see `architecture/publishing-platforms.md` |
 | Figures from YouTube, Google Ads, Analytics and Search Console | Not built | Read from the platform's own answer; no figure is shown when there is none | Done | `/marketing/results` | — | Google | M with a fake network (Analytics only) | Blocked by external credentials or approvals | Accounts and keys. The Google Ads, YouTube and Search Console requests have no test of their own |
 | Connection status and setup steps | A notice only | States: not connected, not tested, connected, error, by hand. "Connected" needs a real answer | Done | `/marketing/connections` | `marketing_connections` | — | M; E department | Complete and verified | — |
 | TikTok and X publishing | Not built | Planned and approved here, posted by hand | — | Calendar | — | TikTok audit | — | Not implemented | TikTok keeps posts from unaudited apps private |
 | Marketing consent record | A setting only | Every opt-in and opt-out is kept with its date and source | Done | Settings, unsubscribe page | `marketing_consents` | None | M; G | Complete and verified | Legal review of wording |
 | Activity history | Audit log only | Marketing's own history | Done | `/marketing/activity` | `audit_logs` | None | M; E department | Complete and verified | — |
 | Marketing email | Not built | Opted-in customers only, sent once each, one-click unsubscribe | Done | Campaign page | `marketing_emails`, `marketing_deliveries` | Resend | G with a fake provider; E growth (unsubscribe page) | Blocked by external credentials or approvals | Provider account, sending domain, `marketing-emails` job |
+
+## Marketing engine (added 2026-12-29)
+| Requirement | Before this work | Work completed | Backend | Frontend | Database | Integration | Tests and evidence | Status | Remaining |
+|---|---|---|---|---|---|---|---|---|---|
+| 90-day plan | Not built | 97 written posts, 6 emails, 13 article briefs, 13 listing slots with no invented listing. Loaded a month at a time as drafts | Done | `/marketing/plan` | `marketing_plans` | None | N; U; E engine; `marketing/90-day-plan.md` | Complete and verified | People to hold the roles, a budget decision, real listings, artwork and film |
+| Promote a real listing | Not built | Caption made from the listing's own details; only homes on the market | Done | Calendar | Reads listings | None | N | Complete and verified (service) | A real listing |
+| Scheduler | Calendar only | List view, 11 states, niche filter, repeats, dependencies, review deadlines, clash warnings, drag to move | Done | `/marketing/calendar` | `marketing_posts` | None | N; E engine, department | Complete and verified (service); dragging by mouse has no test | Best times need real results |
+| Versions and comments | Not built | Every edit kept; comments on posts, tasks and campaigns | Done | Same | `marketing_post_revisions`, `marketing_comments` | None | N | Complete and verified (service) | — |
+| Niches and evidence | Not built | 27 niches, all "not researched"; labelled statements; the starting ones are marked as written with AI and unchecked; a fact needs fair or strong evidence; counts from own records | Done | `/marketing/niches` | `marketing_niches`, `niche_evidence` | None | N; E engine | Complete and verified | The research itself |
+| Brand rules and image records | Upload only | Voice, wording, image rights, approval, AI label; AI images refused for listings | Done | `/marketing/brand` | `platform_settings`, `media_assets` | Storage bucket | N; E engine (brand rules) | Complete and verified (service) | The final logo; images on a real bucket |
+| Role manual and task templates | Titles only | Duties, skills, reporting line, approval, measures and ready-made tasks for all 13 | Done | `/marketing/team`; `marketing/role-manual.md` | None | None | N; U | Complete and verified | Client review; all 13 are still unassigned |
+| AI assistant | Not built | 12 tasks, labelled answers, spending and daily limits, records, no power to act. Stays off until an owner approves the provider's data terms | Done | `/marketing/assistant` | `ai_runs`, `ai_usage` | Anthropic or another provider | N with a **fake provider**; E engine (shows "Not set up") | Blocked by external credentials or approvals | A key, a limit and a real test. Quality of real answers is unknown |
+| AI article drafting in the CMS | Not built | Article plan only, linked from the CMS | Done | `/marketing/assistant` | Same | Same | N with a fake provider | Partially implemented | A person writes the article |
+| AI images | Not built | Records and labels only | — | — | — | — | — | Not implemented | Needs a provider and a cost decision |
+| Reports | Results only | By niche, source, response time, losses, team and period; download | Done | `/marketing/results` | Existing records | None | N; E growth | Complete and verified (service) | Figures from platforms need accounts |
 
 ## Payments and notifications
 | Requirement | Before this work | Work completed | Backend | Frontend | Database | Integration | Tests and evidence | Status | Remaining |
@@ -84,10 +101,10 @@ Test files: `W` = `apps/web/src/server/__tests__/workflows.test.ts`, `G` = `apps
 | Account erasure | Requests only | Reviewed erasure of personal data; payment records kept; blocked while commitments are open | Done | `/admin/erasure` | Many | Firebase Auth for the login itself | G | Complete and verified (service) | Retention periods need legal confirmation |
 | Scheduled jobs | 9 jobs, no monitoring | 10 jobs. One run at a time, failures recorded, one alert per incident, late jobs noticed, run by hand | Done | `/admin/jobs` | `job_states`, `job_runs` | A scheduler | M; E department | Complete and verified (jobs); **none is scheduled**, because nothing is deployed | See `deployment/scheduled-jobs.md` |
 | No test data on real pages | Refused by the server | See "Dummy data check" below | Done | Done | — | None | M; snapshot script | Complete and verified (local builds) | Repeat on the deployed site |
-| Accessibility scan | Structure checks | Axe, WCAG 2.1 A and AA: 47 pages in light and dark at desktop and phone width. Text colours corrected on web and in the shared mobile palette | — | Done | — | None | E a11y-axe, a11y-seo | Complete and verified (automated web scan) | No screen-reader pass; the mobile apps are not tested at all |
-| Platform snapshots | Not built | 68 JPEGs of the web platform with an index | — | — | — | — | `platform-snapshots/evidence/index.md` | Partially implemented | **No Android or iOS pictures**, and none of screens that need real records |
-| Database rules | 31/31 in CI on 2026-12-23 | Unchanged: deny by default covers the new collections | — | — | `firestore.rules` | Emulator | Not rerun: local Java is 17, tests need 21 | Implemented but not verified (new collections) | CI run on this work |
-| Database indexes | Present | 35 added for the new queries | — | — | `firestore.indexes.json` | Firebase | None. The in-memory store does not need indexes | Implemented but not verified | Deploy to staging and open every list |
+| Accessibility scan | Structure checks | Axe, WCAG 2.1 A and AA: 52 pages in light and dark at desktop and phone width | — | Done | — | None | E a11y-axe, a11y-seo | Complete and verified (automated web scan) | No screen-reader pass; the mobile apps are not tested |
+| Platform snapshots | 68 web JPEGs | 68 kept unchanged, 19 added, each with its build, commit, date and data | — | — | — | — | `platform-snapshots/evidence/index.md` | Partially implemented | **No Android or iOS pictures**, and none of screens that need real records |
+| Database rules | 31/31 in CI on `ec74fb1` (run 52574704280) | Database rules unchanged: deny by default. Storage tightened: pictures can be opened, but folders can no longer be listed. Checks now cover 12 identities, including marketing and sourcing staff, and 29 more collections | — | — | `firestore.rules`, `storage.rules` | Emulator | 61/61 on the local emulator (Java 17), 2026-12-30 | Complete and verified (emulator) | CI run on this work; a real Firebase project |
+| Database indexes | Present | 4 more added for comments, versions, AI requests and evidence | — | — | `firestore.indexes.json` | Firebase | None. The in-memory store does not need indexes | Implemented but not verified | Deploy to staging and open every list |
 
 ## Mobile (Android and iOS)
 | Requirement | Before this work | Work completed | Backend | Frontend | Database | Integration | Tests and evidence | Status | Remaining |
@@ -95,8 +112,10 @@ Test files: `W` = `apps/web/src/server/__tests__/workflows.test.ts`, `G` = `apps
 | Customer app | Search, detail, enquiry, viewing, payments | Saved searches, live free times, support replies, correct saved heart on open | Shared API | Done | Shared | Firebase, EAS | Typecheck; Android and iOS bundles build | Implemented but not verified | Never run on a phone or emulator |
 | Agent app | Leads | Viewings (confirm, new time, outcome, no-show) and tasks | Shared API | Done | Shared | Same | Same | Implemented but not verified | Same |
 | Notification links | Working | New screens and search alerts open correctly | — | Done | — | — | U (mobile) | Complete and verified (mapping only) | Real push needs EAS |
-| Sourcing, marketing and admin on mobile | Not built | None: these are web workspaces and fit a phone browser | — | Web | — | — | E growth (22 pages at 375 px) | Not implemented (native) | Build only if staff need it |
-| Store builds | Not possible | None | — | — | — | EAS, Google, Apple | — | Blocked by external credentials or approvals | Accounts and confirmed app identifiers |
+| Marketing on mobile | Not built | Overview, calendar with approvals and posting proof, campaigns, tasks, results, AI assistant | Shared API | Done | Shared | Same | Typecheck; Android and iOS bundles build | Implemented but not verified | Never run on a phone or emulator. Planning new work stays on the website |
+| Sourcing and admin on mobile | Not built | None: these are web workspaces and fit a phone browser | — | Web | — | — | E growth (at 375 px) | Not implemented (native) | Build only if staff need it |
+| Cloud test builds (iOS simulator, Android emulator) | Not built | A GitHub workflow that checks, builds, opens the app and photographs it. No Mac and no fee needed | — | — | — | GitHub Actions | Settings load; native Android project created; script and action versions pinned. **The workflow has never run** | Implemented but not verified | Push to `main`, then start it by hand |
+| Store builds | Not possible | Profiles for testers, TestFlight, Google internal testing and production; release steps | — | — | — | EAS, Google, Apple | — | Blocked by external credentials or approvals | Accounts and confirmed app identifiers |
 
 ## Production readiness
 | Requirement | Status | Remaining |
@@ -124,8 +143,8 @@ Source code, screens and builds were searched for invented listings, people, rev
 Test accounts and listings exist only in automated tests and local development, in memory. The server refuses them in staging and production.
 
 ## Next steps, in order
-1. Commit and push so CI runs the database rules tests on this work.
+1. Commit and push so CI repeats every check on this work, then start the mobile build workflow.
 2. Create a Firebase staging project, deploy rules and indexes, and repeat the browser tests there. This is the largest unproven area.
-3. Run the mobile app on an Android emulator or phone.
-4. Connect the Daraja sandbox, an email provider and WhatsApp test numbers.
+3. Look at the workflow's pictures, then run the app on a real phone.
+4. Connect the Daraja sandbox, an email provider and WhatsApp test numbers. Decide on the AI provider and its monthly limit.
 5. Legal review, administrator MFA, shared rate limiting, performance and screen-reader checks.

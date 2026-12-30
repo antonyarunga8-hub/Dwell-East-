@@ -1,3 +1,61 @@
+# Report, 2026-12-29: marketing engine, AI assistant and cloud mobile builds
+
+**The marketing workspace is ready for a team to use on a test server. The platform is not ready for production:** nothing is deployed, no outside account is connected and the apps have never run on a phone. Row-by-row status is in `IMPLEMENTATION_REGISTER.md`; commands and counts are in `TEST_RESULTS.md`.
+
+## A. Starting point
+CI on `ec74fb1` was green (run 52574704280). The workspace, 31 rules and 10 jobs already existed and were extended, not replaced.
+
+## B. What exists now
+| Capability | Status | Evidence or gap |
+|---|---|---|
+| 90-day plan: 97 posts, 6 emails, 13 article briefs, 13 listing slots | Implemented and verified | `marketing/90-day-plan.md`. Listing slots stay empty until a real listing exists |
+| Calendar, approvals, versions, clashes, repeats | Implemented and verified | Dragging by mouse has no automated test |
+| 27 niches with labelled evidence | Implemented and verified | The research itself has not been done |
+| Role manual for all 13 responsibilities | Implemented and verified | `marketing/role-manual.md`. Nobody is assigned |
+| Brand rules and image records | Implemented and verified (service) | Storage on a real bucket not tested |
+| Customer type on leads; reports by niche | Implemented and verified | |
+| 31 automation rules, checked one by one | Implemented and verified | `testing/automation-rule-evidence.md` |
+| 10 scheduled jobs, documented and monitored | Awaiting configuration | Tested by hand and in tests. No schedule exists |
+| AI assistant | Awaiting configuration | Tested with a fake provider only |
+| AI article drafting in the CMS | Partially implemented | It writes the plan of an article, not the article |
+| AI images; best posting times from our own results | Not started | |
+| Publishing to Facebook, Instagram and LinkedIn | Blocked | Accounts and app review |
+| TikTok, YouTube, X, WhatsApp Channels | By hand | `architecture/publishing-platforms.md` says why |
+| Marketing screens in the phone app | Implemented but not externally verified | Never opened on a device |
+| Cloud iOS and Android test builds | Implemented but not externally verified | The workflow has never run |
+| TestFlight and store builds | Blocked | Apple, Google and Expo accounts |
+
+## C. AI
+Off until someone supplies a key, approves the provider's data terms and sets a monthly limit. It has no power to act: a person uses, edits or ignores each suggestion, and normal approval follows. The default is Claude Opus 5.6, with Anthropic's own fallback switched on for requests it declines.
+
+## D. Cloud builds
+GitHub's Mac machines build and photograph the iOS app at no cost while the repository is public; Expo EAS makes the signed builds. Comparison, signing, release and rollback are in `deployment/mobile-builds.md`.
+
+## E. Snapshots
+| Platform | Pictures |
+|---|---|
+| Web | 87: the 68 earlier ones unchanged, plus 19 |
+| Android | 0 |
+| iOS | 0 |
+
+## F. Security and privacy
+Keys stay on the server. The assistant is sent no lead names, messages, phone numbers or email addresses, and staff are told not to type them. Before switching it on: a data-processing agreement and a transfer assessment under the Kenya Data Protection Act.
+
+## G. Blockers, all needing the client
+1. Permission to push, which starts CI and makes the mobile workflow available.
+2. A Firebase staging project and hosting.
+3. An AI provider key, a monthly limit and approval of its data terms.
+4. Facebook, Instagram, LinkedIn, email and WhatsApp accounts.
+5. Expo, Apple and Google accounts, and the final app identifier.
+6. People for the 13 responsibilities, a marketing budget and real, authorised listings.
+
+## H. Next
+Push; check CI and the first mobile build; file the pictures; then set up staging.
+
+---
+
+> The report below was written earlier the same day, before the work above.
+
 # Report — 2026-12-29: marketing department, automation, jobs, snapshots
 
 **The platform is not ready for production.** Nothing is deployed, no outside account is connected, and the mobile apps have never run on a device. Detail for each feature is in `IMPLEMENTATION_REGISTER.md`; commands and counts are in `TEST_RESULTS.md`.
@@ -86,7 +144,7 @@ The previous milestone was commit `baa50ac`. This pass verified that commit, fix
 - **Mobile:** `expo export` for Android and iOS succeeds.
 - **Install:** frozen-lockfile install verified.
 - **Audit:** high+ audit passes.
-- **Rules tests:** 31/31 passed in CI (Java 21 emulator). Not runnable locally on Java 17.
+- **Rules tests:** 31/31 passed in CI (Java 21 emulator). They were not run locally at the time. (Corrected 2026-12-30: they do run on Java 17.)
 - **CI:** the run on `baa50ac` failed (mobile typecheck, audit). Run 51394518233 on `e604fd7` passed all three jobs, with count annotations confirming the tests executed.
 
 ## 10. Security findings

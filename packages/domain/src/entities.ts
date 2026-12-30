@@ -8,6 +8,8 @@ import type { ActivityType, TaskPriority, TaskStatus, TaskType } from './crm-tas
 import type { NotificationChannel } from './automation';
 import type { RoutingStrategy } from './lead-assignment';
 import type { Attribution } from './marketing';
+import type { AssetRecord } from './marketing-content';
+import type { NicheId } from './marketing-niches';
 
 /** ISO-8601 strings at the API boundary; Firestore Timestamps are converted in the repository layer. */
 type Iso = string;
@@ -178,6 +180,10 @@ export interface Lead {
   /** Every stage the lead has been in, for conversion reporting. */
   reachedStages?: LeadStage[];
   firstContactAt?: Iso | null;
+  /** Audience group, confirmed by staff. */
+  niche?: NicheId | null;
+  nicheSetBy?: string | null;
+  nicheSetAt?: Iso | null;
   propertyIds: string[];
   primaryPropertyId: string | null;
   agencyId: string | null;
@@ -394,6 +400,7 @@ export interface MediaAsset {
   rightsAttested: boolean;
   uploadedBy: string;
   createdAt: Iso;
+  record?: AssetRecord;
 }
 
 /** A period when an agent takes no viewings. */

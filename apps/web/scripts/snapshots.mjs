@@ -5,6 +5,8 @@
  * so every picture shows what a new, empty platform shows. A page that fails to load, shows an error or logs one is not
  * saved, and the script exits with an error.
  *
+ * Pictures that already exist are kept, not retaken: each row of the index says when and from what source it was made.
+ *
  *   node scripts/snapshots.mjs http://localhost:3100
  */
 import { execFileSync } from 'node:child_process';
@@ -96,16 +98,41 @@ const SHOTS = [
   S('workflows', 'post-1-form', 'dev-marketing', '/marketing/calendar', 'Planning a post: the platform is truthfully shown as not connected', { view: true, act: (p) => p.getByRole('button', { name: 'Plan a post' }).first().click() }),
   S('workflows', 'jobs-run-by-hand', 'dev-super', '/admin/jobs', 'A job run by an administrator and recorded', { act: async (p) => { await p.getByRole('button', { name: 'Run now: Event outbox' }).click(); await p.getByRole('row', { name: /Event outbox Finished/ }).first().waitFor(); } }),
   S('workflows', 'automation-paused', 'dev-super', '/admin/automation', 'All automation paused by an administrator', { act: async (p) => { await p.getByRole('button', { name: 'Pause all' }).click(); await p.getByLabel('Why?').fill('Snapshot of the paused state'); await p.getByRole('dialog').getByRole('button', { name: 'Pause all' }).click(); await p.getByText('All automation is paused').waitFor(); } }),
+  S('web/marketing', 'plan-90-days', 'dev-marketing-manager', '/marketing/plan', '90-day plan, month 1'),
+  S('web/marketing', 'assistant-not-configured', 'dev-marketing-manager', '/marketing/assistant', 'AI assistant, truthfully not set up'),
+  S('web/marketing', 'niches', 'dev-marketing-manager', '/marketing/niches', 'Niches and what is known about each'),
+  S('web/marketing', 'niche-detail', 'dev-marketing-manager', '/marketing/niches', 'One niche, with labelled statements and sources', { act: async (p) => { await p.locator('main a[href^="/marketing/niches/"]').first().click(); await p.waitForURL(/niches\/./); await p.waitForLoadState('networkidle'); } }),
+  S('web/marketing', 'brand-rules', 'dev-marketing-manager', '/marketing/brand', 'Brand rules'),
+  S('web/marketing', 'images-empty', 'dev-marketing-manager', '/marketing/brand', 'Image library, empty', { act: (p) => p.getByRole('tab', { name: 'Images' }).click() }),
+  S('web/marketing', 'calendar-list-empty', 'dev-marketing-manager', '/marketing/calendar', 'Content calendar, list', { act: (p) => p.getByRole('tab', { name: 'List' }).click() }),
+  S('web/marketing', 'role-manual', 'dev-marketing-manager', '/marketing/team', 'Role manual for one responsibility', { view: true, act: (p) => p.locator('main details summary').first().click() }),
+  S('web/marketing', 'results-by-niche-empty', 'dev-marketing-manager', '/marketing/results', 'Results by niche, source and response time, with no activity'),
+  S('web/marketing', 'connections-states', 'dev-marketing-manager', '/marketing/connections', 'Connection state of every platform, none connected'),
+  S('web/administration', 'automation-how-rules-run', 'dev-super', '/admin/automation', 'How every automation rule runs', { view: true, act: (p) => p.getByText('How every rule runs').click() }),
+  S('web/administration', 'jobs-how-they-run', 'dev-super', '/admin/jobs', 'How every scheduled job runs', { view: true, act: (p) => p.getByText('How every job runs').click() }),
+  ...['tablet', 'mobile'].flatMap((size) => [
+    S(`responsive/${size}`, 'marketing-plan', 'dev-marketing-manager', '/marketing/plan', '90-day plan', { size }),
+    S(`responsive/${size}`, 'assistant', 'dev-marketing-manager', '/marketing/assistant', 'AI assistant', { size }),
+  ]),
+  // These load the written plan into the local test calendar, so they come last.
+  S('workflows', 'plan-1-load', 'dev-marketing-manager', '/marketing/plan', 'Loading month 1 of the plan: what will be added', { view: true, act: (p) => p.getByRole('button', { name: 'Load this month' }).click() }),
+  S('workflows', 'plan-2-loaded', 'dev-marketing-manager', '/marketing/plan', 'Month 1 loaded as drafts', { data: 'Written plan, loaded as drafts', act: async (p) => { await p.getByRole('button', { name: 'Load this month' }).click(); await p.getByRole('button', { name: 'Add the drafts' }).click(); await p.getByText('Loaded into the calendar').waitFor(); } }),
+  S('workflows', 'plan-3-calendar', 'dev-marketing-manager', '/marketing/calendar', 'The drafts in the calendar, none approved', { data: 'Written plan, loaded as drafts', act: async (p) => { await p.getByRole('button', { name: 'Next month' }).click(); await p.waitForLoadState('networkidle'); } }),
 ];
+const existing = existsSync(join(OUT, 'evidence/index.json')) ? JSON.parse(readFileSync(join(OUT, 'evidence/index.json'), 'utf8')) : { rows: [] };
 
-for (const d of ['web', 'responsive', 'accessibility', 'workflows']) for (const f of existsSync(join(OUT, d)) ? readdirSync(join(OUT, d), { recursive: true }) : []) if (String(f).endsWith('.jpg')) rmSync(join(OUT, d, String(f)));
+// Rows from before each one carried its own date and source get the ones they shared.
+const rows = existing.rows.map((r) => ({ date: existing.date, source: existing.source, committed: existing.committed, data: 'Empty test build', ...r }));
+const date = new Date().toISOString().slice(0, 10);
 const browser = await chromium.launch({ channel: process.env.E2E_CHANNEL || undefined });
 await (await browser.newContext()).request.post(`${BASE}/api/dev/seed`); // accounts only
-const rows = [];
+let added = 0;
 const problems = [];
 for (const s of SHOTS) {
   const size = s.size ?? 'desktop';
   const zoom = size === 'zoom';
+  const file = `${s.dir}/${s.name}${size === 'desktop' || zoom || s.dir.startsWith('responsive') ? '' : `-${size}`}.jpg`;
+  if (existsSync(join(OUT, file))) continue;
   const ctx = await browser.newContext({ baseURL: BASE, viewport: zoom ? { width: 720, height: 450 } : SIZES[size], deviceScaleFactor: zoom ? 2 : 1, colorScheme: s.dark ? 'dark' : 'light', reducedMotion: 'reduce', locale: 'en-KE', timezoneId: 'Africa/Nairobi' });
   if (s.as) await ctx.addInitScript((u) => window.localStorage.setItem('de_dev_uid', u), s.as);
   const page = await ctx.newPage();
@@ -113,7 +140,6 @@ for (const s of SHOTS) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
-  const file = `${s.dir}/${s.name}${size === 'desktop' || zoom || s.dir.startsWith('responsive') ? '' : `-${size}`}.jpg`;
   try {
     const res = await page.goto(s.path);
     if (res.status() !== 200) throw new Error(`HTTP ${res.status()}`);
@@ -128,13 +154,12 @@ for (const s of SHOTS) {
     const bytes = await page.screenshot({ type: 'jpeg', quality: 82, fullPage: !s.view });
     if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Error('not a JPEG');
     writeFileSync(join(OUT, file), bytes);
-    rows.push({ file, platform: `Web, ${zoom ? 'desktop at 200%' : `${size} (${SIZES[size].width} px)`}`, area: s.dir, screen: s.screen, path: s.path, bytes: bytes.length });
+    rows.push({ file, platform: `Web, ${zoom ? 'desktop at 200%' : `${size} (${SIZES[size].width} px)`}`, area: s.dir, screen: s.screen, path: s.path, bytes: bytes.length, date, source, committed, data: s.data ?? 'Empty test build' }); added++;
   } catch (e) { if (!s.optional) problems.push(`${file}: ${e.message.split('\n')[0]}`); }
   await ctx.close();
 }
 await browser.close();
-const date = new Date().toISOString().slice(0, 10);
 const pkg = JSON.parse(readFileSync(join(ROOT, 'node_modules/next/package.json'), 'utf8'));
-writeFileSync(join(OUT, 'evidence/index.json'), JSON.stringify({ date, source, committed, next: pkg.version, rows }, null, 2) + '\n');
-console.log(`${rows.length} saved, ${problems.length} failed`); problems.forEach((p) => console.log('FAILED', p));
+writeFileSync(join(OUT, 'evidence/index.json'), JSON.stringify({ next: pkg.version, rows }, null, 2) + '\n');
+console.log(`${added} added, ${rows.length} in total, ${problems.length} failed`); problems.forEach((p) => console.log('FAILED', p));
 process.exitCode = problems.length ? 1 : 0;

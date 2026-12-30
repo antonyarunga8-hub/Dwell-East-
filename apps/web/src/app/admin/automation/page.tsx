@@ -1,7 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
-import { NOTIFICATION_CHANNELS, type AutomationExecution, type AutomationRule, type NotificationChannel } from '@dwell-east/domain';
+import { AUTOMATION_ENGINE, NOTIFICATION_CHANNELS, type AutomationExecution, type AutomationRule, type NotificationChannel } from '@dwell-east/domain';
 import { DataState, PageHeader } from '@/components/layout/portal';
 import { Badge, Button, EmptyState, Field, Input, Modal, Select, Tabs } from '@/components/ui';
 import { useSession } from '@/lib/session';
@@ -11,7 +12,7 @@ import { useRun } from '@/lib/use-run';
 
 const CHANNEL: Record<NotificationChannel, string> = { IN_APP: 'In app', EMAIL: 'Email', WHATSAPP: 'WhatsApp', PUSH: 'Push' };
 
-type Overview = { rules: AutomationRule[]; problems: AutomationExecution[]; pause: { reason: string | null; at: string } | null; waiting: number };
+type Overview = { rules: AutomationRule[]; problems: AutomationExecution[]; pause: { reason: string | null; at: string } | null; waiting: number; last?: Record<string, AutomationExecution> };
 export default function AutomationPage() {
   const { api } = useSession();
   const [tab, setTab] = useState<'rules' | 'log'>('rules');
@@ -28,8 +29,9 @@ export default function AutomationPage() {
             {d.pause && <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent-ink"><p><strong>All automation is paused</strong> since {fmtDateTime(d.pause.at)}: {d.pause.reason}. {d.waiting} {d.waiting === 1 ? 'event is' : 'events are'} waiting and will run after you resume.</p><Button size="sm" loading={busy} onClick={() => pause(false)}>Resume</Button></div>}
             {tab === 'log' ? <RunLog rules={d.rules} /> : <>
               {d.problems.length > 0 && <section className="card mb-6 border-danger/40 p-5"><h2 className="text-lg font-bold">Not finished</h2><p className="text-sm text-muted">Pending steps are tried again automatically. Failed ones used all their attempts.</p><ul className="mt-3 divide-y divide-line text-sm">{d.problems.map((p) => <Run key={p.id} x={p} rules={d.rules} reload={state.reload} />)}</ul></section>}
-              <p className="mb-3 text-sm text-muted">While a rule is off, its events pass by and are not replayed later.</p>
-              <ul className="space-y-3">{d.rules.map((r) => <Rule key={JSON.stringify(r)} rule={r} reload={state.reload} />)}</ul>
+              <p className="mb-3 text-sm text-muted">While a rule is off, its events pass by and are not replayed later. <Link className="underline" href="/marketing/assistant?task=RULES">Ask AI for suggestions</Link></p>
+              <details className="card mb-3 p-5 text-sm"><summary className="cursor-pointer font-semibold">How every rule runs</summary><dl className="mt-3 grid gap-3 sm:grid-cols-2">{([['When', AUTOMATION_ENGINE.mode], ['Permission', AUTOMATION_ENGINE.permission], ['Repeats', AUTOMATION_ENGINE.idempotencyKey], ['Retries', AUTOMATION_ENGINE.retry], ['Time limit', AUTOMATION_ENGINE.timeout], ['Failures', AUTOMATION_ENGINE.onFailure], ['Records', AUTOMATION_ENGINE.record]] as const).map(([k, v]) => <div key={k}><dt className="font-semibold">{k}</dt><dd className="text-muted">{v}</dd></div>)}</dl></details>
+              <ul className="space-y-3">{d.rules.map((r) => <Rule key={JSON.stringify(r)} rule={r} last={d.last?.[r.id]} reload={state.reload} />)}</ul>
             </>}
           </>
         )}
@@ -66,7 +68,7 @@ function Run({ x, rules, reload }: { x: AutomationExecution; rules: AutomationRu
   );
 }
 
-function Rule({ rule, reload }: { rule: AutomationRule; reload: () => Promise<void> }) {
+function Rule({ rule, last, reload }: { rule: AutomationRule; last?: AutomationExecution; reload: () => Promise<void> }) {
   const { api } = useSession();
   const { run, busy } = useRun();
   const [r, setR] = useState(rule);
@@ -79,7 +81,7 @@ function Rule({ rule, reload }: { rule: AutomationRule; reload: () => Promise<vo
   }
   return (
     <li className="card p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-bold">{r.name}</h2><p className="text-xs text-muted">When: {r.trigger}{r.conditions.length ? `, if ${r.conditions.map((c) => `${c.field} ${c.op} ${String(c.value ?? '')}`).join(' and ')}` : ''}. Tried up to {r.maxAttempts} times.</p></div><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={r.enabled} onChange={(e) => setR({ ...r, enabled: e.target.checked })} /> On</label></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-bold">{r.name}</h2><p className="text-xs text-muted">When: {r.trigger}{r.conditions.length ? `, if ${r.conditions.map((c) => `${c.field} ${c.op} ${String(c.value ?? '')}`).join(' and ')}` : ''}. Tried up to {r.maxAttempts} times.{last && ` Last run ${fmtDateTime(last.updatedAt)}: ${humanise(last.status).toLowerCase()}.`}</p></div><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={r.enabled} onChange={(e) => setR({ ...r, enabled: e.target.checked })} /> On</label></div>
       <ul className="mt-3 space-y-3 text-sm">{r.actions.map((a, i) => (
         <li key={i} className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {a.type === 'notify' ? <><span className="text-muted">Tell {({ subject_user: 'the person concerned' } as Record<string, string>)[a.recipient] ?? `the ${a.recipient.replace(/_/g, ' ')}`} by</span>{NOTIFICATION_CHANNELS.map((c) => <label key={c} className="flex items-center gap-1.5"><input type="checkbox" checked={a.channels.includes(c)} onChange={(e) => setAction(i, { channels: e.target.checked ? [...a.channels, c] : a.channels.filter((x) => x !== c) })} /> {CHANNEL[c]}</label>)}</>

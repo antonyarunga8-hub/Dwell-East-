@@ -19,7 +19,7 @@ type Overview = {
 };
 
 export default function MarketingOverviewPage() {
-  const { api } = useSession();
+  const { api, can } = useSession();
   const state = useApi(() => api.request<Overview>('GET', '/api/v1/marketing/overview'), [api]);
   return (
     <>
@@ -27,6 +27,7 @@ export default function MarketingOverviewPage() {
       <DataState state={state}>{(d) => (
         <div className="space-y-6">
           {d.unstaffed > 0 && <p className="rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent-ink">Nobody holds {d.unstaffed} of the {d.responsibilities} marketing responsibilities. Their tasks go to a manager until <Link className="font-semibold underline" href="/marketing/team">someone is assigned</Link>.</p>}
+          <nav aria-label="Plan and ideas" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-secondary"><Link className="underline" href="/marketing/plan">See the 90-day plan</Link><Link className="underline" href="/marketing/niches">Research a niche</Link>{can('ai:use') && <Link className="underline" href="/marketing/assistant?task=NEXT_ACTIONS">Ask AI what to do next</Link>}</nav>
           <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">{([['Waiting for approval', d.approvals.length], ['Posts overdue', d.overdue.length], ['My open tasks', d.tasks.mine], ['Tasks with no owner', d.tasks.unassigned]] as const).map(([k, v]) => <div key={k} className="card p-4"><dt className="text-sm text-muted">{k}</dt><dd className="mt-1 text-2xl font-extrabold">{v}</dd></div>)}</dl>
           <Card title="Pipeline" link={['/marketing/pipeline', 'See campaigns']}>
             <ol className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">{d.stages.map((s) => <li key={s.stage} className="rounded-xl border border-line p-3"><span className="block text-xs text-muted">{humanise(s.stage)}</span><span className="text-lg font-bold">{s.campaigns.length}</span></li>)}</ol>

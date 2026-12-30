@@ -61,6 +61,7 @@ export default function CmsListPage() {
     <>
       <PageHeader title="Content" subtitle="Draft → review → approve → publish. Every save is a new revision." actions={<>
         {can('cms:redirects') && <Tabs value={tab} onChange={setTab} items={[{ value: 'content', label: 'Content' }, { value: 'redirects', label: 'Redirects' }]} />}
+        {can('ai:use') && <Link className="self-center text-sm font-semibold text-secondary underline" href="/marketing/assistant?task=SEO_BRIEF">Plan an article with AI</Link>}
         <Button onClick={() => setCreating(true)}>New content</Button>
       </>} />
       {tab === 'redirects' ? <Redirects /> : (

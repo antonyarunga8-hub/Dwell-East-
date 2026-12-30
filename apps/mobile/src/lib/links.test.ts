@@ -15,11 +15,13 @@ describe('mobileRouteForLink', () => {
     expect(mobileRouteForLink('/account/saved')).toBe('/saved');
     expect(mobileRouteForLink('/properties?location=kilimani&bedrooms=2')).toBe('/search?location=kilimani&bedrooms=2');
     expect(mobileRouteForLink('/account/settings')).toBe('/inbox');
+    expect(mobileRouteForLink('/marketing/calendar?date=2027-03-01')).toBe('/marketing/calendar');
+    expect(mobileRouteForLink('/marketing/campaigns/cmp_1')).toBe('/marketing/campaigns');
+    expect(mobileRouteForLink('/marketing/niches')).toBe('/marketing');
   });
   it('rejects admin, external and malformed links', () => {
     expect(mobileRouteForLink('/admin/payments')).toBeNull();
     expect(mobileRouteForLink('/sourcing/src_1')).toBeNull();
-    expect(mobileRouteForLink('/marketing/calendar')).toBeNull();
     expect(mobileRouteForLink('https://evil.example/property/x')).toBeNull();
     expect(mobileRouteForLink('//evil.example')).toBeNull();
     expect(mobileRouteForLink(42)).toBeNull();

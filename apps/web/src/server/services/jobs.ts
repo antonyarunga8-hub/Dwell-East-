@@ -8,6 +8,7 @@ import { publishScheduled } from './cms';
 import { escalateOverdueLeads } from './crm';
 import { dispatchEvents, makeEvent, recordEventTx, sweepOutbox } from './events';
 import { completeEndedCampaigns, notifyDuePosts, sendMarketingEmails } from './marketing';
+import { tidyAiRuns } from './marketing-ai';
 import { sweepPendingPayments } from './payments';
 import { sendSearchAlerts } from './saved-searches';
 import { notifyDueFollowUps } from './sourcing';
@@ -85,6 +86,7 @@ async function watchJobs(ctx: ServiceContext) {
   }
   const old = await ctx.store.query<JobRun>(COLLECTIONS.jobRuns, { where: [['startedAt', '<', new Date(now.getTime() - KEEP_MS).toISOString()]], orderBy: [['startedAt', 'asc']], limit: 50 });
   for (const r of old) await ctx.store.delete(COLLECTIONS.jobRuns, r.id);
+  await tidyAiRuns(ctx);
 }
 
 export async function jobsHealth(ctx: ServiceContext) {

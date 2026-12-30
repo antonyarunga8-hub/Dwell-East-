@@ -36,6 +36,12 @@ function Root() {
         <Stack.Screen name="agent/viewings" options={{ title: 'Viewings' }} />
         <Stack.Screen name="agent/index" options={{ title: 'Leads' }} />
         <Stack.Screen name="agent/leads/[id]" options={{ title: 'Lead' }} />
+        <Stack.Screen name="marketing/index" options={{ title: 'Marketing' }} />
+        <Stack.Screen name="marketing/calendar" options={{ title: 'Marketing calendar' }} />
+        <Stack.Screen name="marketing/campaigns" options={{ title: 'Campaigns' }} />
+        <Stack.Screen name="marketing/tasks" options={{ title: 'Marketing tasks' }} />
+        <Stack.Screen name="marketing/results" options={{ title: 'Results' }} />
+        <Stack.Screen name="marketing/assistant" options={{ title: 'AI assistant' }} />
       </Stack>
     </>
   );

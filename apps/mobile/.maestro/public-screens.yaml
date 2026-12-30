@@ -1,0 +1,21 @@
+# Opens the installed app and photographs each public tab. No account and no example data are used.
+appId: com.dwelleast.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Search.*"
+    timeout: 60000
+- takeScreenshot: discover
+- tapOn: ".*Search.*tab.*|Search"
+- waitForAnimationToEnd
+- takeScreenshot: search
+- tapOn: "Saved.*"
+- waitForAnimationToEnd
+- takeScreenshot: saved
+- tapOn: "Inbox.*"
+- waitForAnimationToEnd
+- takeScreenshot: inbox
+- tapOn: "Account.*"
+- waitForAnimationToEnd
+- takeScreenshot: account

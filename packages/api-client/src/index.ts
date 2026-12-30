@@ -39,7 +39,7 @@ function toQuery(q?: Query): string {
 export function createApiClient(opts: ApiClientOptions) {
   const doFetch = opts.fetchImpl ?? fetch;
 
-  async function send(method: string, path: string, body?: unknown, query?: Query): Promise<Response> {
+  async function send(method: string, path: string, body?: unknown, query?: Query, timeoutMs?: number): Promise<Response> {
     const headers: Record<string, string> = { Accept: 'application/json' };
     const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
     if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
@@ -47,7 +47,7 @@ export function createApiClient(opts: ApiClientOptions) {
     if (token) headers.Authorization = `Bearer ${token}`;
     Object.assign(headers, await opts.getHeaders?.());
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? (isForm ? 120_000 : 20_000));
+    const timer = setTimeout(() => controller.abort(), timeoutMs ?? opts.timeoutMs ?? (isForm ? 120_000 : 20_000));
     try {
       return await doFetch(`${opts.baseUrl}${path}${toQuery(query)}`, { method, headers, body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body), signal: controller.signal });
     } catch (e) {
@@ -57,8 +57,8 @@ export function createApiClient(opts: ApiClientOptions) {
     }
   }
 
-  async function request<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
-    const res = await send(method, path, body, query);
+  async function request<T>(method: string, path: string, body?: unknown, query?: Query, timeoutMs?: number): Promise<T> {
+    const res = await send(method, path, body, query, timeoutMs);
     let json: ApiResponse<T>;
     try {
       json = (await res.json()) as ApiResponse<T>;

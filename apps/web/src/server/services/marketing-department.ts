@@ -1,11 +1,11 @@
 import {
-  CONNECTION_IDS, DomainError, MARKETING_RESPONSIBILITIES, MARKETING_RESPONSIBILITY_KEYS, PIPELINE_STAGES, nextStage, stageBlocker,
+  CONNECTION_IDS, DomainError, failureState, MARKETING_RESPONSIBILITIES, MARKETING_RESPONSIBILITY_KEYS, PIPELINE_STAGES, nextStage, stageBlocker,
   type Actor, type AuditLog, type Campaign, type CampaignReport, type CampaignSpend, type CampaignStageEntry, type CmsDocument, type CmsRevision, type ConnectionCheck, type ConnectionId,
-  type ConnectionState, type DomainEvent, type MarketingEmail, type MarketingPost, type MarketingResponsibility, type MarketingTask, type PipelineEvidence, type ResponsibilityAssignment, type UserProfile,
+  type ConnectionState, type DomainEvent, type CommentSubject, type MarketingComment, type MarketingEmail, type MarketingPost, type MarketingResponsibility, type MarketingTask, type PipelineEvidence, type ResponsibilityAssignment, type UserProfile,
 } from '@dwell-east/domain';
 import { hasPermission, requirePermission, ROLE_PERMISSIONS } from '@dwell-east/permissions';
 import { newId } from '@dwell-east/utilities';
-import type { marketingTaskInputSchema, marketingTaskUpdateSchema, pipelineActionSchema, z } from '@dwell-east/validation';
+import type { marketingCommentSchema, marketingTaskInputSchema, marketingTaskUpdateSchema, pipelineActionSchema, z } from '@dwell-east/validation';
 import type { ServiceContext } from '../context';
 import { CONNECTION_GUIDE } from '../integrations/marketing';
 import { COLLECTIONS } from '../store/types';
@@ -54,13 +54,22 @@ export async function holderOf(ctx: ServiceContext, id: MarketingResponsibility)
 }
 
 // ---------------- Tasks ----------------
-export async function createMarketingTask(ctx: ServiceContext, actor: Actor, input: z.infer<typeof marketingTaskInputSchema>) {
+async function assertLinks(ctx: ServiceContext, input: { dependsOn?: string[]; assetIds?: string[] }, id?: string) {
+  if (input.dependsOn?.includes(id ?? '')) throw new DomainError('VALIDATION_FAILED', 'A task cannot wait for itself');
+  for (const [collection, ids, what] of [[COLLECTIONS.marketingTasks, input.dependsOn, 'Task to wait for'], [COLLECTIONS.mediaAssets, input.assetIds, 'Attachment']] as const) {
+    if (ids?.length && (await ctx.store.getMany(collection, ids)).length !== new Set(ids).size) throw new DomainError('NOT_FOUND', `${what} not found`);
+  }
+}
+export async function createMarketingTask(ctx: ServiceContext, actor: Actor, input: z.infer<typeof marketingTaskInputSchema>, madeId?: string) {
   requirePermission(actor, 'marketing:work');
   if (input.campaignId) need(await ctx.store.get(COLLECTIONS.campaigns, input.campaignId), 'Campaign');
   if (input.assigneeUid) await assertMarketer(ctx, input.assigneeUid);
+  await assertLinks(ctx, input);
+  const existing = madeId ? await ctx.store.get<MarketingTask>(COLLECTIONS.marketingTasks, madeId) : null;
+  if (existing) return existing;
   const now = ctx.now().toISOString();
   const task: MarketingTask = {
-    id: newId('mtk'), ...input, dueAt: new Date(input.dueAt).toISOString(), assigneeUid: input.assigneeUid ?? (input.responsibility ? await holderOf(ctx, input.responsibility) : actor.uid),
+    id: madeId ?? newId('mtk'), ...input, dueAt: new Date(input.dueAt).toISOString(), assigneeUid: input.assigneeUid ?? (input.responsibility ? await holderOf(ctx, input.responsibility) : actor.uid),
     propertyId: null, status: 'OPEN', sourceKey: null, createdBy: actor.uid, completedAt: null, createdAt: now, updatedAt: now,
   };
   const events: DomainEvent[] = [];
@@ -80,6 +89,7 @@ export async function createMarketingTask(ctx: ServiceContext, actor: Actor, inp
 export async function updateMarketingTask(ctx: ServiceContext, actor: Actor, id: string, input: z.infer<typeof marketingTaskUpdateSchema>) {
   requirePermission(actor, 'marketing:work');
   if (input.assigneeUid) await assertMarketer(ctx, input.assigneeUid);
+  await assertLinks(ctx, input, id);
   const events: DomainEvent[] = [];
   const result = await ctx.store.transaction(async (tx) => {
     const t = need(await tx.get<MarketingTask>(COLLECTIONS.marketingTasks, id), 'Task');
@@ -87,6 +97,11 @@ export async function updateMarketingTask(ctx: ServiceContext, actor: Actor, id:
     if (!mine && !hasPermission(actor, 'marketing:approve')) throw new DomainError('FORBIDDEN', 'Only the person responsible or a manager can change this task');
     const now = ctx.now().toISOString();
     const status = input.status ?? t.status;
+    if (status === 'DONE' && t.status !== 'DONE') {
+      const first = await Promise.all((input.dependsOn ?? t.dependsOn ?? []).map((x) => tx.get<MarketingTask>(COLLECTIONS.marketingTasks, x)));
+      const waiting = first.find((x) => x && (x.status === 'OPEN' || x.status === 'IN_PROGRESS'));
+      if (waiting) throw new DomainError('INVALID_TRANSITION', `Finish “${waiting.title}” first`);
+    }
     const next: MarketingTask = { ...t, ...input, ...(input.dueAt ? { dueAt: new Date(input.dueAt).toISOString() } : {}), completedAt: status === 'DONE' ? (t.completedAt ?? now) : null, updatedAt: now };
     tx.set(COLLECTIONS.marketingTasks, id, next);
     if (next.assigneeUid && next.assigneeUid !== t.assigneeUid && next.assigneeUid !== actor.uid) {
@@ -106,6 +121,22 @@ export async function listMarketingTasks(ctx: ServiceContext, actor: Actor, open
   return ctx.store.query<MarketingTask>(COLLECTIONS.marketingTasks, open
     ? { where: [['status', 'in', ['OPEN', 'IN_PROGRESS']]], orderBy: [['dueAt', 'asc']], limit: 300 }
     : { where: [['status', 'in', ['DONE', 'CANCELLED']]], orderBy: [['updatedAt', 'desc']], limit: 100 });
+}
+
+// ---------------- Comments ----------------
+const SUBJECTS: Record<CommentSubject, string> = { marketing_post: COLLECTIONS.marketingPosts, marketing_task: COLLECTIONS.marketingTasks, campaign: COLLECTIONS.campaigns };
+export async function addComment(ctx: ServiceContext, actor: Actor, input: z.infer<typeof marketingCommentSchema>) {
+  requirePermission(actor, 'marketing:work');
+  need(await ctx.store.get(SUBJECTS[input.subjectKind], input.subjectId), 'Item');
+  const row: MarketingComment = { id: newId('cmt'), ...input, byUid: actor.uid, at: ctx.now().toISOString() };
+  await ctx.store.create(COLLECTIONS.marketingComments, row.id, row);
+  return listComments(ctx, actor, input);
+}
+export async function listComments(ctx: ServiceContext, actor: Actor, q: { subjectKind: CommentSubject; subjectId: string }) {
+  requirePermission(actor, 'marketing:work');
+  const rows = await ctx.store.query<MarketingComment>(COLLECTIONS.marketingComments, { where: [['subjectKind', '==', q.subjectKind], ['subjectId', '==', q.subjectId]], orderBy: [['at', 'asc']], limit: 200 });
+  const names = new Map((await ctx.store.getMany<UserProfile>(COLLECTIONS.users, [...new Set(rows.map((r) => r.byUid))])).map((u) => [u.uid, u.displayName]));
+  return rows.map((r) => ({ id: r.id, body: r.body, at: r.at, by: names.get(r.byUid) ?? 'Former user' }));
 }
 
 // ---------------- Pipeline ----------------
@@ -183,7 +214,7 @@ export async function createLandingPage(ctx: ServiceContext, campaignId: string)
 }
 
 // ---------------- Command centre ----------------
-const MARKETING_KINDS = ['campaign', 'marketing_post', 'marketing_email', 'marketing_task', 'marketing_responsibility', 'marketing_connection'];
+const MARKETING_KINDS = ['campaign', 'marketing_post', 'marketing_email', 'marketing_task', 'marketing_responsibility', 'marketing_connection', 'marketing_niche', 'marketing_plan', 'marketing_brand', 'ai_run', 'ai_settings'];
 
 /** Who did what, without the stored before and after values. */
 export async function marketingActivity(ctx: ServiceContext, actor: Actor, limit = 100) {
@@ -240,8 +271,11 @@ export async function listConnections(ctx: ServiceContext, actor: Actor) {
     const ready = !!connector || (id === 'EMAIL' && !!ctx.integrations.email);
     // A stored check says nothing once the settings are gone.
     const check = ready ? (checks.get(id) ?? null) : null;
-    const state: ConnectionState = g.byHand ? 'BY_HAND' : !ready ? 'NOT_CONNECTED' : !check ? 'NOT_TESTED' : check.ok ? 'CONNECTED' : 'ERROR';
-    return { id, name: g.name, does: g.does, steps: g.steps, note: g.byHand ?? null, state, missing: ready ? [] : g.settings.filter((k) => !ctx.env[k] || ctx.env[k] === 'none'), check, canTest: !!connector, publishes: connector?.publish?.platform ?? null };
+    const missing = ready ? [] : g.settings.filter((k) => !ctx.env[k] || ctx.env[k] === 'none');
+    // Not ready, but it once answered: its settings were taken away. Some settings but not all: someone has begun.
+    const waiting: ConnectionState = checks.get(id)?.ok ? 'DISCONNECTED' : missing.length < g.settings.length ? 'AWAITING_AUTHORISATION' : 'NOT_CONNECTED';
+    const state: ConnectionState = g.byHand ? 'BY_HAND' : !ready ? waiting : !check ? 'NOT_TESTED' : check.ok ? 'CONNECTED' : failureState(check.error);
+    return { id, name: g.name, does: g.does, steps: g.steps, note: g.byHand ?? null, state, missing, check, canTest: !!connector, publishes: connector?.publish?.platform ?? null };
   });
 }
 

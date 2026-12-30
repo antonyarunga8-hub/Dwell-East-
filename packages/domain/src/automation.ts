@@ -210,3 +210,28 @@ export const DEFAULT_AUTOMATION_RULES: AutomationRule[] = [
     actions: [{ type: 'notify', recipient: 'platform_admins', template: 'job_failed', channels: ['IN_APP', 'EMAIL'] }],
   },
 ];
+
+const RECIPIENTS: Record<Extract<AutomationAction, { type: 'notify' }>['recipient'], string> = {
+  assigned_agent: 'the assigned agent', customer: 'the customer', agency_admins: 'agency admins', platform_admins: 'platform admins', sourcing_managers: 'sourcing managers', marketing_managers: 'marketing managers', subject_user: 'the person concerned',
+};
+export function describeAction(a: AutomationAction): string {
+  switch (a.type) {
+    case 'notify': return `Notify ${RECIPIENTS[a.recipient]}`;
+    case 'create_task': return `Create the CRM task “${a.title}” for the assigned agent`;
+    case 'create_marketing_task': return `Create the marketing task “${a.title}”`;
+    case 'create_landing_page': return 'Create an empty landing page draft';
+    case 'save_campaign_report': return 'Save the campaign’s figures as a report';
+    case 'escalate_lead': return 'Flag the lead';
+    case 'schedule_event': return `Schedule ${a.eventType}`;
+  }
+}
+/** How every rule runs. The engine is the same for all of them, so this is described once. */
+export const AUTOMATION_ENGINE = {
+  mode: 'Automatic, straight after the event is saved',
+  permission: 'Runs as the system. Only people who can configure the CRM may change, pause or retry a rule.',
+  idempotencyKey: 'Rule, event and step. A finished step never runs twice.',
+  retry: 'Tried again by the outbox job until the attempts run out.',
+  timeout: 'Each provider call has its own limit. The whole job must finish within its host’s request limit.',
+  onFailure: 'The error is stored with the step. After the last attempt it is marked failed and an administrator can try again.',
+  record: 'One entry per step in the run log. Changes to a rule are kept in the audit log.',
+} as const;

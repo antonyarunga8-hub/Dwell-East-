@@ -210,7 +210,7 @@ describe('Marketing', () => {
 
     const report = await marketingReport(h.ctx, mManager, { from: '2027-03-01', to: '2027-03-31' });
     expect(report.totals.leads).toBe(3);
-    expect(report.byAcquisition).toEqual([{ key: 'PAID', leads: 3, qualified: 1, converted: 1 }]);
+    expect(report.byAcquisition).toEqual([{ key: 'PAID', leads: 3, qualified: 1, converted: 1, viewings: 0, hoursToContact: 0 }]);
     expect(report.campaigns[0]).toMatchObject({ leads: 2 }); // the enquiry before launch is not credited
     await expect(marketingReport(h.ctx, agencyAdmin, { from: '2027-03-01', to: '2027-03-31' })).rejects.toThrow(/permission/);
   });

@@ -43,4 +43,7 @@ export const CMS_TONE = { DRAFT: 'neutral', IN_REVIEW: 'orange', APPROVED: 'mint
 export const SOURCING_STAGE_TONE = { NEW: 'orange', CONTACTED: 'mint', VERIFICATION: 'mint', NEGOTIATION: 'mint', PENDING_APPROVAL: 'orange', APPROVED: 'green', CONVERTED: 'green', REJECTED: 'red', LOST: 'neutral' } as const;
 /** Campaigns, posts and marketing emails share these states. */
 export const TASK_TONE: Record<string, BadgeTone> = { OPEN: 'orange', IN_PROGRESS: 'mint', DONE: 'green', CANCELLED: 'neutral' };
+export const POST_STATE_TONE: Record<string, BadgeTone> = { DRAFT: 'neutral', AI_GENERATED: 'orange', AWAITING_REVIEW: 'orange', CHANGES_REQUESTED: 'orange', APPROVED: 'mint', SCHEDULED: 'mint', PUBLISHING: 'mint', PUBLISHED: 'green', FAILED: 'red', CANCELLED: 'neutral', ARCHIVED: 'neutral' };
+export const POST_STATE_LABEL: Record<string, string> = { AI_GENERATED: 'AI draft', AWAITING_REVIEW: 'Waiting for review', APPROVED: 'Approved, post by hand', SCHEDULED: 'Scheduled' };
+export const postStateLabel = (s: string) => POST_STATE_LABEL[s] ?? humanise(s);
 export const MARKETING_TONE: Record<string, BadgeTone> = { DRAFT: 'neutral', IN_REVIEW: 'orange', APPROVED: 'mint', ACTIVE: 'green', PUBLISHING: 'mint', PUBLISHED: 'green', SENT: 'green', SENDING: 'mint', PAUSED: 'orange', FAILED: 'red', COMPLETED: 'neutral', CANCELLED: 'neutral', ARCHIVED: 'neutral' };

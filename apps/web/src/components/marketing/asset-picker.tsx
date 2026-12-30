@@ -7,8 +7,8 @@ import { useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
 import { useRun } from '@/lib/use-run';
 
-/** Choose up to four images from the media library, or add one. */
-export function AssetPicker({ value, onChange, error }: { value: string[]; onChange: (ids: string[]) => void; error?: string }) {
+/** Choose images from the media library, or add one. */
+export function AssetPicker({ value, onChange, error, max = 4 }: { value: string[]; onChange: (ids: string[]) => void; error?: string; max?: number }) {
   const { api } = useSession();
   const media = useApi(() => api.request<MediaAsset[]>('GET', '/api/v1/media/uploads'), [api]);
   const { run, busy, errors } = useRun();
@@ -22,7 +22,7 @@ export function AssetPicker({ value, onChange, error }: { value: string[]; onCha
     fd.set('file', f); fd.set('alt', alt); fd.set('purpose', 'cms'); fd.set('rightsAttested', String(rights));
     let made: MediaAsset | null = null;
     if (!(await run(async () => { made = await api.request<MediaAsset>('POST', '/api/v1/media/uploads', fd); }, 'Image added'))) return;
-    onChange([...value, made!.id].slice(-4));
+    onChange([...value, made!.id].slice(-max));
     setAlt(''); setRights(false);
     if (file.current) file.current.value = '';
     await media.reload();
@@ -30,8 +30,8 @@ export function AssetPicker({ value, onChange, error }: { value: string[]; onCha
   const images = (media.data ?? []).filter((m) => m.storagePath.startsWith('cms-media/') || value.includes(m.id));
   return (
     <fieldset className="min-w-0">
-      <legend className="field-label">Images (up to 4)</legend>
-      {images.length > 0 && <ul className="mb-3 flex gap-2 overflow-x-auto p-1">{images.slice(0, 40).map((m) => { const on = value.includes(m.id); return <li key={m.id} className="shrink-0"><button type="button" aria-pressed={on} aria-label={m.alt} disabled={!on && value.length >= 4} onClick={() => onChange(on ? value.filter((x) => x !== m.id) : [...value, m.id])} className={cx('block rounded-xl border-2 p-0.5 disabled:opacity-40', on ? 'border-primary' : 'border-transparent')}>
+      <legend className="field-label">Images (up to {max})</legend>
+      {images.length > 0 && <ul className="mb-3 flex gap-2 overflow-x-auto p-1">{images.slice(0, 40).map((m) => { const on = value.includes(m.id); return <li key={m.id} className="shrink-0"><button type="button" aria-pressed={on} aria-label={m.alt} disabled={!on && value.length >= max} onClick={() => onChange(on ? value.filter((x) => x !== m.id) : [...value, m.id])} className={cx('block rounded-xl border-2 p-0.5 disabled:opacity-40', on ? 'border-primary' : 'border-transparent')}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={m.url} alt="" className="size-20 rounded-lg object-cover" /></button></li>; })}</ul>}
       {error && <p className="mb-2 text-sm text-danger">{error}</p>}

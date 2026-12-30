@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { NICHE_IDS } from '@dwell-east/domain';
 import { propertySlug, seed } from './helpers';
 
 /**
@@ -9,7 +10,7 @@ import { propertySlug, seed } from './helpers';
 const PAGES = {
   public: ['/', '/properties', '/property/[slug]', '/neighbourhoods', '/support', '/sign-in', '/sign-up', '/privacy', '/list-your-property', '/unsubscribe'],
   'customer and agent': ['/account', '/account/saved', '/account/viewings', '/account/payments', '/account/support', '/account/settings', '/agent', '/agent/leads', '/agent/listings', '/agent/tasks', '/agent/viewings', '/agent/performance', '/agent/availability'],
-  marketing: ['/marketing', '/marketing/campaigns', '/marketing/pipeline', '/marketing/calendar', '/marketing/tasks', '/marketing/results', '/marketing/team', '/marketing/connections', '/marketing/activity'],
+  marketing: ['/marketing', '/marketing/plan', '/marketing/assistant', '/marketing/niches', '/marketing/niches/[niche]', '/marketing/brand', '/marketing/campaigns', '/marketing/pipeline', '/marketing/calendar', '/marketing/tasks', '/marketing/results', '/marketing/team', '/marketing/connections', '/marketing/activity'],
   administration: ['/sourcing', '/admin', '/admin/moderation', '/admin/listings', '/admin/cms', '/admin/payments', '/admin/users', '/admin/agencies', '/admin/support', '/admin/notifications', '/admin/automation', '/admin/jobs', '/admin/erasure', '/admin/audit', '/admin/settings'],
 };
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -25,7 +26,7 @@ for (const [area, paths] of Object.entries(PAGES)) for (const colorScheme of ['l
     if (area !== 'public') { await page.goto('/privacy'); await page.evaluate(() => window.localStorage.setItem('de_dev_uid', 'dev-super')); }
     const found: string[] = [];
     for (const p of paths) {
-      await page.goto(p.replace('[slug]', slug));
+      await page.goto(p.replace('[slug]', slug).replace('[niche]', NICHE_IDS[0]!));
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
       await page.waitForLoadState('networkidle');
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -44,7 +45,7 @@ test('axe — no page is wider than a tablet screen', async ({ page, request }) 
   await page.evaluate(() => window.localStorage.setItem('de_dev_uid', 'dev-super'));
   const wide: string[] = [];
   for (const p of Object.values(PAGES).flat()) {
-    await page.goto(p.replace('[slug]', slug));
+    await page.goto(p.replace('[slug]', slug).replace('[niche]', NICHE_IDS[0]!));
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     await page.waitForLoadState('networkidle');
     if (await overflow(page) > 0) wide.push(p);

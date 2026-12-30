@@ -68,6 +68,19 @@ export const serverEnvSchema = z.object({
   GOOGLE_ADS_LOGIN_CUSTOMER_ID: z.string().optional(),
   GOOGLE_ADS_DEVELOPER_TOKEN: z.string().optional(),
 
+  /**
+   * Marketing assistant. `anthropic` uses Claude; `compatible` is any service with an OpenAI-style chat API. Requests are
+   * made by the server only, and only after an administrator switches the assistant on and sets a monthly limit.
+   */
+  AI_PROVIDER: z.enum(['none', 'anthropic', 'compatible']).default('none'),
+  AI_MODEL: z.string().optional(),
+  ANTHROPIC_API_KEY: z.string().optional(),
+  AI_COMPATIBLE_URL: z.url({ protocol: /^https$/ }).optional(),
+  AI_COMPATIBLE_KEY: z.string().optional(),
+  /** Needed for any model whose price we do not know, or spending could not be limited. US dollars per million tokens. */
+  AI_INPUT_PRICE_USD: z.coerce.number().positive().optional(),
+  AI_OUTPUT_PRICE_USD: z.coerce.number().positive().optional(),
+
   REVALIDATE_SECRET: z.string().min(24).optional(),
   CRON_SECRET: z.string().min(24).optional(),
   /** HMAC key for short-lived CMS preview links. Falls back to a per-process random key in development. */

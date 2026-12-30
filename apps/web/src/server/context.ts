@@ -5,6 +5,7 @@ import type { WhatsAppGateway } from './integrations/whatsapp';
 import type { EmailGateway } from './integrations/email';
 import type { PushGateway } from './integrations/push';
 import type { MarketingConnectors } from './integrations/marketing';
+import type { AiProvider } from './integrations/ai';
 import type { BlobStore } from './integrations/blob';
 
 /**
@@ -22,6 +23,8 @@ export interface ServiceContext {
     push: PushGateway | null;
     /** Only the connections whose settings are present. */
     marketing: MarketingConnectors;
+    /** null until a provider, its key and its price are set. */
+    ai: AiProvider | null;
   };
   /** Uploaded image storage; null when not configured (uploads then fail with INTEGRATION_UNAVAILABLE). */
   blobs: BlobStore | null;

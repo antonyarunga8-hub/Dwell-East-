@@ -74,6 +74,12 @@ export interface MarketingTask {
   status: MarketingTaskStatus;
   dueAt: string;
   sourceKey: string | null;
+  /** Tasks that must be finished first. */
+  dependsOn?: string[];
+  /** Library images attached to the task. */
+  assetIds?: string[];
+  /** What counts as done. */
+  deliverable?: string | null;
   createdBy: string;
   completedAt: string | null;
   createdAt: string;
@@ -90,6 +96,18 @@ export interface MarketingConsent { id: string; uid: string; granted: boolean; s
 // ---------------- Connections ----------------
 export const CONNECTION_IDS = ['FACEBOOK', 'INSTAGRAM', 'LINKEDIN', 'TIKTOK', 'YOUTUBE', 'GOOGLE_ADS', 'GOOGLE_ANALYTICS', 'SEARCH_CONSOLE', 'EMAIL', 'WHATSAPP'] as const;
 export type ConnectionId = (typeof CONNECTION_IDS)[number];
-/** CONNECTED only after a real call to the provider succeeded. */
-export type ConnectionState = 'NOT_CONNECTED' | 'NOT_TESTED' | 'CONNECTED' | 'ERROR' | 'BY_HAND';
+/**
+ * CONNECTED only after a real call to the provider succeeded. AWAITING_AUTHORISATION: some settings are in place but not
+ * all. DISCONNECTED: it worked once and its settings are now gone. The rest come from the last test’s own error.
+ */
+export const CONNECTION_STATES = ['NOT_CONNECTED', 'AWAITING_AUTHORISATION', 'NOT_TESTED', 'CONNECTED', 'PERMISSIONS_INCOMPLETE', 'EXPIRED', 'UNAVAILABLE', 'DISCONNECTED', 'ERROR', 'BY_HAND'] as const;
+export type ConnectionState = (typeof CONNECTION_STATES)[number];
+/** Reads the provider’s status code, which our connectors put first in the message. */
+export function failureState(error: string | null): Extract<ConnectionState, 'EXPIRED' | 'PERMISSIONS_INCOMPLETE' | 'UNAVAILABLE' | 'ERROR'> {
+  const e = error ?? '';
+  if (/^401\b|expired|invalid_grant|session has been invalidated/i.test(e)) return 'EXPIRED';
+  if (/^403\b|permission|not authori[sz]ed|scope/i.test(e)) return 'PERMISSIONS_INCOMPLETE';
+  if (/^(429|5\d\d)\b|no answer|timed? ?out/i.test(e)) return 'UNAVAILABLE';
+  return 'ERROR';
+}
 export interface ConnectionCheck { id: ConnectionId; ok: boolean; account: string | null; error: string | null; checkedBy: string; checkedAt: string }

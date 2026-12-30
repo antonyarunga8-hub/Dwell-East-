@@ -1,6 +1,6 @@
 # Release checklist
 
-Status as of 2026-12-29: **not release-ready.** Gate 0 was complete for `e604fd7`; the work of 2026-12-29 still needs a CI run, including the rules tests. Gates 1–4 depend on external accounts and approvals (see `COMPLETION_REPORT.md` §8).
+Status as of 2026-12-30: **not release-ready.** Gate 0 was complete for `ec74fb1` (CI run 52574704280); the marketing engine added after it still needs a CI run. Its rules tests passed on the local emulator (61/61). Gates 1–4 depend on external accounts and approvals (see `COMPLETION_REPORT.md` §8).
 
 ## Gate 0 — repository (local / CI)
 - [x] Workspace typecheck clean (10/10 turbo tasks, including mobile)
@@ -11,17 +11,21 @@ Status as of 2026-12-29: **not release-ready.** Gate 0 was complete for `e604fd7
 - [x] Lockfile frozen-install verified (offline)
 - [x] Dependency audit at high+ passes (with one documented build-time exception)
 - [x] Firestore and Storage rules tests green on CI (31/31, Java 21)
-- [x] GitHub Actions run fully green on `main` (`e604fd7`)
+- [x] GitHub Actions run fully green on `main` (`ec74fb1`)
+- [ ] The same for the marketing engine work
+- [ ] **Mobile builds** workflow run once; pictures checked and filed
 
 ## Gate 1 — staging
+- [ ] The host overwrites `x-real-ip` on every request. If it does not, visitors can send their own and avoid the rate limits
 - [ ] Firebase staging project; `firebase deploy --only firestore:rules,firestore:indexes,storage`
 - [ ] Env validated: `/api/health` shows `store: firestore`; dev auth off; build made **without** `NEXT_PUBLIC_DEV_AUTH`
 - [ ] All ten cron jobs scheduled, returning 200 and shown as working in `/admin/jobs`; an outside monitor reads `/api/health`
-- [ ] All 35 indexes added on 2026-12-29 enabled; every list in the sourcing, marketing, agent and admin workspaces opened
+- [ ] All 39 indexes added on 2026-12-29 enabled; every list in the sourcing, marketing, agent and admin workspaces opened
 - [ ] Owner document upload and private download checked against the real bucket
 - [ ] Account erasure run on a test account, including deletion of its sign-in
 - [ ] Daraja **sandbox** end-to-end: STK prompt, callback, duplicate replay is a no-op, sweep and reconciliation
 - [ ] WhatsApp templates approved; test number receives `viewing_confirmed`; webhook moves the status to DELIVERED
+- [ ] AI assistant, if wanted: data terms approved, key in the secret store, monthly limit set, a real answer read by a person
 - [ ] Each marketing platform to be used is connected, tested in `/marketing/connections`, and has published one real post
 - [ ] Email domain verified; verification and reset emails received
 - [ ] Lighthouse (mobile, throttled) on home, search and property pages; LCP/INP/CLS **measured and recorded**
@@ -40,7 +44,7 @@ Status as of 2026-12-29: **not release-ready.** Gate 0 was complete for `e604fd7
 ## Gate 3 — Android (Google Play)
 - [ ] Package name confirmed (`com.dwelleast.app` is a proposal)
 - [ ] `eas init` (sets `EAS_PROJECT_ID`); FCM credentials uploaded to EAS for push
-- [ ] `eas build -p android --profile preview` APK installed on at least two real mid-range devices: sign-in, search, enquiry, viewing, deposit (sandbox), push, deep link
+- [ ] `eas build -p android --profile testing` APK installed on at least two real mid-range devices: sign-in, search, enquiry, viewing, deposit (sandbox), push, deep link
 - [ ] `eas build -p android --profile production` AAB uploaded to the **internal testing** track
 - [ ] `ANDROID_CERT_SHA256` set on the web host (Play App Signing key) so `/.well-known/assetlinks.json` verifies App Links
 - [ ] Store listing, screenshots from real inventory, data-safety form, content rating, privacy policy URL
@@ -48,8 +52,8 @@ Status as of 2026-12-29: **not release-ready.** Gate 0 was complete for `e604fd7
 
 ## Gate 4 — iOS (App Store)
 - [ ] Apple Developer Program membership; bundle ID confirmed; APNs key in EAS
-- [ ] `eas build -p ios --profile simulator` run in Simulator (needs a Mac), smoke-tested
-- [ ] `eas build -p ios --profile production` then `eas submit -p ios` to TestFlight; internal testers run the same flows as Android
+- [ ] iOS simulator pictures from the **Mobile builds** workflow checked (no Mac needed)
+- [ ] `eas build -p ios --profile preview` then `eas submit -p ios --profile preview` to TestFlight; internal testers run the same flows as Android
 - [ ] `APPLE_TEAM_ID` set on the web host so `/.well-known/apple-app-site-association` verifies Universal Links
 - [ ] App Privacy labels, export-compliance answer (`ITSAppUsesNonExemptEncryption=false` is set), screenshots, review notes with a demo account
 - [ ] App Review approval. Do not announce before approval

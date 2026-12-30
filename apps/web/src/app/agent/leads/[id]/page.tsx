@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { ACTIVITY_TYPES, LEAD_TRANSITIONS, LOST_REASONS, TASK_TYPES, TASK_PRIORITIES, type LeadStage } from '@dwell-east/domain';
+import { ACTIVITY_TYPES, LEAD_TRANSITIONS, LOST_REASONS, suggestNiches, TASK_TYPES, TASK_PRIORITIES, type LeadStage } from '@dwell-east/domain';
 import type { Agent } from '@dwell-east/domain';
 import { RecordCommission } from '@/components/crm/record-commission';
 import { DataState, PageHeader } from '@/components/layout/portal';
+import { nicheName, NicheSelect } from '@/components/marketing/pieces';
 import { Badge, Button, Field, Input, Modal, Select, Textarea, useToast } from '@/components/ui';
 import { errorMessage, fieldErrorsOf, useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
@@ -50,6 +51,7 @@ export default function LeadDetailPage() {
     <DataState state={state}>
       {({ lead, activities, tasks, viewings, properties, assignmentHistory }) => {
         const next = LEAD_TRANSITIONS[lead.stage].filter((s) => s !== lead.stage && s !== 'ASSIGNED');
+        const suggested = [...new Set(properties.flatMap(suggestNiches))].slice(0, 3);
         return (
           <>
             <PageHeader
@@ -90,6 +92,12 @@ export default function LeadDetailPage() {
                   {lead.email && <p><a className="font-semibold text-secondary underline" href={`mailto:${lead.email}`}>{lead.email}</a></p>}
                   <p className="text-muted">Source: {humanise(lead.source)}{lead.campaign ? ` · ${lead.campaign}` : ''}</p>
                   {lead.lostReason && <p className="text-muted">Lost: {humanise(lead.lostReason)}</p>}
+                </section>
+                <section className="card p-5 text-sm">
+                  <h2 className="text-lg font-bold">Customer type</h2>
+                  <p className="mt-1 text-muted">Your choice helps marketing see which audiences become customers.</p>
+                  <NicheSelect className="mt-3" aria-label="Customer type" disabled={busy} none="Not classified" value={lead.niche ?? ''} onChange={(v) => run(() => api.request('PUT', `/api/v1/crm/leads/${id}/niche`, { niche: v || null }), 'Customer type saved')} />
+                  {!lead.niche && suggested.length > 0 && <p className="mt-3">Suggested from the homes they asked about: {suggested.map((n) => <button key={n} className="mr-2 font-semibold text-secondary underline" disabled={busy} onClick={() => run(() => api.request('PUT', `/api/v1/crm/leads/${id}/niche`, { niche: n }), 'Customer type saved')}>{nicheName(n)}</button>)}</p>}
                 </section>
                 {next.length > 0 && (
                   <section className="card p-5">

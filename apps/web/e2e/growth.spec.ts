@@ -97,7 +97,14 @@ test('Marketing — a campaign link credits the enquiry it produced', async ({ p
   await page.getByLabel('Page people land on').fill(`/property/${slug}`);
   await page.getByLabel('Who is it for?').fill('People renting in Kilimani');
   await page.getByLabel('Facebook').check();
+  // Saving, opening the new page and loading it are separate steps. Wait for each one, so a slow computer cannot fail the test.
+  const isCampaign = (r: { url: () => string }) => /\/api\/v1\/marketing\/campaigns\/[^/]+$/.test(r.url());
+  const saved = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/api/v1/marketing/campaigns'));
+  const loaded = page.waitForResponse(isCampaign);
   await page.getByRole('button', { name: 'Save campaign' }).click();
+  expect((await saved).status()).toBe(200);
+  await page.waitForURL(/\/marketing\/campaigns\/cmp_/);
+  expect((await loaded).status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1, name: `Kilimani launch ${stamp}` })).toBeVisible();
   const id = page.url().split('/').pop()!;
   await page.getByRole('button', { name: 'Send for review' }).click();
@@ -112,7 +119,8 @@ test('Marketing — a campaign link credits the enquiry it produced', async ({ p
   expect(link).toContain(`utm_campaign=kilimani-launch-${stamp}`);
 
   // A visitor follows the link, looks around, then enquires.
-  const visitor = await page.context().browser()!.newContext();
+  // Each visitor has their own address, or repeated runs would share one visitor's limit on enquiries.
+  const visitor = await page.context().browser()!.newContext({ extraHTTPHeaders: { 'x-real-ip': `e2e-${stamp}` } });
   const v = await visitor.newPage();
   await v.goto(link);
   await v.goto('/properties');
@@ -131,14 +139,15 @@ test('Marketing — a campaign link credits the enquiry it produced', async ({ p
   await page.goto('/marketing/results');
   await expect(page.getByRole('row', { name: new RegExp(`Kilimani launch ${stamp}`) })).toBeVisible();
   await expect(page.getByText(/Not connected, so there are no figures to show/).first()).toBeVisible();
-  await page.goto('/marketing/calendar');
+  // The day view lists every post. The month view shows three a day, so posts from earlier runs could hide this one.
+  await page.goto(`/marketing/calendar?date=${today}`);
   await page.getByRole('button', { name: 'Plan a post' }).first().click();
   await expect(page.getByText(/is not connected, so someone posts this by hand/)).toBeVisible();
   await page.getByLabel('Title (internal)').fill(`Post ${stamp}`);
   await page.getByLabel('Post text').fill('New homes in Kilimani.');
   await page.getByLabel(/Post on/).fill(`${today}T18:00`);
   await page.getByRole('button', { name: 'Save draft' }).click();
-  await expect(page.getByRole('button', { name: new RegExp(`Post ${stamp}`) })).toBeVisible();
+  await expect(page.getByText(`Post ${stamp}`, { exact: true })).toBeVisible();
 });
 
 test('Customer — save a search, get only free viewing times, and talk to support', async ({ page, request }) => {

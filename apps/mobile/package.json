@@ -10,9 +10,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "build:android:dev": "eas build --platform android --profile development",
-    "build:android:apk": "eas build --platform android --profile preview",
+    "build:android:apk": "eas build --platform android --profile testing",
     "build:android:aab": "eas build --platform android --profile production",
     "build:ios:sim": "eas build --platform ios --profile simulator",
+    "build:ios:testflight": "eas build --platform ios --profile preview",
     "build:ios:prod": "eas build --platform ios --profile production"
   },
   "dependencies": {
@@ -28,6 +29,7 @@
     "expo-application": "~58.1.2",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
+    "expo-dev-client": "~58.0.23",
     "expo-device": "~58.0.5",
     "expo-font": "~58.0.12",
     "expo-image": "~58.0.19",

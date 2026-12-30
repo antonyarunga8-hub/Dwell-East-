@@ -29,6 +29,11 @@ The schema lives in `packages/config/src/index.ts`; it is validated at startup a
 | `GA4_PROPERTY_ID`, `SEARCH_CONSOLE_SITE_URL` | server | for Analytics / Search Console | |
 | `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`, `GOOGLE_ADS_REFRESH_TOKEN`, `GOOGLE_ADS_CUSTOMER_ID` | server secret | for Google Ads | OAuth client and an account that can see the ads |
 | `GOOGLE_ADS_LOGIN_CUSTOMER_ID`, `GOOGLE_ADS_DEVELOPER_TOKEN` | server secret | no | Manager account; token only if Google issued one |
+| `AI_PROVIDER` | server | no | `none` (default), `anthropic` or `compatible`. The assistant also stays off until an administrator sets a monthly limit |
+| `ANTHROPIC_API_KEY` | server secret | for the assistant | Never in a `NEXT_PUBLIC_` or `EXPO_PUBLIC_` value |
+| `AI_MODEL` | server | no | Default `claude-opus-5-6`. Required with `compatible` |
+| `AI_COMPATIBLE_URL`, `AI_COMPATIBLE_KEY` | server secret | for `compatible` | HTTPS address of an OpenAI-style service |
+| `AI_INPUT_PRICE_USD`, `AI_OUTPUT_PRICE_USD` | server | for models with no built-in price | US dollars per million tokens, used for the spending limit |
 | `CRON_SECRET` | server secret | yes (deployed) | Bearer token for `/api/cron/*` |
 | `REVALIDATE_SECRET` | server secret | no | Reserved for external on-demand revalidation |
 | `CMS_PREVIEW_SECRET` | server secret | yes (deployed) | HMAC key for preview links (dev uses a random per-process key) |
@@ -39,4 +44,5 @@ The schema lives in `packages/config/src/index.ts`; it is validated at startup a
 | `EXPO_PUBLIC_SITE_URL` | mobile | for deep links | Enables universal/app links when set |
 | `EXPO_PUBLIC_DEV_AUTH` | mobile | no | Dev identity picker; never in store builds |
 | `EXPO_PUBLIC_FIREBASE_*` | mobile | yes (deployed) | Firebase app config |
+| `BUILD_NUMBER`, `APP_VARIANT` | mobile build | no | Set by the build workflow. `APP_VARIANT=emulator` allows plain HTTP and must never be used for a build people install |
 | `EAS_PROJECT_ID` | mobile build | for builds/push | Created by the account owner |

@@ -24,8 +24,9 @@ ui-debug.log
 *.apk
 *.aab
 *.ipa
-android/
-ios/
+# Generated native projects only. Snapshot folders with these names are kept.
+/apps/mobile/android/
+/apps/mobile/ios/
 playwright-report/
 test-results/
 rules-results.json

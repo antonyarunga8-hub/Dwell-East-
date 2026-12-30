@@ -1,5 +1,64 @@
 # Test results
 
+## Run of 2026-12-30 (pre-commit verification)
+
+Windows 11, `C:\dev\dwell-east`, on top of `ec74fb1`, changes not committed at the time of the run.
+
+| Command | Result |
+|---|---|
+| `pnpm typecheck --force` | **10/10 workspaces, 0 errors** |
+| `pnpm test --force` | **236 passed, 0 failed.** web 140, domain 35, validation 23, permissions 14, utilities 13, config 4, api-client 4, mobile 3 |
+| `pnpm test:rules` (Firestore and Storage emulators, Java 17) | **61/61 passed**: 12 identities and visitors who are not signed in |
+| `next build` (production mode, placeholder Firebase values) | Succeeded. No test listing and no AI key name in the browser code |
+| Browser tests (Edge, `next start`, in-memory store) | **47/47 passed**, in groups. One new test first failed because of a wrong file path in the test itself; it was corrected and its group rerun |
+| Marketing API refusal test (one of the 47) | Every method of every marketing route except unsubscribe refused visitors, customers and agents |
+| `expo export` for Android and iOS | Succeeded, 4.7 MB each. **This is JavaScript only. No native app was compiled** |
+| `pnpm audit --prod --audit-level high` | Passed. 2 moderate, both `minimatch` 10.2.6 inside Expo's build tools |
+| Snapshots | 87 valid JPEGs, all indexed. The 68 earlier ones match the commit |
+
+**The campaign test that sometimes failed.** The fault was in the test. It gave one 5-second wait to four steps in a row: save, change page, load, draw. With the browser slowed ten times, the old test failed 5 out of 5 times at the place it first failed. The test now waits for each step's own signal, and no time limit was raised.
+- At normal speed the new test passed 29 of 30 runs, then 15 of 15 on the final build. Windows put the PC to sleep during the one that failed (its log shows 07:33 to 07:41).
+- Slowed ten times it passed 3 of 5. In the other two the server had answered, but drawing the page took more than 5 seconds. That limit was left in place because it would also catch a page that is really slow.
+- Two more faults showed up when it was repeated on one server: the month calendar shows three posts a day, and all visitors shared one enquiry limit. The test now uses the day view and gives each visitor an address.
+
+**Correction.** Earlier runs below say the rules tests need Java 21. They do not: they run here on Java 17. They need about 1.5 GB of free memory; one run today crashed without it.
+
+**Defects found and fixed in this run**
+1. Anyone could list the folders of listing and CMS pictures, and so find unpublished ones. Now a picture can only be opened by its address.
+2. The AI spending limit could be passed: a retry, a request with no answer, or a second model answering was not fully counted.
+3. The AI assistant could be switched on without anyone approving the provider's data terms.
+4. A niche could hold a "verified fact" on weak evidence, and saving our own figures of zero marked it as emerging.
+5. The plan gave a 2% stamp duty rate that no readable source confirmed, made five general claims without a source, and did not say which posts are general guidance.
+
+**Not run:** the **Mobile builds** workflow, any native compilation, any phone, simulator or emulator; any live provider; real Firestore and Storage; a screen reader; lint, because no workspace defines a lint task.
+
+---
+
+## Run of 2026-12-29, night (marketing engine, AI assistant, mobile marketing, build pipeline)
+
+Windows 11, `C:\dev\dwell-east`, on top of `ec74fb1`, changes not committed at the time of the run.
+
+| Command | Result |
+|---|---|
+| CI on `ec74fb1`, before this work | **Green**, run 52574704280: database rules 31/31, browser 43/43, web services 78/78 |
+| `pnpm typecheck` | **10/10 workspaces, 0 errors** |
+| `pnpm test` | **233 passed, 0 failed.** web 137, domain 35, validation 23, permissions 14, utilities 13, config 4, api-client 4, mobile 3 |
+| 31 automation rules, one by one | 31/31, in `testing/automation-rule-evidence.md` |
+| `next build` (test build, and production mode with no dev sign-in and placeholder Firebase values) | Both succeeded. No test listing and no AI key name in the browser code |
+| Browser tests (Edge, `next start`, in-memory store) | **46/46 passed**, in groups: 29 workflow and page tests, 16 axe scans of 52 pages, 1 tablet-width check. See the note below |
+| `expo export` for Android and iOS | Succeeded, 4.7 MB each |
+| Android native project from the app settings | Created. Not compiled: no Android SDK here |
+| Snapshot script | 19 added, 0 refused. The 68 earlier files are byte-for-byte unchanged |
+| `pnpm audit --prod --audit-level high` | Passed |
+
+**Note on the browser tests.** The first full pass had 39 passes and 7 failures. Four were one contrast fault on the niches page and one was the results page being too wide on a phone: both fixed. One was a mistake in a new test. The last, saving a campaign, was slower than its 5-second limit; it passed unchanged on the next run. The cause was found on 2026-12-30: see above. The affected groups were then rerun on the fixed build. The groups that had passed were not repeated after those small style fixes.
+
+**Tested with fakes, never live:** the AI provider, Facebook, Instagram, LinkedIn, Google, email, WhatsApp, push and M-Pesa.
+
+**Not run:** the **Mobile builds** workflow; the apps on any phone, simulator or emulator; database rules for the seven new collections (CI will run them); real Firestore and its 39 new indexes; Expo's online package check, which timed out here (all 23 versions match the list shipped with Expo); a screen reader; lint, because no workspace defines a lint task.
+
+---
+
 ## Run of 2026-12-29, evening (marketing department, automation, jobs, accessibility)
 
 Windows 11, `C:\dev\dwell-east`, changes not committed at the time of the run.

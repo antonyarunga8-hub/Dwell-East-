@@ -1,4 +1,6 @@
 import type { CampaignType, PipelineStage } from './marketing-department';
+import type { ContentBrief, ContentFormat } from './marketing-content';
+import type { NicheId } from './marketing-niches';
 import type { TransitionMap } from './state-machine';
 
 // ---------------- Campaigns ----------------
@@ -40,6 +42,9 @@ export interface Campaign {
   pipelineDoneAt?: string | null;
   /** Page made for this campaign in the CMS. */
   landingPageId?: string | null;
+  niche?: NicheId | null;
+  /** Made from the 90-day plan. */
+  planId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -86,12 +91,13 @@ export const POST_TRANSITIONS: TransitionMap<PostStatus> = {
   PUBLISHED: [],
   CANCELLED: ['DRAFT'],
 };
-export const SOCIAL_PLATFORMS = ['FACEBOOK', 'INSTAGRAM', 'TIKTOK', 'X', 'LINKEDIN', 'YOUTUBE'] as const;
+export const SOCIAL_PLATFORMS = ['FACEBOOK', 'INSTAGRAM', 'TIKTOK', 'X', 'LINKEDIN', 'YOUTUBE', 'WHATSAPP'] as const;
+/** WHATSAPP is our public Channel, which people choose to follow. It never means messaging a person. */
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
 /** Caption limits applied before review so copy is not rejected at publishing time. */
-export const PLATFORM_TEXT_LIMITS: Record<SocialPlatform, number> = { FACEBOOK: 5000, INSTAGRAM: 2200, TIKTOK: 2200, X: 280, LINKEDIN: 3000, YOUTUBE: 5000 };
+export const PLATFORM_TEXT_LIMITS: Record<SocialPlatform, number> = { FACEBOOK: 5000, INSTAGRAM: 2200, TIKTOK: 2200, X: 280, LINKEDIN: 3000, YOUTUBE: 5000, WHATSAPP: 1024 };
 export const PLATFORM_HOSTS: Record<SocialPlatform, string[]> = {
-  FACEBOOK: ['facebook.com', 'fb.watch'], INSTAGRAM: ['instagram.com'], TIKTOK: ['tiktok.com'], X: ['x.com', 'twitter.com'], LINKEDIN: ['linkedin.com'], YOUTUBE: ['youtube.com', 'youtu.be'],
+  FACEBOOK: ['facebook.com', 'fb.watch'], INSTAGRAM: ['instagram.com'], TIKTOK: ['tiktok.com'], X: ['x.com', 'twitter.com'], LINKEDIN: ['linkedin.com'], YOUTUBE: ['youtube.com', 'youtu.be'], WHATSAPP: ['whatsapp.com'],
 };
 export interface PostAsset { id: string; url: string; alt: string; mimeType: string }
 export interface MarketingPost {
@@ -118,6 +124,20 @@ export interface MarketingPost {
   publishedUrl: string | null;
   publishedAt: string | null;
   dueNotifiedAt: string | null;
+  // Missing on posts made before the content studio existed.
+  niche?: NicheId | null;
+  format?: ContentFormat;
+  brief?: ContentBrief | null;
+  /** Who first wrote it: a person, the ready-made plan, or an AI draft that a person chose to use. */
+  origin?: 'PERSON' | 'PLAN' | 'AI';
+  aiRunId?: string | null;
+  /** A listing this promotes. It must still be on the market when the post is approved and published. */
+  propertyId?: string | null;
+  /** Goes up by one with every edit; earlier versions are kept. */
+  version?: number;
+  /** Must be published first. */
+  dependsOnId?: string | null;
+  archivedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }

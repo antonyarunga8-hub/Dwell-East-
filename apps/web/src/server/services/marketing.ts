@@ -1,11 +1,11 @@
 import { randomBytes } from 'node:crypto';
 import {
-  CAMPAIGN_TRANSITIONS, DomainError, EMAIL_TRANSITIONS, POST_TRANSITIONS, QUALIFIED_STAGES, acquisitionType, assertTransition, isPlatformUrl, postPath, trackedPath,
+  CAMPAIGN_TRANSITIONS, DomainError, EMAIL_TRANSITIONS, POST_TRANSITIONS, QUALIFIED_STAGES, acquisitionType, assertTransition, contentBlockers, failureState, isPlatformUrl, postPath, trackedPath,
   type AcquisitionType, type Actor, type Campaign, type CampaignSpend, type Commission, type DomainEvent, type Lead, type MediaAsset, type PostAsset, type PublishAttempt, type CampaignReport, type CmsDocument, type MarketingDelivery, type MarketingEmail,
-  type MarketingPost, type SocialPlatform, type SavedSearch, type SourcingOpportunity, type UserProfile,
+  type MarketingPost, type MarketingTask, type NicheId, type PostRevision, type Property, type SocialPlatform, type SavedSearch, type SourcingOpportunity, type UserProfile,
 } from '@dwell-east/domain';
 import { hasPermission, requirePermission } from '@dwell-east/permissions';
-import type { campaignActionSchema, campaignInputSchema, campaignSpendSchema, marketingEmailActionSchema, marketingEmailInputSchema, postActionSchema, postInputSchema, z } from '@dwell-east/validation';
+import type { campaignActionSchema, campaignInputSchema, campaignSpendSchema, marketingEmailActionSchema, marketingEmailInputSchema, postActionSchema, postInputSchema, postRepeatSchema, z } from '@dwell-east/validation';
 import { newId, toMinorUnits } from '@dwell-east/utilities';
 import type { ServiceContext } from '../context';
 import { COLLECTIONS, type Tx } from '../store/types';
@@ -39,10 +39,11 @@ async function need<T>(p: Promise<T | null>, what: string): Promise<T> {
 type CampaignInput = z.infer<typeof campaignInputSchema>;
 const campaignFields = (i: CampaignInput) => ({ name: i.name, objective: i.objective, channels: [...new Set(i.channels)], audience: i.audience, budgetMinor: toMinorUnits(i.budget), startsOn: i.startsOn, endsOn: i.endsOn, landingPath: i.landingPath, type: i.type });
 
-export async function createCampaign(ctx: ServiceContext, actor: Actor, input: CampaignInput) {
+/** `plan` is set only by the plan service. */
+export async function createCampaign(ctx: ServiceContext, actor: Actor, input: CampaignInput, plan?: { planId: string; niche: NicheId }) {
   requirePermission(actor, 'marketing:work');
   const now = ctx.now().toISOString();
-  const c: Campaign = { id: campaignIdFor(input.code), code: input.code, ...campaignFields(input), status: 'DRAFT', stage: 'BRIEF', pipelineDoneAt: null, landingPageId: null, ownerUid: actor.uid, approvedBy: null, reviewNote: null, createdAt: now, updatedAt: now };
+  const c: Campaign = { id: campaignIdFor(input.code), code: input.code, ...campaignFields(input), status: 'DRAFT', stage: 'BRIEF', pipelineDoneAt: null, landingPageId: null, ownerUid: actor.uid, approvedBy: null, reviewNote: null, ...plan, createdAt: now, updatedAt: now };
   const ev = makeEvent(ctx, 'marketing.campaign_created', actor.uid, { kind: 'campaign', id: c.id }, { name: c.name, wantsLandingPage: input.createLandingPage });
   await ctx.store.transaction(async (tx) => {
     if (await tx.get(COLLECTIONS.campaigns, c.id)) throw new DomainError('CONFLICT', 'That tracking code is already used');
@@ -180,7 +181,11 @@ function postEvent(ctx: ServiceContext, tx: Tx, type: 'marketing.post_failed' | 
   events.push(ev);
 }
 
-export async function savePost(ctx: ServiceContext, actor: Actor, input: z.infer<typeof postInputSchema>, id?: string) {
+/** Why a post about this listing must not go out, or null. */
+const offMarket = (p: Property | null) => (p?.status === 'AVAILABLE' ? null : 'The listing this promotes is no longer on the market');
+
+/** `made` is set only by our own services: a draft a person chose to keep from the assistant, or a repeat. */
+export async function savePost(ctx: ServiceContext, actor: Actor, input: z.infer<typeof postInputSchema>, id?: string, made?: { id: string; origin: MarketingPost['origin']; aiRunId?: string }) {
   requirePermission(actor, 'marketing:work');
   if (input.campaignId) await need(ctx.store.get(COLLECTIONS.campaigns, input.campaignId), 'Campaign');
   const assigneeUid = input.assigneeUid ?? actor.uid;
@@ -195,14 +200,32 @@ export async function savePost(ctx: ServiceContext, actor: Actor, input: z.infer
     if (problem) throw new DomainError('VALIDATION_FAILED', problem, { assetIds: problem });
   }
   if (input.variantOf) await need(ctx.store.get(COLLECTIONS.marketingPosts, input.variantOf), 'Original post');
+  if (input.propertyId) {
+    const problem = offMarket(await ctx.store.get<Property>(COLLECTIONS.properties, input.propertyId));
+    if (problem) throw new DomainError('VALIDATION_FAILED', 'Choose a listing that is on the market', { propertyId: problem });
+  }
+  for (let next = input.dependsOnId, i = 0; next; i++) {
+    if (next === id || i > 20) throw new DomainError('VALIDATION_FAILED', 'Two posts cannot wait for each other', { dependsOnId: 'Choose another post' });
+    next = (await need(ctx.store.get<MarketingPost>(COLLECTIONS.marketingPosts, next), 'Post to wait for')).dependsOnId ?? null;
+  }
   const now = ctx.now().toISOString();
   const fields = { campaignId: input.campaignId, platform: input.platform, title: input.title, text: input.text, linkPath: input.linkPath, scheduledFor: new Date(input.scheduledFor).toISOString(), assigneeUid, assets, variantOf: input.variantOf, publishMode: input.publishMode, attempts: 0, nextAttemptAt: null };
+  const keep = <T>(v: T | undefined, old: T) => (v === undefined ? old : v);
   return ctx.store.transaction(async (tx) => {
     const before = id ? await need(tx.get<MarketingPost>(COLLECTIONS.marketingPosts, id), 'Post') : null;
     if (before) assertDraft(before.status);
+    const existing = made ? await tx.get<MarketingPost>(COLLECTIONS.marketingPosts, made.id) : null;
+    if (existing) return existing; // the same click, twice
+    const extra = { niche: keep(input.niche, before?.niche ?? null), format: keep(input.format, before?.format), brief: keep(input.brief, before?.brief ?? null), propertyId: keep(input.propertyId, before?.propertyId ?? null), dependsOnId: keep(input.dependsOnId, before?.dependsOnId ?? null) };
+    if (!extra.format) delete extra.format; // Firestore does not store undefined
+    const version = (before?.version ?? 1) + (before ? 1 : 0);
+    if (before) {
+      const old: PostRevision = { id: `${before.id}_v${before.version ?? 1}`, postId: before.id, version: before.version ?? 1, title: before.title, text: before.text, brief: before.brief ?? null, assetIds: (before.assets ?? []).map((a) => a.id), replacedBy: actor.uid, at: now };
+      tx.set(COLLECTIONS.postRevisions, old.id, old);
+    }
     const post: MarketingPost = before
-      ? { ...before, ...fields, dueNotifiedAt: null, updatedAt: now }
-      : { id: newId('pst'), ...fields, status: 'DRAFT', authorUid: actor.uid, approvedBy: null, reviewNote: null, publishedUrl: null, publishedAt: null, dueNotifiedAt: null, createdAt: now, updatedAt: now };
+      ? { ...before, ...fields, ...extra, version, dueNotifiedAt: null, updatedAt: now }
+      : { id: made?.id ?? newId('pst'), ...fields, ...extra, version, origin: made?.origin ?? 'PERSON', aiRunId: made?.aiRunId ?? null, archivedAt: null, status: 'DRAFT', authorUid: actor.uid, approvedBy: null, reviewNote: null, publishedUrl: null, publishedAt: null, dueNotifiedAt: null, createdAt: now, updatedAt: now };
     tx.set(COLLECTIONS.marketingPosts, post.id, post);
     auditTx(tx, auditEntry(ctx, actor, before ? 'post.updated' : 'post.created', { kind: 'marketing_post', id: post.id }, { before, after: post }));
     return post;
@@ -215,7 +238,17 @@ export async function actOnPost(ctx: ServiceContext, actor: Actor, id: string, i
   const result = await ctx.store.transaction(async (tx) => {
     const p = await need(tx.get<MarketingPost>(COLLECTIONS.marketingPosts, id), 'Post');
     const campaign = p.campaignId ? await tx.get<Campaign>(COLLECTIONS.campaigns, p.campaignId) : null;
+    const property = p.propertyId ? await tx.get<Property>(COLLECTIONS.properties, p.propertyId) : null;
+    const images = input.action === 'APPROVE' ? (await Promise.all((p.assets ?? []).map((a) => tx.get<MediaAsset>(COLLECTIONS.mediaAssets, a.id)))) : [];
     if (p.status === 'PUBLISHING') throw new DomainError('CONFLICT', 'This post is being published right now. Try again in a few minutes');
+    if (p.archivedAt) throw new DomainError('INVALID_TRANSITION', 'This post is archived');
+    if (input.action === 'ARCHIVE') {
+      if (p.status !== 'PUBLISHED' && p.status !== 'CANCELLED') throw new DomainError('INVALID_TRANSITION', 'Only a published or cancelled post can be archived');
+      const archived: MarketingPost = { ...p, archivedAt: ctx.now().toISOString(), updatedAt: ctx.now().toISOString() };
+      tx.set(COLLECTIONS.marketingPosts, id, archived);
+      auditTx(tx, auditEntry(ctx, actor, 'post.archive', { kind: 'marketing_post', id }, { after: { archivedAt: archived.archivedAt } }));
+      return archived;
+    }
     if (input.action === 'RESCHEDULE') {
       if (!['DRAFT', 'IN_REVIEW', 'APPROVED'].includes(p.status)) throw new DomainError('INVALID_TRANSITION', 'Only a post that has not gone out can be moved');
       const scheduledFor = new Date(input.scheduledFor).toISOString();
@@ -233,6 +266,14 @@ export async function actOnPost(ctx: ServiceContext, actor: Actor, id: string, i
     if (input.action === 'APPROVE') assertReviewer(actor, p.authorUid);
     if (input.action === 'RETURN') requirePermission(actor, 'marketing:approve');
     const now = ctx.now().toISOString();
+    if (p.propertyId && (input.action === 'APPROVE' || input.action === 'RETRY')) {
+      const problem = offMarket(property);
+      if (problem) throw new DomainError('INVALID_TRANSITION', problem);
+    }
+    if (input.action === 'APPROVE') {
+      const [problem] = [...contentBlockers([p.title, p.text, ...(p.brief?.script ?? [])].join('\n')), ...images.flatMap((m) => imageProblem(m, p, now))];
+      if (problem) throw new DomainError('INVALID_TRANSITION', `This cannot be approved yet. ${problem}`);
+    }
     if (input.action === 'MARK_PUBLISHED') {
       if (!isPlatformUrl(p.platform, input.url)) throw new DomainError('VALIDATION_FAILED', `Paste the live link to the post on ${p.platform.charAt(0)}${p.platform.slice(1).toLowerCase()}`);
       if (campaign && campaign.status !== 'ACTIVE') throw new DomainError('INVALID_TRANSITION', 'Activate the campaign before publishing its posts');
@@ -257,6 +298,43 @@ export async function actOnPost(ctx: ServiceContext, actor: Actor, id: string, i
   });
   await dispatchEvents(ctx, events);
   return result;
+}
+
+/** What stops an image being used in a post. Images without a record rely on the rights statement made at upload. */
+function imageProblem(m: MediaAsset | null, p: MarketingPost, now: string): string[] {
+  if (!m) return ['One of its images was deleted'];
+  const r = m.record;
+  if (!r) return m.rightsAttested ? [] : ['Nobody has confirmed the right to use one of its images'];
+  if (r.usageEndsOn && r.usageEndsOn < now.slice(0, 10)) return ['The right to use one of its images has ended'];
+  if (r.aiGenerated && p.propertyId) return ['An AI-made image cannot promote a real listing'];
+  return [];
+}
+
+/** Plan the same post again on later dates. Each copy is a new draft with its own review. Repeating the call adds nothing. */
+export async function repeatPost(ctx: ServiceContext, actor: Actor, id: string, input: z.infer<typeof postRepeatSchema>) {
+  requirePermission(actor, 'marketing:work');
+  const p = await need(ctx.store.get<MarketingPost>(COLLECTIONS.marketingPosts, id), 'Post');
+  const days = { WEEK: 7, TWO_WEEKS: 14, FOUR_WEEKS: 28 }[input.every];
+  const now = ctx.now().toISOString();
+  const dates = Array.from({ length: input.times }, (_, i) => new Date(Date.parse(p.scheduledFor) + (i + 1) * days * 86400_000).toISOString()).filter((d) => d > now);
+  if (!dates.length) throw new DomainError('VALIDATION_FAILED', 'All of those dates have passed. Move the post first');
+  return ctx.store.transaction(async (tx) => {
+    const ids = dates.map((d) => `${id}_r${d.slice(0, 10).replaceAll('-', '')}`);
+    const existing = await Promise.all(ids.map((x) => tx.get<MarketingPost>(COLLECTIONS.marketingPosts, x)));
+    let added = 0;
+    for (const [i, copyId] of ids.entries()) {
+      if (existing[i]) continue;
+      tx.set<MarketingPost>(COLLECTIONS.marketingPosts, copyId, { ...p, id: copyId, scheduledFor: dates[i]!, status: 'DRAFT', authorUid: actor.uid, approvedBy: null, reviewNote: null, publishedUrl: null, publishedAt: null, dueNotifiedAt: null, attempts: 0, nextAttemptAt: null, version: 1, dependsOnId: null, archivedAt: null, createdAt: now, updatedAt: now });
+      added++;
+    }
+    auditTx(tx, auditEntry(ctx, actor, 'post.repeated', { kind: 'marketing_post', id }, { after: { ...input, added } }));
+    return { added };
+  });
+}
+
+export async function postRevisions(ctx: ServiceContext, actor: Actor, id: string) {
+  requirePermission(actor, 'marketing:work');
+  return ctx.store.query<PostRevision>(COLLECTIONS.postRevisions, { where: [['postId', '==', id]], orderBy: [['version', 'desc']], limit: 50 });
 }
 
 export async function listPosts(ctx: ServiceContext, actor: Actor, q: { from: string; to: string }) {
@@ -291,6 +369,7 @@ export async function notifyDuePosts(ctx: ServiceContext) {
 
   const due = await ctx.store.query<MarketingPost>(COLLECTIONS.marketingPosts, { where: [['status', '==', 'APPROVED'], ['scheduledFor', '<=', now]], orderBy: [['scheduledFor', 'desc']], limit: 200 });
   for (const d of due) {
+    if (d.propertyId && await failOffMarket(ctx, d.id, events)) { handled++; continue; }
     const publisher = d.publishMode === 'AUTOMATIC' ? publisherFor(ctx, d.platform) : null;
     if (publisher) { if (await publishPost(ctx, d.id, publisher, events)) handled++; continue; }
     if (d.dueNotifiedAt) continue;
@@ -308,13 +387,29 @@ export async function notifyDuePosts(ctx: ServiceContext) {
   return handled;
 }
 
+/** A post about a home that has gone must never go out, whoever would publish it. */
+async function failOffMarket(ctx: ServiceContext, id: string, events: DomainEvent[]) {
+  return ctx.store.transaction(async (tx) => {
+    const p = await tx.get<MarketingPost>(COLLECTIONS.marketingPosts, id);
+    if (!p?.propertyId || p.status !== 'APPROVED') return false;
+    const reason = offMarket(await tx.get<Property>(COLLECTIONS.properties, p.propertyId));
+    if (!reason) return false;
+    tx.update(COLLECTIONS.marketingPosts, id, { status: 'FAILED', reviewNote: reason, nextAttemptAt: null, updatedAt: ctx.now().toISOString() });
+    postEvent(ctx, tx, 'marketing.post_failed', 'system', p, { reason }, events);
+    auditTx(tx, auditEntry(ctx, { uid: 'system', roles: [] }, 'post.publish_failed', { kind: 'marketing_post', id }, { after: { reason } }));
+    return true;
+  });
+}
+
 async function publishPost(ctx: ServiceContext, id: string, publisher: NonNullable<ReturnType<typeof publisherFor>>, events: DomainEvent[]) {
   const now = ctx.now().toISOString();
   const claimed = await ctx.store.transaction(async (tx) => {
     const p = await tx.get<MarketingPost>(COLLECTIONS.marketingPosts, id);
     if (!p || p.status !== 'APPROVED' || p.scheduledFor > now || (p.nextAttemptAt && p.nextAttemptAt > now)) return null;
     const campaign = p.campaignId ? await tx.get<Campaign>(COLLECTIONS.campaigns, p.campaignId) : null;
+    const first = p.dependsOnId ? await tx.get<MarketingPost>(COLLECTIONS.marketingPosts, p.dependsOnId) : null;
     if (p.campaignId && campaign?.status !== 'ACTIVE') return null; // held until the campaign runs
+    if (first && first.status !== 'PUBLISHED') return null; // held until the post it follows is out
     const next: MarketingPost = { ...p, status: 'PUBLISHING', attempts: (p.attempts ?? 0) + 1, updatedAt: now };
     tx.set(COLLECTIONS.marketingPosts, id, next);
     return { p: next, campaign };
@@ -345,7 +440,8 @@ async function finishPublish(ctx: ServiceContext, id: string, r: { id: string; u
       return;
     }
     const attempts = p.attempts ?? 1;
-    const retry = r.sent === false && attempts < MAX_PUBLISH_ATTEMPTS;
+    // A refused key or a missing permission will not fix itself, so trying again only hides the problem.
+    const retry = r.sent === false && attempts < MAX_PUBLISH_ATTEMPTS && !['EXPIRED', 'PERMISSIONS_INCOMPLETE'].includes(failureState(r.error));
     const note = r.sent === 'unknown' ? `${r.error}. It may have been published: check the platform before trying again.` : r.error;
     tx.set<MarketingPost>(COLLECTIONS.marketingPosts, id, { ...base, status: retry ? 'APPROVED' : 'FAILED', reviewNote: note, nextAttemptAt: retry ? new Date(now.getTime() + 5 * 60_000 * 2 ** (attempts - 1)).toISOString() : null });
     logAttempt(ctx, tx, p, { mode: 'AUTOMATIC', outcome: r.sent === 'unknown' ? 'UNKNOWN' : 'REJECTED', detail: r.error, url: null, byUid: 'system' });
@@ -359,18 +455,20 @@ async function finishPublish(ctx: ServiceContext, id: string, r: { id: string; u
 // ---------------- Marketing email ----------------
 const BATCH = 50;
 
-export async function saveMarketingEmail(ctx: ServiceContext, actor: Actor, input: z.infer<typeof marketingEmailInputSchema>, id?: string) {
+export async function saveMarketingEmail(ctx: ServiceContext, actor: Actor, input: z.infer<typeof marketingEmailInputSchema>, id?: string, madeId?: string) {
   requirePermission(actor, 'marketing:work');
   await need(ctx.store.get(COLLECTIONS.campaigns, input.campaignId), 'Campaign');
   const segment = input.segment.kind === 'ALL_OPTED_IN' ? { kind: input.segment.kind, listingType: null, locationSlug: null } : input.segment;
   const now = ctx.now().toISOString();
   return ctx.store.transaction(async (tx) => {
     const before = id ? await need(tx.get<MarketingEmail>(COLLECTIONS.marketingEmails, id), 'Email') : null;
+    const existing = madeId ? await tx.get<MarketingEmail>(COLLECTIONS.marketingEmails, madeId) : null;
+    if (existing) return existing;
     if (before) assertDraft(before.status);
     const fields = { campaignId: input.campaignId, subject: input.subject, body: input.body, segment };
     const email: MarketingEmail = before
       ? { ...before, ...fields, updatedAt: now }
-      : { id: newId('eml'), ...fields, status: 'DRAFT', authorUid: actor.uid, approvedBy: null, reviewNote: null, cursor: null, submitted: 0, failed: 0, unsubscribed: 0, createdAt: now, updatedAt: now, sentAt: null };
+      : { id: madeId ?? newId('eml'), ...fields, status: 'DRAFT', authorUid: actor.uid, approvedBy: null, reviewNote: null, cursor: null, submitted: 0, failed: 0, unsubscribed: 0, createdAt: now, updatedAt: now, sentAt: null };
     tx.set(COLLECTIONS.marketingEmails, email.id, email);
     auditTx(tx, auditEntry(ctx, actor, before ? 'marketing_email.updated' : 'marketing_email.created', { kind: 'marketing_email', id: email.id }, { after: { subject: email.subject, segment } }));
     return email;
@@ -386,7 +484,11 @@ export async function actOnMarketingEmail(ctx: ServiceContext, actor: Actor, id:
     const campaign = await need(tx.get<Campaign>(COLLECTIONS.campaigns, e.campaignId), 'Campaign');
     const to = ({ SUBMIT: 'IN_REVIEW', APPROVE: 'APPROVED', RETURN: 'DRAFT', SEND: 'SENDING', CANCEL: 'CANCELLED' } as const)[input.action];
     assertTransition('Email', EMAIL_TRANSITIONS, e.status, to);
-    if (input.action === 'APPROVE') assertReviewer(actor, e.authorUid);
+    if (input.action === 'APPROVE') {
+      assertReviewer(actor, e.authorUid);
+      const [problem] = contentBlockers(`${e.subject}\n${e.body}`);
+      if (problem) throw new DomainError('INVALID_TRANSITION', `This cannot be approved yet. ${problem}`);
+    }
     if (input.action === 'RETURN' || input.action === 'SEND') requirePermission(actor, 'marketing:approve');
     if (input.action === 'SEND' && campaign.status !== 'ACTIVE') throw new DomainError('INVALID_TRANSITION', 'Activate the campaign before sending its emails');
     const next: MarketingEmail = { ...e, status: to, updatedAt: ctx.now().toISOString(), approvedBy: input.action === 'APPROVE' ? actor.uid : to === 'DRAFT' ? null : e.approvedBy, reviewNote: input.action === 'RETURN' ? input.note : input.action === 'SUBMIT' ? null : e.reviewNote };
@@ -502,22 +604,33 @@ export async function marketingReport(ctx: ServiceContext, actor: Actor, q: { fr
   if (from >= to) throw new DomainError('VALIDATION_FAILED', 'Choose a valid period');
   const LIMIT = 10_000;
   const period = { where: [['createdAt', '>=', from], ['createdAt', '<', to]] as [string, '>=' | '<', string][], orderBy: [['createdAt', 'desc']] as [string, 'desc'][], limit: LIMIT };
-  const [leads, opportunities, spend, campaigns] = await Promise.all([
+  const [published, finished, leads, opportunities, spend, campaigns] = await Promise.all([
+    ctx.store.query<MarketingPost>(COLLECTIONS.marketingPosts, { where: [['publishedAt', '>=', from], ['publishedAt', '<', to]], orderBy: [['publishedAt', 'desc']], limit: LIMIT }),
+    ctx.store.query<MarketingTask>(COLLECTIONS.marketingTasks, { where: [['completedAt', '>=', from], ['completedAt', '<', to]], orderBy: [['completedAt', 'desc']], limit: LIMIT }),
     ctx.store.query<Lead>(COLLECTIONS.leads, period),
     ctx.store.query<SourcingOpportunity>(COLLECTIONS.sourcingOpportunities, period),
     ctx.store.query<CampaignSpend>(COLLECTIONS.campaignSpend, { where: [['spentOn', '>=', q.from], ['spentOn', '<=', q.to]], orderBy: [['spentOn', 'desc']], limit: LIMIT }),
     ctx.store.query<Campaign>(COLLECTIONS.campaigns, { orderBy: [['updatedAt', 'desc']], limit: 300 }),
   ]);
   const revenue = await revenueFor(ctx, leads);
+  const waits = (ls: Lead[]) => ls.flatMap((l) => (l.firstContactAt ? [(Date.parse(l.firstContactAt) - Date.parse(l.createdAt)) / 3600_000] : [])).sort((a, b) => a - b);
+  const median = (n: number[]) => (n.length ? Math.round(((n[(n.length - 1) >> 1]! + n[n.length >> 1]!) / 2) * 10) / 10 : null);
+  const tally = (keys: string[]) => [...keys.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map<string, number>())].map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count);
+  const people = [...new Set([...published.map((p) => p.assigneeUid), ...finished.flatMap((t) => (t.assigneeUid ? [t.assigneeUid] : []))])];
+  const names = new Map((await ctx.store.getMany<UserProfile>(COLLECTIONS.users, people)).map((u) => [u.uid, u.displayName]));
+  const contacted = waits(leads);
   const group = (key: (l: Lead) => string) => {
     const m = new Map<string, Lead[]>();
     for (const l of leads) m.set(key(l), [...(m.get(key(l)) ?? []), l]);
-    return [...m].map(([k, ls]) => ({ key: k, leads: ls.length, qualified: ls.filter((l) => reachedAny(l, QUALIFIED_STAGES)).length, converted: ls.filter((l) => l.stage === 'CONVERTED').length })).sort((a, b) => b.leads - a.leads);
+    return [...m].map(([k, ls]) => ({ key: k, leads: ls.length, qualified: ls.filter((l) => reachedAny(l, QUALIFIED_STAGES)).length, viewings: ls.filter((l) => reachedAny(l, ['VIEWING_REQUESTED', 'VIEWING_SCHEDULED', 'VIEWING_COMPLETED'])).length, converted: ls.filter((l) => l.stage === 'CONVERTED').length, hoursToContact: median(waits(ls)) })).sort((a, b) => b.leads - a.leads);
   };
   return {
     from: q.from, to: q.to, truncated: [leads, opportunities, spend].some((r) => r.length === LIMIT),
     totals: summarise(leads, spend, revenue, opportunities.filter((o) => o.campaignId)),
-    byAcquisition: group((l) => acquisitionType(l.attribution) as AcquisitionType), bySource: group((l) => l.source),
+    byAcquisition: group((l) => acquisitionType(l.attribution) as AcquisitionType), bySource: group((l) => l.source), byNiche: group((l) => l.niche ?? 'UNCLASSIFIED'),
+    lostReasons: tally(leads.flatMap((l) => (l.stage === 'LOST' ? [l.lostReason ?? 'OTHER'] : []))), response: { contacted: contacted.length, medianHours: median(contacted) },
+    published: tally(published.map((p) => p.platform)),
+    team: people.map((uid) => ({ name: names.get(uid) ?? 'Former user', postsPublished: published.filter((p) => p.assigneeUid === uid).length, tasksFinished: finished.filter((t) => t.assigneeUid === uid).length, tasksOnTime: finished.filter((t) => t.assigneeUid === uid && t.completedAt! <= t.dueAt).length })),
     campaigns: campaigns.map((c) => ({ id: c.id, name: c.name, status: c.status, budgetMinor: c.budgetMinor, ...summarise(leads.filter((l) => l.campaignId === c.id), spend.filter((s) => s.campaignId === c.id), revenue, opportunities.filter((o) => o.campaignId === c.id)) }))
       .filter((c) => c.status !== 'ARCHIVED' || c.leads || c.spendMinor),
   };
