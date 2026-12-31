@@ -3,7 +3,8 @@ import { Text, type ColorValue } from 'react-native';
 import { usePalette } from '@/lib/theme';
 import { useSession } from '@/lib/session';
 
-const icon = (glyph: string) => ({ color }: { color: ColorValue }) => <Text style={{ color, fontSize: 20 }} accessibilityElementsHidden>{glyph}</Text>;
+// U+FE0E asks for the plain text form: without it iPhone draws some of these, such as the envelope, as emoji.
+const icon = (glyph: string) => ({ color }: { color: ColorValue }) => <Text style={{ color, fontSize: 20 }} accessibilityElementsHidden>{`${glyph}\uFE0E`}</Text>;
 
 export default function TabsLayout() {
   const c = usePalette();

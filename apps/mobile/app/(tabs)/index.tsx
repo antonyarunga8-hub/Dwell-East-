@@ -17,13 +17,16 @@ export default function Discover() {
   const [q, setQ] = useState('');
   const [type, setType] = useState<'RENT' | 'SALE'>('RENT');
   const latest = useApi(() => api.properties.search({ listingType: type, sort: 'newest', pageSize: 10 }), [api, type]);
+  // Only a pull shows the spinner at the top; other loading shows in the list, clear of the status bar.
+  const [pulled, setPulled] = useState(false);
+  const refresh = () => { setPulled(true); void latest.reload().finally(() => setPulled(false)); };
   const go = () => router.push({ pathname: '/search', params: { q, listingType: type } });
 
   return (
     <FlatList
       style={{ backgroundColor: c.background }}
       contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: 16, paddingBottom: 32, gap: 16 }}
-      refreshControl={<RefreshControl refreshing={latest.loading} onRefresh={latest.reload} tintColor={c.primary} />}
+      refreshControl={<RefreshControl refreshing={pulled} onRefresh={refresh} tintColor={c.primary} progressViewOffset={insets.top} />}
       data={latest.data?.items ?? []}
       keyExtractor={(p) => p.id}
       renderItem={({ item }) => <PropertyCard p={item} />}
@@ -51,10 +54,10 @@ export default function Discover() {
           </View>
           <Text style={{ fontSize: 20, fontWeight: '800', color: c.text, marginTop: 8 }}>Just listed</Text>
           {latest.error && <ErrorBox message={latest.error} onRetry={latest.reload} />}
-          {latest.loading && !latest.data && <Loading />}
+          {latest.loading && !pulled && <Loading />}
         </View>
       }
-      ListEmptyComponent={latest.data ? <Empty title="No homes listed yet" body="New listings appear here as soon as they're approved. Pull to refresh." /> : undefined}
+      ListEmptyComponent={latest.data && (pulled || !latest.loading) ? <Empty title="No homes listed yet" body="New listings appear here as soon as they're approved. Pull to refresh." /> : undefined}
       ListFooterComponent={latest.data && latest.data.total > 10 ? <P muted style={{ textAlign: 'center' }}>Search to see all {latest.data.total} homes</P> : undefined}
     />
   );
