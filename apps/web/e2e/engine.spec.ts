@@ -19,14 +19,18 @@ test('Marketing engine — the 90-day plan loads as drafts that a person must ap
 
   // Every loaded post is a draft: nothing is approved, scheduled or published by loading.
   const range = { from: new Date().toISOString(), to: new Date(Date.now() + 45 * 86400_000).toISOString() };
-  const posts = await api<{ status: string; niche?: string | null }[]>(request, 'GET', `/api/v1/marketing/posts?from=${range.from}&to=${range.to}`, 'dev-marketing-manager');
+  const posts = await api<{ title: string; scheduledFor: string; status: string; niche?: string | null }[]>(request, 'GET', `/api/v1/marketing/posts?from=${range.from}&to=${range.to}`, 'dev-marketing-manager');
   const list = posts.json!.data!;
   expect(list.length).toBeGreaterThan(20);
   expect(list.filter((p) => p.niche && p.status !== 'DRAFT')).toEqual([]);
+  // The plan starts next Monday, which can be this month or the next one.
+  const title = 'Why finding a home feels harder than it should';
+  const monthOf = (t: number) => { const d = new Date(t + 3 * 3600_000); return d.getUTCFullYear() * 12 + d.getUTCMonth(); }; // in Nairobi
+  const first = list.find((p) => p.title === title)!;
   await page.goto('/marketing/calendar');
   await page.getByRole('tab', { name: 'List' }).click();
-  await page.getByRole('button', { name: 'Next month' }).click();
-  await expect(page.getByRole('listitem').filter({ hasText: 'Why finding a home feels harder than it should' }).getByText('Draft', { exact: true }).first()).toBeVisible();
+  for (let n = monthOf(Date.parse(first.scheduledFor)) - monthOf(Date.now()); n > 0; n--) await page.getByRole('button', { name: 'Next month' }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: title }).getByText('Draft', { exact: true }).first()).toBeVisible();
 
   // Someone outside marketing cannot change the brand.
   const brand = await api<Record<string, unknown>>(request, 'GET', '/api/v1/marketing/brand', 'dev-marketing-manager');
