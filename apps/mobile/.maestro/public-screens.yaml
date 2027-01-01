@@ -3,9 +3,11 @@ appId: com.dwelleast.app
 ---
 - launchApp:
     clearState: true
+# Wait for text only Discover shows, once the empty test website has answered. "Search" is also on the Android home screen.
 - extendedWaitUntil:
-    visible: "Search.*"
+    visible: "No homes listed yet"
     timeout: 60000
+- waitForAnimationToEnd
 - takeScreenshot: discover
 - tapOn: ".*Search.*tab.*|Search"
 - waitForAnimationToEnd
