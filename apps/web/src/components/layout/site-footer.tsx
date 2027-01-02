@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { FEATURED_SEARCH_NEIGHBOURHOODS } from '@dwell-east/domain';
 import { slugify } from '@dwell-east/utilities';
+import { Logo } from '@/components/brand';
 
 export function SiteFooter({ extraLinks = [] }: { extraLinks?: { label: string; href: string }[] }) {
   return (
     <footer className="mt-24 bg-brand text-[#E9F2EE]">
       <div className="container-page grid gap-10 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <p className="font-heading text-2xl font-extrabold text-white">Dwell East</p>
+          <p className="text-[#F8F7F2]"><Logo className="h-10 w-auto" /><span className="sr-only">Dwell East</span></p>
           <p className="mt-3 max-w-xs text-[15px] text-[#B8CEC6]">Find a place that feels like home in Nairobi — from people who know the neighbourhood.</p>
         </div>
         <div>

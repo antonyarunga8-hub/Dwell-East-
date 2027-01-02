@@ -1,5 +1,29 @@
 # Test results
 
+## Run of 2027-01-01 (brand identity, README and screenshots)
+
+Windows 11, `C:\dev\dwell-east`, on top of `6a2906a`, changes not committed at the time of the run.
+
+| Command | Result |
+|---|---|
+| CI on `6a2906a`, before this work | **Green** (run 53127401401) |
+| **Mobile builds** run 4 on `84ee435` | **Passed** (run 53125907679). Its pictures have not been looked at |
+| `turbo run typecheck --force` | **10/10 workspaces, 0 errors**, one at a time. The first try, all at once, ran out of memory |
+| `pnpm test --force` | **236 passed, 0 failed.** web 140, domain 35, validation 23, permissions 14, utilities 13, config 4, api-client 4, mobile 3 |
+| Browser tests (Edge, `next start`, in-memory store) | **47/47 passed, but not in one pass.** See below |
+| `next build`, with and without the developer sign-in | Both succeeded |
+| `expo export` for Android and iOS | Succeeded. JavaScript only: the new icon and opening screen have not been built into an app |
+| `pnpm audit --prod --audit-level high` | Passed. 2 moderate |
+| Screenshots | 67 valid JPEGs, all listed in `assets/screenshots/README.md`, none duplicated |
+
+**The browser tests.** The PC was short of memory and its processor was full. The first pass took an hour: 40 passed and 7 failed, all on time limits except one page that Windows refused for lack of resources. Of the 7, five passed on the next run and a sixth on the run after. No time limit in the tests was changed.
+
+The seventh, the marketing API refusal test, also had a fault of its own: run alone, it had no test accounts, so the API answered "not signed in" instead of "not allowed". It now makes them first. It then passed in 41.5 seconds, run with a longer limit on the command line; its normal limit is 60.
+
+**Not run:** the rules tests on this PC (CI runs them); a new mobile build; any physical phone; any live provider; a screen reader.
+
+---
+
 ## Run of 2026-12-30 (pre-commit verification)
 
 Windows 11, `C:\dev\dwell-east`, on top of `ec74fb1`, changes not committed at the time of the run.

@@ -172,7 +172,7 @@ The previous milestone was commit `baa50ac`. This pass verified that commit, fix
 5. Hosting choice and a domain (paid).
 6. An Expo/EAS account, Apple Developer and Google Play accounts (paid), and confirmed app identifiers (`com.dwelleast.app` is a proposal).
 7. Legal review of the privacy policy and terms; retention periods; DPIA; ODPC registration if applicable.
-8. Real, authorised listings and photography, and the final brand logo.
+8. Real, authorised listings and photography. (The brand logo was added on 2027-01-01: see `assets/brand`.)
 9. Error-monitoring and backup approval (paid services).
 10. A decision on whether `documentation/reference/Dwell East Master Blueprint v2.pdf` should stay in the **public** repository.
 

@@ -76,7 +76,8 @@ test('Marketing engine — an agent records the customer type on a lead', async 
 });
 
 /** Reads the routes from the source, so a route added later is checked too. Unsubscribing is meant to be public. */
-test('Marketing API — every route refuses visitors, customers and agents', async ({ playwright, baseURL }) => {
+test('Marketing API — every route refuses visitors, customers and agents', async ({ playwright, baseURL, request }) => {
+  await seed(request); // the accounts must exist, or every answer is "not signed in"
   const root = join(import.meta.dirname, '../src/app/api/v1/marketing');
   const routes = (readdirSync(root, { recursive: true }) as string[]).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('route.ts') && f !== 'unsubscribe/route.ts');
   expect(routes.length).toBeGreaterThan(35);

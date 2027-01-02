@@ -1,5 +1,7 @@
 # Platform snapshots
 
+> **Earlier record, kept as evidence.** These pictures were taken before 2027-01-01, so they show the old "DE" badge instead of the official logo. Current pictures, including the phone apps, are in [`assets/screenshots`](../../assets/screenshots/README.md).
+
 Real pages, rendered in a browser and saved as JPEG. Nothing here is a mock-up, an edited picture or a generated image. The full list, with the build and date, is in [evidence/index.md](evidence/index.md).
 
 The platform has no real listings, customers or campaigns yet, so these pictures show its genuine **empty states**. No example data was added to make them look busier. Three pictures in `workflows/` show the written 90-day plan loaded as drafts, which is real content waiting for approval.

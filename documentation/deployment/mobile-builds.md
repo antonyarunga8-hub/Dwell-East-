@@ -78,4 +78,4 @@ Copy the `EXPO_PUBLIC_*` lines of `.env.example` to `apps/mobile/.env` first. Th
 - Website links open the app when `EXPO_PUBLIC_SITE_URL` is set and the site serves `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`. Both need the real signing identifiers and return 404 until then.
 
 ## Store listing: still needed
-Screenshots with real homes, privacy policy address, Google's data-safety form, Apple's privacy labels, support address, age rating and the final logo. The present icon is a placeholder made by `infrastructure/scripts/gen-app-icons.py`.
+Screenshots with real homes, privacy policy address, Google's data-safety form, Apple's privacy labels, support address, and age rating. The app icon and opening screen use the official logo, exported by `apps/web/scripts/brand-assets.mjs`. They have not been seen on a phone yet.

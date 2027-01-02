@@ -20,6 +20,7 @@
   --color-on-danger: #ffffff;
   --color-accent-ink: #7a4a17;
   --color-brand: #103a35; /* the same in light and dark: footer and banners with white text */
+  --color-brand-logo: #164e45; /* the logo on page backgrounds: green on light, ivory on dark */
 
   --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -52,6 +53,7 @@
     --color-danger: #e57373;
     --color-on-danger: #0f1715;
     --color-accent-ink: #f4b472;
+    --color-brand-logo: #f8f7f2;
   }
 }
 

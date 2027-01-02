@@ -98,7 +98,7 @@ export interface BrandProfile {
   updatedBy: string | null;
   updatedAt: string | null;
 }
-/** Taken from the wording, colours and type already used on the website. No logo has been supplied yet. */
+/** Taken from the wording, colours and type already used on the website. The official logo is in assets/brand; a manager records and approves it here before it is used in posts. */
 export const DEFAULT_BRAND: BrandProfile = {
   voice: 'Calm, clear and practical. We write the way a helpful person talks: short sentences, everyday words, no pressure. We say what we know, and say so when we do not know.',
   messages: ['Search homes to rent and buy across Nairobi neighbourhoods.', 'Talk to an agent, book a viewing and keep track of the places you like.', 'Owners can offer us a home to list.'],

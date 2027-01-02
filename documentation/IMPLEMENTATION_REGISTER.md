@@ -1,6 +1,6 @@
 # Implementation register
 
-Last updated: 2026-12-29. This is the live status of every feature. Update the row when the feature changes.
+Last updated: 2027-01-01. This is the live status of every feature. Update the row when the feature changes.
 
 **Statuses**
 - **Complete and verified:** built, and automated tests of it passed on 2026-12-29 (or on the date shown).
@@ -102,7 +102,8 @@ Test files: `W` = `apps/web/src/server/__tests__/workflows.test.ts`, `G` = `apps
 | Scheduled jobs | 9 jobs, no monitoring | 10 jobs. One run at a time, failures recorded, one alert per incident, late jobs noticed, run by hand | Done | `/admin/jobs` | `job_states`, `job_runs` | A scheduler | M; E department | Complete and verified (jobs); **none is scheduled**, because nothing is deployed | See `deployment/scheduled-jobs.md` |
 | No test data on real pages | Refused by the server | See "Dummy data check" below | Done | Done | — | None | M; snapshot script | Complete and verified (local builds) | Repeat on the deployed site |
 | Accessibility scan | Structure checks | Axe, WCAG 2.1 A and AA: 52 pages in light and dark at desktop and phone width | — | Done | — | None | E a11y-axe, a11y-seo | Complete and verified (automated web scan) | No screen-reader pass; the mobile apps are not tested |
-| Platform snapshots | 68 web JPEGs | 68 kept unchanged, 19 added, each with its build, commit, date and data | — | — | — | — | `platform-snapshots/evidence/index.md` | Partially implemented | **No Android or iOS pictures**, and none of screens that need real records |
+| Brand identity | Text badge and a placeholder app icon | Original logo, icons, favicon, sharing picture, web manifest and guidelines, all exported from one source | — | Header, footer, browser tab, phone app icon and opening screen | — | — | `assets/brand`; E a11y-seo | Complete and verified (web) | The new phone icon and opening screen have not been built or seen on a device. No trademark search |
+| Platform snapshots | 68 web JPEGs | 68 kept unchanged, 19 added, each with its build, commit, date and data | — | — | — | — | `platform-snapshots/evidence/index.md` | Partially implemented | Pictures with the official logo, and the first iOS and Android ones, are in `assets/screenshots`. None of screens that need real records |
 | Database rules | 31/31 in CI on `ec74fb1` (run 52574704280) | Database rules unchanged: deny by default. Storage tightened: pictures can be opened, but folders can no longer be listed. Checks now cover 12 identities, including marketing and sourcing staff, and 29 more collections | — | — | `firestore.rules`, `storage.rules` | Emulator | 61/61 on the local emulator (Java 17), 2026-12-30 | Complete and verified (emulator) | CI run on this work; a real Firebase project |
 | Database indexes | Present | 4 more added for comments, versions, AI requests and evidence | — | — | `firestore.indexes.json` | Firebase | None. The in-memory store does not need indexes | Implemented but not verified | Deploy to staging and open every list |
 
@@ -114,7 +115,7 @@ Test files: `W` = `apps/web/src/server/__tests__/workflows.test.ts`, `G` = `apps
 | Notification links | Working | New screens and search alerts open correctly | — | Done | — | — | U (mobile) | Complete and verified (mapping only) | Real push needs EAS |
 | Marketing on mobile | Not built | Overview, calendar with approvals and posting proof, campaigns, tasks, results, AI assistant | Shared API | Done | Shared | Same | Typecheck; Android and iOS bundles build | Implemented but not verified | Never run on a phone or emulator. Planning new work stays on the website |
 | Sourcing and admin on mobile | Not built | None: these are web workspaces and fit a phone browser | — | Web | — | — | E growth (at 375 px) | Not implemented (native) | Build only if staff need it |
-| Cloud test builds (iOS simulator, Android emulator) | Not built | A GitHub workflow that checks, builds, opens the app and photographs it. No Mac and no fee needed | — | — | — | GitHub Actions | Settings load; native Android project created; script and action versions pinned. **The workflow has never run** | Implemented but not verified | Push to `main`, then start it by hand |
+| Cloud test builds (iOS simulator, Android emulator) | Not built | A GitHub workflow that checks, builds, opens the app and photographs it. No Mac and no fee needed | — | — | — | GitHub Actions | Settings load; native Android project created; script and action versions pinned. Runs 2, 3 and 4 passed on GitHub (run 3: 52880908703) | Complete and verified (simulator and emulator) | Signed builds and real phones |
 | Store builds | Not possible | Profiles for testers, TestFlight, Google internal testing and production; release steps | — | — | — | EAS, Google, Apple | — | Blocked by external credentials or approvals | Accounts and confirmed app identifiers |
 
 ## Production readiness

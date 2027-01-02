@@ -12,8 +12,8 @@ Status as of 2026-12-30: **not release-ready.** Gate 0 was complete for `ec74fb1
 - [x] Dependency audit at high+ passes (with one documented build-time exception)
 - [x] Firestore and Storage rules tests green on CI (31/31, Java 21)
 - [x] GitHub Actions run fully green on `main` (`ec74fb1`)
-- [ ] The same for the marketing engine work
-- [ ] **Mobile builds** workflow run once; pictures checked and filed
+- [x] The same for the marketing engine work (CI run 10 on `6a2906a`: see `TEST_RESULTS.md`)
+- [x] **Mobile builds** workflow run (runs 2 to 4 passed on GitHub: simulator and emulator only). Pictures from run 3 checked and filed in `assets/screenshots/mobile`
 
 ## Gate 1 — staging
 - [ ] The host overwrites `x-real-ip` on every request. If it does not, visitors can send their own and avoid the rate limits

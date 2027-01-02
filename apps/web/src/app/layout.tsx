@@ -16,6 +16,7 @@ const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope', weight
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: 'Dwell East — Homes to rent and buy in Nairobi', template: '%s | Dwell East' },
+  applicationName: 'Dwell East',
   description: 'Search homes to rent and buy across Nairobi neighbourhoods. Talk to agents, book viewings and keep track of the places you love.',
   openGraph: { type: 'website', siteName: 'Dwell East', locale: 'en_KE' },
   twitter: { card: 'summary_large_image' },

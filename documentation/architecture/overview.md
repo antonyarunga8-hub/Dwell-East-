@@ -12,11 +12,14 @@ packages/
   contracts/      API response/DTO types (public views never expose private fields)
   api-client/     Typed fetch client used by web client components and mobile
   config/         Environment schema + guards (e.g. dev auth refused in staging/production)
-  design-tokens/  Colours (light/dark), typography, radius, spacing, motion
+  design-tokens/  Logo shapes, colours (light/dark), typography, radius, spacing, motion
   utilities/      Money (minor units), Kenyan phone normalisation, slugs, IDs, EAT dates
 infrastructure/
   firebase/   Firestore & Storage rules, composite indexes, emulator config, rules tests
-  scripts/    Route generator, app icon generator
+  scripts/    Route generator, mobile build scripts, CI summary
+assets/
+  brand/        Logo files and brand guidelines
+  screenshots/  Pictures of the running system
 ```
 
 ## Request flow

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useSession } from '@/lib/session';
+import { Logo } from '@/components/brand';
 import { cx } from '@/components/ui';
 
 const NAV = [
@@ -31,9 +32,9 @@ export function SiteHeader({ extraLinks = [] }: { extraLinks?: { label: string; 
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/85 backdrop-blur-md">
       <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2 font-heading text-xl font-extrabold tracking-tight text-primary">
-          <span className="grid size-8 place-items-center rounded-[10px] bg-primary text-sm text-on-primary" aria-hidden>DE</span>
-          Dwell East<span className="sr-only"> home</span>
+        <Link href="/" className="shrink-0 text-brand-logo">
+          <Logo className="h-8 w-auto" />
+          <span className="sr-only">Dwell East home</span>
         </Link>
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {links.map((n) => (

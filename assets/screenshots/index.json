@@ -1,0 +1,605 @@
+[
+  {
+    "file": "public/homepage-desktop.jpg",
+    "screen": "Home page",
+    "page": "/",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "public/homepage-mobile.jpg",
+    "screen": "Home page",
+    "page": "/",
+    "platform": "Web, mobile (390 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "public/homepage-full-desktop.jpg",
+    "screen": "Home page, whole page",
+    "page": "/",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "public/homepage-dark-desktop.jpg",
+    "screen": "Home page in dark colours",
+    "page": "/",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "public/navigation-mobile.jpg",
+    "screen": "Menu on a phone",
+    "page": "/",
+    "platform": "Web, mobile (390 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "public/property-discovery-desktop.jpg",
+    "screen": "Search and filters",
+    "page": "/properties",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": "No homes are listed yet"
+  },
+  {
+    "file": "public/property-discovery-mobile.jpg",
+    "screen": "Search and filters",
+    "page": "/properties",
+    "platform": "Web, mobile (390 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": "No homes are listed yet"
+  },
+  {
+    "file": "public/homes-to-rent-desktop.jpg",
+    "screen": "Homes to rent",
+    "page": "/properties/for-rent",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": "No homes are listed yet"
+  },
+  {
+    "file": "public/neighbourhoods-desktop.jpg",
+    "screen": "Neighbourhoods",
+    "page": "/neighbourhoods",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "public/neighbourhoods-mobile.jpg",
+    "screen": "Neighbourhoods",
+    "page": "/neighbourhoods",
+    "platform": "Web, mobile (390 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "public/owner-enquiry-desktop.jpg",
+    "screen": "Owner enquiry form",
+    "page": "/list-your-property",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "public/owner-enquiry-mobile.jpg",
+    "screen": "Owner enquiry form",
+    "page": "/list-your-property",
+    "platform": "Web, mobile (390 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "public/for-agents-desktop.jpg",
+    "screen": "Information for agents",
+    "page": "/for-agents",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "public/support-desktop.jpg",
+    "screen": "Help and support",
+    "page": "/support",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "user/user-dashboard-desktop.jpg",
+    "screen": "Customer account",
+    "page": "/account",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "user/user-dashboard-mobile.jpg",
+    "screen": "Customer account",
+    "page": "/account",
+    "platform": "Web, mobile (390 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "user/saved-homes-desktop.jpg",
+    "screen": "Saved homes and searches",
+    "page": "/account/saved",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "user/enquiry-history-desktop.jpg",
+    "screen": "Enquiry history",
+    "page": "/account/enquiries",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "user/viewings-desktop.jpg",
+    "screen": "Viewings",
+    "page": "/account/viewings",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "user/payments-desktop.jpg",
+    "screen": "Payments",
+    "page": "/account/payments",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": "Payments are switched off"
+  },
+  {
+    "file": "user/notifications-desktop.jpg",
+    "screen": "Notifications",
+    "page": "/account/notifications",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "user/support-requests-desktop.jpg",
+    "screen": "Support requests",
+    "page": "/account/support",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "agent/agent-dashboard-desktop.jpg",
+    "screen": "Agent dashboard",
+    "page": "/agent",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "agent/agent-dashboard-mobile.jpg",
+    "screen": "Agent dashboard",
+    "page": "/agent",
+    "platform": "Web, mobile (390 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "agent/listings-desktop.jpg",
+    "screen": "Property management",
+    "page": "/agent/listings",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "agent/listing-create-desktop.jpg",
+    "screen": "Creating a listing",
+    "page": "/agent/listings/new",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "agent/listing-create-mobile.jpg",
+    "screen": "Creating a listing",
+    "page": "/agent/listings/new",
+    "platform": "Web, mobile (390 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "agent/leads-desktop.jpg",
+    "screen": "Enquiries and leads",
+    "page": "/agent/leads",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "agent/leads-mobile.jpg",
+    "screen": "Enquiries and leads",
+    "page": "/agent/leads",
+    "platform": "Web, mobile (390 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "agent/tasks-desktop.jpg",
+    "screen": "CRM tasks",
+    "page": "/agent/tasks",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "agent/viewings-desktop.jpg",
+    "screen": "Viewing calendar",
+    "page": "/agent/viewings",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "agent/availability-desktop.jpg",
+    "screen": "Time off",
+    "page": "/agent/availability",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "agent/performance-desktop.jpg",
+    "screen": "Performance",
+    "page": "/agent/performance",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/admin-dashboard-desktop.jpg",
+    "screen": "Platform overview",
+    "page": "/admin",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": "The user, agency and agent counts are the built-in test sign-ins, not real people"
+  },
+  {
+    "file": "admin/admin-dashboard-mobile.jpg",
+    "screen": "Platform overview",
+    "page": "/admin",
+    "platform": "Web, mobile (390 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": "The user, agency and agent counts are the built-in test sign-ins, not real people"
+  },
+  {
+    "file": "admin/listing-moderation-desktop.jpg",
+    "screen": "Listing moderation",
+    "page": "/admin/moderation",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/featured-listings-desktop.jpg",
+    "screen": "Featured listings",
+    "page": "/admin/listings",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/content-desktop.jpg",
+    "screen": "Pages and articles",
+    "page": "/admin/cms",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/payments-desktop.jpg",
+    "screen": "Payments",
+    "page": "/admin/payments",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": "Payments are switched off"
+  },
+  {
+    "file": "admin/support-inbox-desktop.jpg",
+    "screen": "Support inbox",
+    "page": "/admin/support",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/notifications-desktop.jpg",
+    "screen": "Notification log",
+    "page": "/admin/notifications",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/automation-desktop.jpg",
+    "screen": "Automation rules",
+    "page": "/admin/automation",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/scheduled-jobs-desktop.jpg",
+    "screen": "Scheduled jobs",
+    "page": "/admin/jobs",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/platform-settings-desktop.jpg",
+    "screen": "Platform settings",
+    "page": "/admin/settings",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/property-sourcing-desktop.jpg",
+    "screen": "Property sourcing pipeline",
+    "page": "/sourcing",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/marketing-dashboard-desktop.jpg",
+    "screen": "Marketing command centre",
+    "page": "/marketing",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/marketing-dashboard-mobile.jpg",
+    "screen": "Marketing command centre",
+    "page": "/marketing",
+    "platform": "Web, mobile (390 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/marketing-plan-desktop.jpg",
+    "screen": "90-day marketing plan",
+    "page": "/marketing/plan",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/marketing-calendar-desktop.jpg",
+    "screen": "Content calendar",
+    "page": "/marketing/calendar",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/marketing-campaigns-desktop.jpg",
+    "screen": "Campaigns",
+    "page": "/marketing/campaigns",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/marketing-results-desktop.jpg",
+    "screen": "Marketing results",
+    "page": "/marketing/results",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": ""
+  },
+  {
+    "file": "admin/marketing-connections-desktop.jpg",
+    "screen": "Platform connections",
+    "page": "/marketing/connections",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": "No outside platform is connected"
+  },
+  {
+    "file": "admin/marketing-assistant-desktop.jpg",
+    "screen": "AI assistant",
+    "page": "/marketing/assistant",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": "Switched off: no provider is set up"
+  },
+  {
+    "file": "mobile/app-discover-ios.jpg",
+    "screen": "Discover (home) (1206 × 2622 px)",
+    "page": "",
+    "platform": "iPhone simulator",
+    "date": "2026-12-31",
+    "commit": "b1ee648",
+    "note": "Taken by Mobile builds run 3, before the new app icon"
+  },
+  {
+    "file": "mobile/app-search-ios.jpg",
+    "screen": "Search (1206 × 2622 px)",
+    "page": "",
+    "platform": "iPhone simulator",
+    "date": "2026-12-31",
+    "commit": "b1ee648",
+    "note": "Taken by Mobile builds run 3, before the new app icon"
+  },
+  {
+    "file": "mobile/app-saved-ios.jpg",
+    "screen": "Saved homes, signed out (1206 × 2622 px)",
+    "page": "",
+    "platform": "iPhone simulator",
+    "date": "2026-12-31",
+    "commit": "b1ee648",
+    "note": "Taken by Mobile builds run 3, before the new app icon"
+  },
+  {
+    "file": "mobile/app-inbox-ios.jpg",
+    "screen": "Inbox, signed out (1206 × 2622 px)",
+    "page": "",
+    "platform": "iPhone simulator",
+    "date": "2026-12-31",
+    "commit": "b1ee648",
+    "note": "Taken by Mobile builds run 3, before the new app icon"
+  },
+  {
+    "file": "mobile/app-account-ios.jpg",
+    "screen": "Account, signed out (1206 × 2622 px)",
+    "page": "",
+    "platform": "iPhone simulator",
+    "date": "2026-12-31",
+    "commit": "b1ee648",
+    "note": "Taken by Mobile builds run 3, before the new app icon"
+  },
+  {
+    "file": "mobile/app-search-android.jpg",
+    "screen": "Search (1080 × 2400 px)",
+    "page": "",
+    "platform": "Android emulator",
+    "date": "2026-12-31",
+    "commit": "b1ee648",
+    "note": "Taken by Mobile builds run 3, before the new app icon. The status bar at the top is cut off"
+  },
+  {
+    "file": "mobile/app-saved-android.jpg",
+    "screen": "Saved homes, signed out (1080 × 2400 px)",
+    "page": "",
+    "platform": "Android emulator",
+    "date": "2026-12-31",
+    "commit": "b1ee648",
+    "note": "Taken by Mobile builds run 3, before the new app icon. The status bar at the top is cut off"
+  },
+  {
+    "file": "mobile/app-inbox-android.jpg",
+    "screen": "Inbox, signed out (1080 × 2400 px)",
+    "page": "",
+    "platform": "Android emulator",
+    "date": "2026-12-31",
+    "commit": "b1ee648",
+    "note": "Taken by Mobile builds run 3, before the new app icon. The status bar at the top is cut off"
+  },
+  {
+    "file": "mobile/app-account-android.jpg",
+    "screen": "Account, signed out (1080 × 2400 px)",
+    "page": "",
+    "platform": "Android emulator",
+    "date": "2026-12-31",
+    "commit": "b1ee648",
+    "note": "Taken by Mobile builds run 3, before the new app icon. The status bar at the top is cut off"
+  },
+  {
+    "file": "user/sign-in-desktop.jpg",
+    "screen": "Sign in",
+    "page": "/sign-in",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": "Built with placeholder Firebase values, so nobody can sign in here"
+  },
+  {
+    "file": "user/sign-in-mobile.jpg",
+    "screen": "Sign in",
+    "page": "/sign-in",
+    "platform": "Web, mobile (390 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": "Built with placeholder Firebase values, so nobody can sign in here"
+  },
+  {
+    "file": "user/registration-desktop.jpg",
+    "screen": "Create an account",
+    "page": "/sign-up",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": "Built with placeholder Firebase values, so nobody can sign up here"
+  },
+  {
+    "file": "user/registration-mobile.jpg",
+    "screen": "Create an account",
+    "page": "/sign-up",
+    "platform": "Web, mobile (390 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": "Built with placeholder Firebase values, so nobody can sign up here"
+  },
+  {
+    "file": "user/forgot-password-desktop.jpg",
+    "screen": "Reset a password",
+    "page": "/forgot-password",
+    "platform": "Web, desktop (1440 px)",
+    "date": "2027-01-01",
+    "commit": "6a2906a + changes",
+    "note": "Built with placeholder Firebase values"
+  }
+]
